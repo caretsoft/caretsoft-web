@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>택배박스 계산기 — 상품 크기로 맞는 박스 찾기 | caretsoft CaretBox</title>
+<meta name="description" content="상품 가로·세로·높이와 수량을 넣으면 들어가는 표준 택배박스 호수, 세 변의 합, 부피무게를 바로 계산합니다. 무료, 설치 없음.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#121417;--sub:#4a5059;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#12b886;--mint-d:#0c8f68;--mint-l:#dff7ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--mint-d);text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:900;font-size:19px}
+h1{font-size:38px;font-weight:900;letter-spacing:-1px;margin:28px 0 8px}
+.lead{color:var(--sub);font-size:17px;margin:0 0 28px;line-height:1.6}
+.grid{display:grid;grid-template-columns:380px 1fr;gap:22px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}
+label{display:block;font-size:14px;font-weight:700;margin:0 0 8px}
+.dims{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.f{position:relative}
+.f input{width:100%;font:inherit;font-size:18px;font-weight:700;padding:12px 34px 12px 12px;border:1.5px solid #d6d9d2;border-radius:10px;outline:none;background:#fff}
+.f input:focus{border-color:var(--mint)}
+.f em{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mute);font-size:13px}
+.f small{display:block;color:var(--mute);font-size:12px;margin-top:4px;text-align:center}
+.row{margin-top:18px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:none;font:inherit;font-size:14px;padding:9px 6px;border-radius:8px;cursor:pointer;color:var(--sub)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.hint{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.5}
+.recent{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.recent button{border:1px solid var(--line);background:#fff;font:inherit;font-size:12px;border-radius:999px;padding:5px 10px;cursor:pointer;color:var(--sub)}
+.best{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.best .big{font-size:44px;font-weight:900;letter-spacing:-1px;color:var(--mint-d)}
+.best .meta{font-size:15px;color:var(--sub);line-height:1.8}
+.best .meta b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.stats div{background:var(--bg);border-radius:12px;padding:14px}
+.stats small{color:var(--mute);font-size:12px;display:block}
+.stats b{font-size:20px}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500;font-size:13px}
+tr.ok td:first-child{font-weight:700}
+tr.no{color:#b0b4ad}
+tr.pick{background:var(--mint-l)}
+.tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;background:var(--mint);color:#fff;margin-left:6px}
+.fit{display:inline-block;height:8px;border-radius:4px;background:var(--mint);vertical-align:middle}
+.cta{margin-top:20px;background:linear-gradient(135deg,#0f3d30,#12b886);color:#fff;border-radius:16px;padding:22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.cta b{font-size:18px}
+.cta p{margin:4px 0 0;color:#d6f5ea;font-size:14px}
+.cta a{background:#fff;color:#0f3d30;font-weight:700;padding:12px 18px;border-radius:10px;white-space:nowrap}
+.empty{color:var(--mute);text-align:center;padding:40px 10px}
+.btns{display:flex;gap:8px;margin-top:14px}
+.btns button{flex:1;border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;padding:10px;border-radius:10px;cursor:pointer}
+.faq{margin:48px 0}
+.faq h2{font-size:26px}
+.faq details{border-bottom:1px solid var(--line);padding:16px 2px}
+.faq summary{font-weight:700;cursor:pointer}
+.faq p{color:var(--sub);line-height:1.7;margin:10px 0 0}
+@media(max-width:860px){.grid{grid-template-columns:1fr}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#12b886"/><path d="M9 20 L16 11 L23 20" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>caretsoft</a>
+<a href="index.html" style="color:var(--sub);font-size:15px">← 프로그램 모음</a>
+</div></header>
+<main class="wrap">
+<h1>택배박스 계산기</h1>
+<p class="lead">상품 크기와 수량만 넣으면, 들어가는 표준 택배박스와 택배 규격 계산을 바로 보여드립니다.</p>
+
+<div class="grid">
+<div class="card">
+<label>상품 1개 크기</label>
+<div class="dims">
+<div class="f"><input id="l" type="number" inputmode="decimal" min="0" value="20"><em id="u1">cm</em><small>가로</small></div>
+<div class="f"><input id="w" type="number" inputmode="decimal" min="0" value="15"><em id="u2">cm</em><small>세로</small></div>
+<div class="f"><input id="h" type="number" inputmode="decimal" min="0" value="8"><em id="u3">cm</em><small>높이</small></div>
+</div>
+<div class="row"><label>단위</label>
+<div class="seg" id="unit"><button data-v="cm" class="on">cm</button><button data-v="mm">mm</button></div></div>
+<div class="row"><label>한 박스에 넣을 수량</label>
+<div class="f" style="max-width:140px"><input id="q" type="number" min="1" step="1" value="2"><em>개</em></div></div>
+<div class="row"><label>완충 여유 (사방)</label>
+<div class="seg" id="pad"><button data-v="0">없음</button><button data-v="1" class="on">1cm</button><button data-v="2">2cm</button><button data-v="3">3cm</button></div>
+<div class="hint">에어캡·종이완충재를 넣을 공간입니다. 깨지는 상품은 2~3cm를 권합니다.</div></div>
+<div class="row"><label>상품 무게 (1개, 선택)</label>
+<div class="f" style="max-width:140px"><input id="kg" type="number" min="0" step="0.1" placeholder="0.5"><em>kg</em></div></div>
+<div class="btns"><button id="copy">결과 복사</button><button id="save">자주 쓰는 상품에 저장</button></div>
+<div class="recent" id="recent"></div>
+</div>
+
+<div>
+<div class="card" id="result"></div>
+<div class="cta">
+<div><b>딱 맞는 박스가 없나요?</b><p>상품 크기에 맞춘 친환경 박스를 소량부터 제작합니다. 계산한 크기 그대로 견적을 받아보세요.</p></div>
+<a id="quote" href="https://www.caretstore.co.kr/?utm_source=caretsoft&utm_medium=tool&utm_campaign=caretbox" target="_blank" rel="noopener">칼렛스토어 맞춤 견적 →</a>
+</div>
+</div>
+</div>
+
+<section class="faq">
+<h2>자주 묻는 질문</h2>
+<details><summary>택배박스 호수별 크기는 어떻게 되나요?</summary><p>이 계산기는 우체국 택배상자 규격(1호~6호, 2-1호)을 기준으로 합니다. 표에 적힌 크기는 바깥 치수 참고값이며, 판지 두께만큼 안쪽 공간은 조금 작습니다. 계산할 때는 판지 두께(약 0.5cm)를 빼고 비교합니다.</p></details>
+<details><summary>세 변의 합과 부피무게는 왜 중요한가요?</summary><p>택배사는 박스의 가로·세로·높이를 더한 값과 무게로 요금 구간을 정합니다. 가벼워도 박스가 크면 부피무게(가로×세로×높이÷6000)로 요금이 매겨질 수 있습니다. 택배사마다 기준이 달라 정확한 요금은 이용하는 택배사에 확인하세요.</p></details>
+<details><summary>상품을 눕히거나 세워서 넣는 경우도 계산하나요?</summary><p>네. 상품 방향을 바꿔 가며 여러 개를 쌓는 모든 배치를 따져 가장 작은 박스를 찾습니다. 같은 방향으로 가지런히 넣는 배치만 계산합니다.</p></details>
+</section>
+</main>
+
+<script>
+const BOXES=[ // 우체국 택배상자 외치수(mm) 참고값
+ ['1호',220,190,90],['2호',270,180,150],['2-1호',350,250,100],['3호',340,250,210],
+ ['4호',410,310,280],['5호',480,380,340],['6호',520,480,400]];
+const WALL=5; // 판지 두께 mm
+const $=id=>document.getElementById(id);
+let unit='cm', pad=10;
+function seg(id,cb){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cb(b.dataset.v);calc();});}
+seg('unit',v=>{const f=v==='mm'?10:0.1;if(v!==unit){['l','w','h'].forEach(k=>{const x=parseFloat($(k).value);if(x)$(k).value=+(x*f).toFixed(1)});}unit=v;['u1','u2','u3'].forEach(k=>$(k).textContent=v);});
+seg('pad',v=>pad=+v*10);
+const mm=v=>(parseFloat(v)||0)*(unit==='cm'?10:1);
+const perms=([a,b,c])=>[[a,b,c],[a,c,b],[b,a,c],[b,c,a],[c,a,b],[c,b,a]];
+function layouts(n){const r=[];for(let x=1;x<=n;x++)for(let y=1;y<=n;y++){if(x*y>n)break;const z=Math.ceil(n/(x*y));r.push([x,y,z]);}return r;}
+function fits(item,n,inner){ // 상품을 같은 방향으로 x*y*z 배치
+ let best=null;
+ for(const p of perms(item))for(const [x,y,z] of layouts(n)){
+  const need=[p[0]*x+pad*2,p[1]*y+pad*2,p[2]*z+pad*2];
+  for(const ip of perms(inner)){ if(need[0]<=ip[0]&&need[1]<=ip[1]&&need[2]<=ip[2]){const used=need[0]*need[1]*need[2];if(!best||used<best.used)best={used,need,arr:[x,y,z]};}}
+ }
+ return best;
+}
+function minNeed(item,n){ // 가장 작은 필요 공간
+ let best=null;
+ for(const p of perms(item))for(const [x,y,z] of layouts(n)){
+  const need=[p[0]*x+pad*2,p[1]*y+pad*2,p[2]*z+pad*2].sort((a,b)=>b-a);
+  const v=need[0]*need[1]*need[2], s=need[0]+need[1]+need[2];
+  if(!best||s<best.s||(s===best.s&&v<best.v))best={need,v,s};
+ }
+ return best;
+}
+const cm=x=>(x/10).toFixed(x%10?1:0);
+let last='';
+function calc(){
+ const item=[mm($('l').value),mm($('w').value),mm($('h').value)], n=Math.max(1,parseInt($('q').value)||1), kg=parseFloat($('kg').value)||0;
+ const R=$('result');
+ if(item.some(v=>v<=0)){R.innerHTML='<div class="empty">상품 가로·세로·높이를 넣어주세요</div>';return;}
+ const rows=BOXES.map(([name,a,b,c])=>{const inner=[a-WALL*2,b-WALL*2,c-WALL*2];const f=fits(item,n,inner);return {name,a,b,c,f,vol:a*b*c};}).sort((p,q)=>p.vol-q.vol);
+ const pick=rows.find(r=>r.f);
+ const need=minNeed(item,n);
+ let h='';
+ if(pick){
+  const sum=(pick.a+pick.b+pick.c)/10, fill=Math.round(item[0]*item[1]*item[2]*n/((pick.a-WALL*2)*(pick.b-WALL*2)*(pick.c-WALL*2))*100);
+  const total=kg?(kg*n+0.3):0;
+  h+=`<div class="best"><div class="big">${pick.name}</div><div class="meta">추천 박스 · <b>${cm(pick.a)}×${cm(pick.b)}×${cm(pick.c)} cm</b><br>배치 ${pick.f.arr.join('×')} (가로×세로×층) · 공간 활용 ${fill}%</div></div>
+  <div class="stats"><div><small>세 변의 합</small><b>${sum} cm</b></div><div><small>부피무게 (÷6000)</small><b>${(pick.a*pick.b*pick.c/6e6).toFixed(1)} kg</b></div><div><small>예상 실제 무게</small><b>${total?total.toFixed(1)+' kg':'—'}</b></div></div>`;
+  last=`[택배박스 계산] 상품 ${cm(item[0])}×${cm(item[1])}×${cm(item[2])}cm ${n}개, 여유 ${pad/10}cm → ${pick.name} (${cm(pick.a)}×${cm(pick.b)}×${cm(pick.c)}cm), 세 변의 합 ${sum}cm`;
+ }else{
+  h+=`<div class="best"><div class="big" style="color:#d8452f">맞는 표준 박스 없음</div><div class="meta">필요한 안쪽 크기 <b>${cm(need.need[0])}×${cm(need.need[1])}×${cm(need.need[2])} cm</b> 이상<br>맞춤 박스나 나눠 담기를 권합니다.</div></div>`;
+  last=`[택배박스 계산] 상품 ${cm(item[0])}×${cm(item[1])}×${cm(item[2])}cm ${n}개 → 표준 박스 없음, 필요 안쪽 크기 ${cm(need.need[0])}×${cm(need.need[1])}×${cm(need.need[2])}cm`;
+ }
+ h+=`<div style="margin-top:18px;font-size:13px;color:var(--mute)">필요한 최소 안쪽 크기: ${cm(need.need[0])}×${cm(need.need[1])}×${cm(need.need[2])} cm (여유 포함)</div>`;
+ h+=`<table><tr><th>박스</th><th>바깥 크기 (cm)</th><th>세 변의 합</th><th>결과</th></tr>`;
+ for(const r of rows){const cls=r===pick?'ok pick':r.f?'ok':'no';h+=`<tr class="${cls}"><td>${r.name}${r===pick?'<span class="tag">추천</span>':''}</td><td>${cm(r.a)}×${cm(r.b)}×${cm(r.c)}</td><td>${(r.a+r.b+r.c)/10}</td><td>${r.f?'들어감 · '+r.f.arr.join('×'):'안 들어감'}</td></tr>`;}
+ h+='</table><div class="hint" style="margin-top:10px">우체국 택배상자 바깥 치수 참고값입니다. 실제 박스는 제조사마다 몇 mm씩 다를 수 있어요.</div>';
+ R.innerHTML=h;
+ const nd=need.need.map(cm).join('x');
+ $('quote').href=`https://www.caretstore.co.kr/?utm_source=caretsoft&utm_medium=tool&utm_campaign=caretbox&utm_content=${encodeURIComponent(nd)}`;
+ try{localStorage.setItem('caretbox:last',JSON.stringify({l:$('l').value,w:$('w').value,h:$('h').value,q:$('q').value,kg:$('kg').value,unit,pad}))}catch(e){}
+}
+['l','w','h','q','kg'].forEach(k=>$(k).addEventListener('input',calc));
+$('copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(last);$('copy').textContent='복사했어요';setTimeout(()=>$('copy').textContent='결과 복사',1400);};
+function loadSaved(){let s=[];try{s=JSON.parse(localStorage.getItem('caretbox:saved')||'[]')}catch(e){}return s;}
+function renderSaved(){const s=loadSaved();$('recent').innerHTML=s.map((x,i)=>`<button data-i="${i}">${x.name}</button>`).join('');$('recent').querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=s[b.dataset.i];['l','w','h','q','kg'].forEach(k=>$(k).value=x[k]||'');calc();});}
+$('save').onclick=()=>{const name=`${$('l').value}×${$('w').value}×${$('h').value} ×${$('q').value}`;const s=loadSaved();s.unshift({name,l:$('l').value,w:$('w').value,h:$('h').value,q:$('q').value,kg:$('kg').value});try{localStorage.setItem('caretbox:saved',JSON.stringify(s.slice(0,8)))}catch(e){}renderSaved();};
+try{const x=JSON.parse(localStorage.getItem('caretbox:last')||'null');if(x&&x.unit==='cm'){['l','w','h','q','kg'].forEach(k=>$(k).value=x[k]||$(k).value);}}catch(e){}
+renderSaved();calc();
+</script>
+</body>
+</html>

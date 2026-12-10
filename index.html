@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>caretsoft — PC 작업에 매일 쓰는 무료 프로그램</title>
+<meta name="description" content="캡처, 이미지 변환, PDF 편집, 택배박스 계산까지. 회원가입 없이 개인·기업 모두 무료로 쓰는 caretsoft 프로그램 모음.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#121417;--sub:#4a5059;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#12b886;--mint-d:#0c8f68;--mint-l:#dff7ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:var(--mint-d);text-decoration:none}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;z-index:5;background:rgba(246,247,245,.92);backdrop-filter:blur(8px);border-bottom:1px solid transparent}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:900;font-size:19px;letter-spacing:-.3px}
+nav{display:flex;gap:22px;align-items:center;font-size:15px}
+nav a{color:#3a3f47}
+nav a.cta{background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;font-weight:700}
+.notice{background:var(--ink);color:#d9f7ec;font-size:14px;text-align:center;padding:9px 16px}
+.notice b{color:#fff}
+.hero{padding:64px 0 40px;text-align:center}
+.pill{display:inline-block;background:var(--mint-l);color:#08694c;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px}
+h1{margin:18px 0 0;font-size:52px;line-height:1.18;font-weight:900;letter-spacing:-1.5px}
+.lead{margin:18px auto 0;font-size:19px;line-height:1.65;color:var(--sub);max-width:620px}
+.trust{display:flex;gap:10px 22px;justify-content:center;flex-wrap:wrap;margin-top:26px;font-size:15px;color:#3a3f47}
+.trust span{display:flex;align-items:center;gap:7px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin:44px 0 24px}
+.tool{text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.tool:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(18,20,23,.08)}
+.tool .ic{width:48px;height:48px;border-radius:13px;display:grid;place-items:center}
+.tool h3{margin:16px 0 2px;font-size:20px;font-weight:900;letter-spacing:-.3px}
+.tool .kind{font-size:13px;color:var(--mute)}
+.tool .why{margin:14px 0 0;font-size:16px;font-weight:700;line-height:1.5}
+.tool ul{margin:12px 0 0;padding:0;list-style:none;font-size:14px;color:var(--sub);line-height:1.9}
+.tool ul li::before{content:"·";color:var(--mint);font-weight:900;margin-right:7px}
+.tool .act{margin-top:auto;padding-top:20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:10px;font-weight:700;font-size:15px}
+.btn.p{background:var(--mint);color:#fff}
+.btn.p:hover{background:var(--mint-d)}
+.btn.g{background:var(--bg);color:var(--ink)}
+.badge{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:#fff4d6;color:#8a5a00}
+section.band{padding:80px 0}
+.white{background:#fff}
+h2{margin:0;font-size:36px;font-weight:900;letter-spacing:-1px;line-height:1.3}
+.split{display:flex;flex-wrap:wrap;gap:48px;align-items:center}
+.split>div{flex:1 1 420px;min-width:0}
+.shot{background:#131418;border-radius:16px;padding:10px;box-shadow:0 26px 54px rgba(18,20,23,.2)}
+.shot img{width:100%;display:block;border-radius:8px}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.feat div{background:var(--bg);border-radius:12px;padding:16px}
+.feat b{display:block;font-size:15px}
+.feat span{font-size:14px;color:var(--sub)}
+.new{font-size:11px;font-weight:900;color:#fff;background:var(--mint);border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.boxcta{background:linear-gradient(135deg,#0f3d30,#12b886);color:#fff;border-radius:22px;padding:44px;display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:space-between}
+.boxcta h2{color:#fff}
+.boxcta p{margin:12px 0 0;color:#d6f5ea;font-size:17px;line-height:1.6;max-width:560px}
+.boxcta .btn{background:#fff;color:#0f3d30;font-size:17px;padding:15px 22px}
+.why3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:36px}
+.why3 div{border:1px solid var(--line);background:#fff;border-radius:16px;padding:24px}
+.why3 h3{margin:0 0 8px;font-size:18px}
+.why3 p{margin:0;font-size:15px;line-height:1.65;color:var(--sub)}
+.posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:30px}
+.post{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;color:var(--ink)}
+.post small{color:var(--mint-d);font-weight:700}
+.post h3{margin:8px 0 6px;font-size:17px;line-height:1.45}
+.post p{margin:0;font-size:14px;color:var(--mute);line-height:1.6}
+.adslot{border:1px dashed #c9ccc5;border-radius:12px;color:#9a9e97;font-size:13px;text-align:center;padding:26px;margin:40px 0 0}
+.house{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:40px;color:var(--ink)}
+.house .tag{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.house b{font-size:16px}
+.house span{color:var(--sub);font-size:14px}
+.house .go{margin-left:auto;color:var(--mint-d);font-weight:700;white-space:nowrap}
+.hb{position:relative;margin-top:40px;height:132px;border-radius:18px;overflow:hidden}
+.hb .slide{position:absolute;inset:0;display:flex;align-items:center;gap:22px;padding:0 34px 0 26px;opacity:0;visibility:hidden;transition:opacity .5s}
+.hb .slide.on{opacity:1;visibility:visible}
+.hb .art{width:96px;height:80px;flex:none}
+.hb .tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.hb small{font-size:12px;font-weight:900;letter-spacing:.6px}
+.hb b{font-size:23px;font-weight:900;letter-spacing:-.5px}
+.hb .tx span{font-size:14px}
+.hb .go{margin-left:auto;font-weight:700;font-size:15px;padding:11px 16px;border-radius:10px;white-space:nowrap}
+.hb .ad{position:absolute;top:10px;right:12px;font-size:10px;padding:1px 6px;border-radius:4px;border:1px solid currentColor;opacity:.6}
+.s1{background:linear-gradient(120deg,#0b3a2c,#0f6b4f 60%,#12b886);color:#fff}.s1 small{color:#7ef0c4}.s1 .tx span{color:#cdeee2}.s1 .go{background:#fff;color:#0b3a2c}
+.s2{background:#efe0c6;color:#3d2a12}.s2 small{color:#2f6b3a}.s2 .tx span{color:#6b5232}.s2 .go{background:#3d2a12;color:#f4e6cf}
+.s3{background:linear-gradient(120deg,#eaf7f0,#d3efe1);color:#0f3d2b}.s3 small{color:#0c8f68}.s3 .tx span{color:#3d6352}.s3 .go{background:#1b6b4a;color:#fff}
+.hb .dots{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px}
+.hb .dots button{width:7px;height:7px;border-radius:9px;border:0;padding:0;background:rgba(127,127,127,.45);cursor:pointer;transition:width .3s}
+.hb .dots button.on{width:20px;background:rgba(127,127,127,.9)}
+@media(max-width:720px){.hb{height:170px}.hb .art{display:none}.hb .slide{flex-wrap:wrap;align-content:center;gap:10px;padding:0 20px}.hb b{font-size:18px}.hb .go{margin-left:0}}
+footer{border-top:1px solid var(--line);padding:40px 0;font-size:13px;line-height:1.8;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px}
+footer a{color:#3a3f47;margin-left:18px}
+@media(max-width:720px){h1{font-size:36px}h2{font-size:28px}nav a:not(.cta){display:none}.feat{grid-template-columns:1fr}.boxcta{padding:30px}}
+</style>
+</head>
+<body>
+<div class="notice"><b>가오픈 중</b> · 12월 16일부터 미리 써보실 수 있어요. 불편한 점은 <a href="#contact" style="color:#7ef0c4">의견 보내기</a>로 알려주세요.</div>
+<header><div class="wrap">
+<a class="logo" href="#"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#12b886"/><path d="M9 20 L16 11 L23 20" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>caretsoft</a>
+<nav>
+<a href="#tools">프로그램</a>
+<a href="box.html">박스 계산기</a>
+<a href="#blog">사용 팁</a>
+<a href="#notice">공지</a>
+<a class="cta" href="#capture">무료 다운로드</a>
+</nav>
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+<span class="pill">개인 · 기업 · 공공기관 모두 무료</span>
+<h1>PC 작업에 매일 쓰는 도구,<br>설치 한 번으로 끝</h1>
+<p class="lead">캡처, 이미지 줄이기, PDF 합치기, 택배박스 고르기. 자주 하는 일을 가볍고 빠르게 만드는 caretsoft 프로그램 모음입니다.</p>
+<div class="trust">
+<span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#12b886" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>회원가입 없음</span>
+<span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#12b886" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>파일은 내 PC에서만 처리</span>
+<span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#12b886" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>업무 중 팝업 광고 없음</span>
+</div>
+
+<div class="tools" id="tools">
+<article class="tool">
+<div class="ic" style="background:#dff7ee"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0c8f68" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3"/></svg></div>
+<h3>CaretCapture</h3><div class="kind">화면 캡처 · Windows</div>
+<p class="why">단축키 한 번, 드래그 한 번, Ctrl+V.</p>
+<ul><li>영역·창·전체·스크롤 캡처</li><li>화면 속 글자 복사 (OCR)</li><li>화살표·번호·모자이크 편집</li><li>GIF 화면 녹화</li></ul>
+<div class="act"><a class="btn p" href="#capture">다운로드</a><a class="btn g" href="#capture">자세히</a></div>
+</article>
+<article class="tool">
+<div class="ic" style="background:#e7efff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3563d8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></div>
+<h3>CaretImage</h3><div class="kind">이미지 일괄 변환 · Windows</div>
+<p class="why">사진 100장, 끌어다 놓으면 한 번에 줄이고 바꿉니다.</p>
+<ul><li>크기·용량 줄이기, JPG·PNG·WebP 변환</li><li>쇼핑몰·블로그 규격 프리셋</li><li>워터마크·로고 넣기</li><li>파일 이름 한 번에 바꾸기</li></ul>
+<div class="act"><a class="btn p" href="#">다운로드</a><span class="badge">12/16 공개</span></div>
+</article>
+<article class="tool">
+<div class="ic" style="background:#ffe9e6"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#d8452f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8M8 17h5"/></svg></div>
+<h3>CaretPDF</h3><div class="kind">PDF 편집 · Windows</div>
+<p class="why">계약서·견적서를 인터넷에 올리지 않고 PC에서 정리.</p>
+<ul><li>합치기·나누기·페이지 순서 바꾸기</li><li>이미지 → PDF, PDF → 이미지</li><li>용량 줄이기·회전·페이지 삭제</li><li>서명·도장 이미지 넣기</li></ul>
+<div class="act"><a class="btn p" href="#">다운로드</a><span class="badge">12/16 공개</span></div>
+</article>
+<article class="tool">
+<div class="ic" style="background:#fff1d9"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#b9770e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></div>
+<h3>CaretBox</h3><div class="kind">택배박스 계산기 · 웹</div>
+<p class="why">상품 크기만 넣으면 맞는 박스가 나옵니다.</p>
+<ul><li>상품 수량별 최적 박스 추천</li><li>세 변의 합·부피무게 자동 계산</li><li>완충재 여유 공간 반영</li><li>설치 없이 브라우저에서 바로</li></ul>
+<div class="act"><a class="btn p" href="box.html">바로 쓰기</a></div>
+</article>
+</div>
+</div></section>
+
+<section class="band white" id="capture"><div class="wrap split">
+<div>
+<span style="color:var(--mint-d);font-weight:700;font-size:14px">CaretCapture 3</span>
+<h2 style="margin-top:8px">캡처는 3초면 충분합니다</h2>
+<p style="font-size:17px;line-height:1.7;color:var(--sub);margin:16px 0 0">카톡·보고서·블로그에 바로 붙여넣는 가벼운 캡처 프로그램. 이번 버전에서 많이 요청받은 세 가지를 더했습니다.</p>
+<div class="feat">
+<div><b>글자 복사<span class="new">NEW</span></b><span>이미지 속 글자를 바로 텍스트로</span></div>
+<div><b>스크롤 캡처<span class="new">NEW</span></b><span>긴 웹페이지를 한 장으로</span></div>
+<div><b>GIF 녹화<span class="new">NEW</span></b><span>사용법을 움직이는 이미지로</span></div>
+<div><b>상단 고정</b><span>참고 화면을 띄워 두고 작업</span></div>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:28px">
+<a class="btn p" style="font-size:17px;padding:15px 24px" href="#">설치 파일 받기 (.exe)</a>
+<a class="btn g" style="font-size:17px;padding:15px 20px" href="#">포터블 (.zip)</a>
+</div>
+<p style="font-size:13px;color:var(--mute);margin:14px 0 0">Windows 10 / 11 · 약 15MB · 설치하면 바탕화면과 시작 메뉴에 바로가기가 생깁니다</p>
+</div>
+<div><div class="shot"><img src="img/editor.webp" alt="CaretCapture 편집기: 보고서 캡처에 화살표와 번호, 모자이크를 넣은 화면"></div></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<div class="boxcta">
+<div>
+<h2>이 상품, 몇 호 박스에 들어갈까?</h2>
+<p>상품 가로·세로·높이와 수량만 넣으세요. 들어가는 표준 택배박스, 세 변의 합, 부피무게까지 바로 알려드립니다. 딱 맞는 박스가 없으면 맞춤 제작 견적도 받아볼 수 있어요.</p>
+</div>
+<a class="btn" href="box.html">박스 계산기 열기 →</a>
+</div>
+</div></section>
+
+<section class="band white"><div class="wrap">
+<h2 style="text-align:center">왜 무료인가요?</h2>
+<p style="text-align:center;font-size:17px;color:var(--sub);margin:12px 0 0">숨은 조건 없이 이렇게 운영합니다.</p>
+<div class="why3">
+<div><h3>친환경 포장 회사가 만듭니다</h3><p>caretsoft는 ㈜칼렛바이오가 운영합니다. 프로그램 홈 화면의 작은 배너로 칼렛스토어 포장재를 소개하는 것이 전부입니다.</p></div>
+<div><h3>작업을 방해하지 않습니다</h3><p>캡처·변환·편집 중에는 광고가 뜨지 않습니다. 팝업, 시작 페이지 변경, 끼워 설치도 없습니다.</p></div>
+<div><h3>파일은 밖으로 나가지 않습니다</h3><p>모든 처리는 내 PC 안에서 끝납니다. 회사 보안 검토가 필요하면 소스 코드도 공개되어 있습니다.</p></div>
+</div>
+<div class="hb" id="hb" aria-roledescription="carousel">
+<a class="slide s1 on" href="https://www.caretstore.co.kr/?utm_source=caretsoft&utm_medium=web_banner&utm_campaign=caretstore" target="_blank" rel="noopener">
+<span class="ad">광고</span>
+<svg class="art" viewBox="0 0 120 100" aria-hidden="true"><path d="M60 14 104 36v40L60 98 16 76V36z" fill="#1fd19a" opacity=".25"/><path d="M60 8 100 28v42L60 90 20 70V28z" fill="none" stroke="#bdf5df" stroke-width="3" stroke-linejoin="round"/><path d="M20 28l40 20 40-20M60 48v42" fill="none" stroke="#bdf5df" stroke-width="3" stroke-linejoin="round"/><path d="M48 38l12-10 12 10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="tx"><small>국내 No.1</small><b>친환경 패키지 솔루션, 칼렛스토어</b><span>박스·봉투·테이프·완충재부터 소량 맞춤 제작까지 한 곳에서</span></div>
+<span class="go">바로가기 →</span></a>
+<a class="slide s2" href="https://www.caretstore.co.kr/?utm_source=caretsoft&utm_medium=web_banner&utm_campaign=repulp" target="_blank" rel="noopener">
+<span class="ad">광고</span>
+<svg class="art" viewBox="0 0 120 100" aria-hidden="true"><rect x="6" y="40" width="108" height="22" rx="3" fill="#b8854a"/><path d="M6 46h108M6 56h108" stroke="#9a6c38" stroke-width="1.4" stroke-dasharray="5 4"/><circle cx="82" cy="51" r="30" fill="#f4e6cf" stroke="#7a5326" stroke-width="3"/><circle cx="82" cy="51" r="12" fill="#e9d3b1" stroke="#7a5326" stroke-width="3"/><path d="M26 30a14 14 0 0 1 24-4m2-8v8h-8" fill="none" stroke="#2f6b3a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="tx"><small>국내 No.1</small><b>100% 재활용 가능한 리펄프테이프</b><span>떼지 않고 박스째 종이 재활용 · 환경표지 인증 · 혁신제품 지정</span></div>
+<span class="go">알아보기 →</span></a>
+<a class="slide s3" href="https://www.stepfornetzero.com/?utm_source=caretsoft&utm_medium=web_banner&utm_campaign=stepfornetzero" target="_blank" rel="noopener">
+<span class="ad">광고</span>
+<svg class="art" viewBox="0 0 120 100" aria-hidden="true"><g fill="#1b6b4a"><ellipse cx="22" cy="80" rx="7" ry="11" transform="rotate(-18 22 80)" opacity=".3"/><ellipse cx="44" cy="64" rx="7" ry="11" transform="rotate(14 44 64)" opacity=".5"/><ellipse cx="66" cy="50" rx="7" ry="11" transform="rotate(-18 66 50)" opacity=".75"/><ellipse cx="88" cy="34" rx="7" ry="11" transform="rotate(14 88 34)"/></g><path d="M104 6c7 5 8 13 1 19-6-3-9-10-1-19z" fill="#12b886"/></svg>
+<div class="tx"><small>STEP FOR NET ZERO</small><b>탄소중립을 위한 발자국, 스텝포넷제로</b><span>오늘의 포장 하나로 친환경 한걸음</span></div>
+<span class="go">함께하기 →</span></a>
+<div class="dots"><button class="on" aria-label="1번 배너"></button><button aria-label="2번 배너"></button><button aria-label="3번 배너"></button></div>
+</div>
+<script>
+(()=>{const r=document.getElementById('hb'),sl=[...r.querySelectorAll('.slide')],d=[...r.querySelectorAll('.dots button')];let i=0,t;
+const go=n=>{sl[i].classList.remove('on');d[i].classList.remove('on');i=(n+sl.length)%sl.length;sl[i].classList.add('on');d[i].classList.add('on');};
+const run=()=>{clearInterval(t);t=setInterval(()=>go(i+1),6000)};d.forEach((b,k)=>b.onclick=()=>{go(k);run()});
+r.onmouseenter=()=>clearInterval(t);r.onmouseleave=run;run();})();
+</script>
+
+</div></section>
+
+<section class="band" id="blog"><div class="wrap">
+<h2>사용 팁</h2>
+<div class="posts">
+<a class="post" href="#"><small>캡처</small><h3>윈도우 화면 캡처 단축키 총정리 (Win+Shift+S 말고 더 빠른 방법)</h3><p>기본 캡처 도구와 CaretCapture 비교, 상황별 추천 단축키</p></a>
+<a class="post" href="#"><small>이미지</small><h3>스마트스토어 상세페이지 이미지 용량 한 번에 줄이는 법</h3><p>규격 프리셋으로 100장을 1분 안에</p></a>
+<a class="post" href="#"><small>포장</small><h3>택배박스 호수별 크기표와 상품에 맞는 박스 고르는 법</h3><p>세 변의 합과 부피무게까지 한눈에</p></a>
+</div>
+<div class="adslot">광고 영역 (방문자가 늘면 Google AdSense 연결 예정 · 지금은 비어 있음)</div>
+</div></section>
+
+<section class="band white" id="notice"><div class="wrap">
+<h2>공지</h2>
+<div style="margin-top:22px;border-top:1px solid var(--line)">
+<div style="display:flex;gap:18px;padding:16px 4px;border-bottom:1px solid var(--line);font-size:15px"><span style="color:var(--mute);min-width:90px">2026.12.16</span><span>caretsoft 가오픈 — CaretCapture 3, CaretImage, CaretPDF, CaretBox 공개</span></div>
+<div style="display:flex;gap:18px;padding:16px 4px;border-bottom:1px solid var(--line);font-size:15px" id="contact"><span style="color:var(--mute);min-width:90px">문의</span><span>불편한 점이나 원하는 기능은 <a href="mailto:cs@caretbio.com">cs@caretbio.com</a> 로 보내주세요</span></div>
+</div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+<div>
+<div style="font-weight:900;font-size:16px;color:var(--ink);margin-bottom:6px">caretsoft</div>
+<div>㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280</div>
+<div>서울특별시 영등포구 선유서로25길 28, 10층 1001·1002호 (영등포 디스테이트) · 문의 cs@caretbio.com</div>
+<div>© 2026 caretsoft. All rights reserved.</div>
+</div>
+<div><a href="#">이용약관</a><a href="#" style="font-weight:700">개인정보처리방침</a><a href="#">오픈소스 라이선스</a><a href="#contact">문의하기</a></div>
+</div></footer>
+</body>
+</html>
