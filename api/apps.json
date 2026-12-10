@@ -1,0 +1,44 @@
+{
+  "updated": "2026-12-10",
+  "banners": [
+    {
+      "id": "caretstore-2612",
+      "title": "국내 No.1 친환경 패키지 솔루션, 칼렛스토어",
+      "sub": "박스·봉투·테이프·완충재부터 소량 맞춤 제작까지 한 곳에서",
+      "image": "https://caretsoft.co.kr/banners/caretstore.png",
+      "url": "https://www.caretstore.co.kr/?utm_source=caretsoft&utm_medium=app_banner&utm_campaign=caretstore",
+      "start": "2026-12-16",
+      "end": "2027-03-31",
+      "apps": ["*"],
+      "weight": 2
+    },
+    {
+      "id": "repulp-2612",
+      "title": "국내 No.1 100% 재활용 가능한 리펄프테이프",
+      "sub": "떼지 않고 박스째 종이 재활용 · 환경표지 인증 · 혁신제품 지정",
+      "image": "https://caretsoft.co.kr/banners/repulp.png",
+      "url": "https://www.caretstore.co.kr/?utm_source=caretsoft&utm_medium=app_banner&utm_campaign=repulp",
+      "start": "2026-12-16",
+      "end": "2027-03-31",
+      "apps": ["*"],
+      "weight": 1
+    },
+    {
+      "id": "stepfornetzero-2612",
+      "title": "탄소중립을 위한 발자국, 스텝포넷제로",
+      "sub": "오늘의 포장 하나로 친환경 한걸음",
+      "image": "https://caretsoft.co.kr/banners/stepfornetzero.png",
+      "url": "https://www.stepfornetzero.com/?utm_source=caretsoft&utm_medium=app_banner&utm_campaign=stepfornetzero",
+      "start": "2026-12-16",
+      "end": "2027-03-31",
+      "apps": ["*"],
+      "weight": 1
+    }
+  ],
+  "apps": {
+    "CaretCapture": { "latest": "3.0.0", "download": "", "notes": "글자 복사(OCR), 스크롤 캡처, GIF 녹화", "force_below": "" },
+    "CaretImage":   { "latest": "1.0.0", "download": "", "notes": "", "force_below": "" },
+    "CaretPDF":     { "latest": "1.0.0", "download": "", "notes": "", "force_below": "" }
+  },
+  "notice": { "id": "", "text": "", "url": "" }
+}

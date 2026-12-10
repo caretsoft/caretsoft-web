@@ -9,6 +9,7 @@ caretsoft 소개 사이트 (caretsoft.co.kr 예정). ㈜칼렛바이오 운영.
 - `img/` — 스크린샷
 
 ## 배포
-Cloudflare Pages가 `main` 브랜치를 자동 배포합니다. 빌드 과정 없음 (Output directory: `/`).
+Cloudflare Workers(정적 자산)가 `main` 브랜치를 자동 배포합니다. 빌드 과정 없음.
+- `api/apps.json` — 프로그램이 읽는 원격 설정(배너·최신 버전·공지)
 
 문의: cs@caretbio.com
