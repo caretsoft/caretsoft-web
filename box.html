@@ -101,7 +101,7 @@ a.buy{display:inline-block;background:var(--mint);color:#fff;font-weight:700;fon
 <div>
 <div class="card" id="result"></div>
 <div class="cta">
-<div><b>원하는 크기가 없나요?</b><p>상품에 꼭 맞는 A-1 골판지박스를 원하는 크기로 제작할 수 있어요. 계산한 안쪽 크기로 견적을 받아보세요.</p></div>
+<div><b>원하는 크기가 없나요?</b><p>상품에 꼭 맞는 A-1 골판지박스를 원하는 크기로 제작할 수 있어요. 계산한 필요 안쪽 크기로 견적을 받아보세요.</p></div>
 <a id="quote" href="https://www.caretstore.co.kr/customizing/customizing-products/new/?first=M0001&code=M0004&utm_source=caretsoft&utm_medium=tool&utm_campaign=caretbox_custom" target="_blank" rel="noopener">맞춤 제작 견적 →</a>
 </div>
 </div>
@@ -109,7 +109,7 @@ a.buy{display:inline-block;background:var(--mint);color:#fff;font-weight:700;fon
 
 <section class="faq">
 <h2>자주 묻는 질문</h2>
-<details><summary>어떤 박스 중에서 찾아 주나요?</summary><p>칼렛스토어에서 바로 살 수 있는 A형 골판지박스(지구박스·안박스·상상박스) 가운데 품절이 아닌 크기를 기준으로 합니다. 박스 크기는 칼렛스토어 상품에 표기된 치수이고, 이 치수 안에 상품과 완충 여유가 들어가는지 계산합니다. 같은 크기가 여러 묶음으로 있으면 가장 적은 묶음을 먼저 보여드려요.</p></details>
+<details><summary>어떤 박스 중에서 찾아 주나요?</summary><p>칼렛스토어에서 바로 살 수 있는 A형 골판지박스(지구박스·안박스·상상박스) 가운데 품절이 아닌 크기를 기준으로 합니다. 박스 크기는 칼렛스토어 상품에 표기된 바깥 치수예요. 골판지 두께(E골 약 1.5mm, B골 약 3mm, A골 약 5mm, BA골 약 8mm)를 양쪽에서 빼서 안쪽 공간을 구한 뒤, 상품과 완충 여유가 들어가는지 계산합니다. 같은 크기가 여러 묶음으로 있으면 가장 적은 묶음을 먼저 보여드려요.</p></details>
 <details><summary>E골·B골·A골은 무엇이 다른가요?</summary><p>골판지 골의 높이예요. E골(약 1.5mm)은 얇고 가벼워 화장품·소형 잡화에, B골(약 3mm)은 일반 택배에 가장 많이 쓰고, A골·BA골은 두껍고 튼튼해 무겁거나 큰 상품에 씁니다.</p></details>
 <details><summary>세 변의 합과 부피무게는 왜 중요한가요?</summary><p>택배사는 박스의 가로·세로·높이를 더한 값과 무게로 요금 구간을 정합니다. 가벼워도 박스가 크면 부피무게(가로×세로×높이÷6000)로 요금이 매겨질 수 있습니다. 택배사마다 기준이 달라 정확한 요금은 이용하는 택배사에 확인하세요.</p></details>
 <details><summary>상품을 눕히거나 세워서 넣는 경우도 계산하나요?</summary><p>네. 상품 방향을 바꿔 가며 여러 개를 쌓는 모든 배치를 따져 가장 작은 박스를 찾습니다. 같은 방향으로 가지런히 넣는 배치만 계산합니다.</p></details>
@@ -139,8 +139,11 @@ function needs(item,n){ // 가능한 배치별 필요 공간(큰 순 정렬)
  }
  return out;
 }
+// 칼렛스토어 표기는 바깥 치수 → 골 두께(양쪽)만큼 빼서 안쪽 크기로 계산 (mm, 참고값)
+const WALL={E:1.5,B:3,A:5,BA:8};
+const inner=box=>{const t=(WALL[box[3]]||3)*2;return [box[0]-t,box[1]-t,box[2]-t];};
 function fitBox(box,cands){ // 박스(정렬)에 들어가는 배치 중 공간이 가장 꽉 차는 것
- const b=[box[0],box[1],box[2]].sort((a,c)=>c-a);let best=null;
+ const b=inner(box).sort((a,c)=>c-a);let best=null;
  for(const c of cands){if(c.nd[0]<=b[0]&&c.nd[1]<=b[1]&&c.nd[2]<=b[2]){const u=c.nd[0]*c.nd[1]*c.nd[2];if(!best||u>best.u)best={u,arr:c.arr};}}
  return best;
 }
@@ -156,19 +159,19 @@ function calc(){
  const itemVol=item[0]*item[1]*item[2]*n;
  const pool=BOXES.filter(b=>pack==='all'||b[5]<1000);
  const fits=[];
- for(const b of pool){const f=fitBox(b,cands);if(f){fits.push({b,f,vol:b[0]*b[1]*b[2]});}}
+ for(const b of pool){const f=fitBox(b,cands);if(f){const ib=inner(b);fits.push({b,f,vol:b[0]*b[1]*b[2],ivol:ib[0]*ib[1]*ib[2]});}}
  fits.sort((p,q)=>p.vol-q.vol);
  let h='';
  const quote=`https://www.caretstore.co.kr/customizing/customizing-products/new/?first=M0001&code=M0004&utm_source=caretsoft&utm_medium=tool&utm_campaign=caretbox_custom&utm_content=${encodeURIComponent(min.nd.map(cm).join('x'))}`;
  $('quote').href=quote;
  if(fits.length){
-  const top=fits[0], b=top.b, sum=(b[0]+b[1]+b[2])/10, fill=Math.round(itemVol/top.vol*100);
+  const top=fits[0], b=top.b, sum=(b[0]+b[1]+b[2])/10, fill=Math.round(itemVol/top.ivol*100);
   const total=kg?(kg*n+0.3):0;
-  h+=`<div class="best"><div class="big">${cm(b[0])}×${cm(b[1])}×${cm(b[2])}<span style="font-size:20px;margin-left:4px">cm</span></div><div class="meta">가장 딱 맞는 박스 · <b>${BRAND[b[8]]} ${b[3]}골</b><br>배치 ${top.f.arr.join('×')} (가로×세로×층) · 공간 활용 ${fill}%</div></div>
+  h+=`<div class="best"><div class="big">${cm(b[0])}×${cm(b[1])}×${cm(b[2])}<span style="font-size:20px;margin-left:4px">cm</span></div><div class="meta">가장 딱 맞는 박스 (바깥 크기) · <b>${BRAND[b[8]]} ${b[3]}골</b><br>배치 ${top.f.arr.join('×')} (가로×세로×층) · 공간 활용 ${fill}%</div></div>
   <div class="stats"><div><small>세 변의 합</small><b>${sum} cm</b></div><div><small>부피무게 (÷6000)</small><b>${(b[0]*b[1]*b[2]/6e6).toFixed(1)} kg</b></div><div><small>예상 실제 무게</small><b>${total?total.toFixed(1)+' kg':'—'}</b></div></div>`;
-  h+=`<table><tr><th>박스 크기 (cm)</th><th>골 · 브랜드</th><th>묶음 · 가격</th><th></th></tr>`;
+  h+=`<table><tr><th>박스 바깥 크기 (cm)</th><th>골 · 브랜드</th><th>묶음 · 가격</th><th></th></tr>`;
   for(const t of fits.slice(0,8)){const x=t.b;const each=Math.round(x[6]/x[5]);
-   h+=`<tr class="${t===top?'ok pick':'ok'}"><td>${cm(x[0])}×${cm(x[1])}×${cm(x[2])}${t===top?'<span class="tag">추천</span>':''}<br><small style="color:var(--mute)">공간 활용 ${Math.round(itemVol/t.vol*100)}%</small></td><td>${x[3]}골<br><small style="color:var(--mute)">${BRAND[x[8]]}</small></td><td>${won(x[5])}장 ${won(x[6])}원<br><small style="color:var(--mute)">장당 ${won(each)}원${x[5]>=1000?' · 팔레트':''}</small></td><td><a class="buy" href="${SHOP}${x[4]}/${UTM}&utm_content=${x[4]}" target="_blank" rel="noopener">구매하러 가기</a></td></tr>`;}
+   h+=`<tr class="${t===top?'ok pick':'ok'}"><td>${cm(x[0])}×${cm(x[1])}×${cm(x[2])}${t===top?'<span class="tag">추천</span>':''}<br><small style="color:var(--mute)">공간 활용 ${Math.round(itemVol/t.ivol*100)}%</small></td><td>${x[3]}골<br><small style="color:var(--mute)">${BRAND[x[8]]}</small></td><td>${won(x[5])}장 ${won(x[6])}원<br><small style="color:var(--mute)">장당 ${won(each)}원${x[5]>=1000?' · 팔레트':''}</small></td><td><a class="buy" href="${SHOP}${x[4]}/${UTM}&utm_content=${x[4]}" target="_blank" rel="noopener">구매하러 가기</a></td></tr>`;}
   h+='</table>';
   h+=`<div class="hint" style="margin-top:10px">작은 박스부터 ${Math.min(8,fits.length)}개를 보여드려요 (전체 ${fits.length}개 크기가 들어가요). 같은 크기에 다른 묶음이 있으면 상품 페이지에서 고를 수 있어요.</div>`;
   last=`[택배박스 계산] 상품 ${cm(item[0])}×${cm(item[1])}×${cm(item[2])}cm ${n}개, 여유 ${pad/10}cm → ${cm(b[0])}×${cm(b[1])}×${cm(b[2])}cm ${b[3]}골 (${BRAND[b[8]]}) ${SHOP}${b[4]}/`;
@@ -177,7 +180,7 @@ function calc(){
   <a class="buy big2" href="${quote}" target="_blank" rel="noopener">이 크기로 맞춤 제작 견적 받기 →</a>`;
   last=`[택배박스 계산] 상품 ${cm(item[0])}×${cm(item[1])}×${cm(item[2])}cm ${n}개 → 맞는 기성 박스 없음, 필요 안쪽 크기 ${min.nd.map(cm).join('×')}cm`;
  }
- h+=`<div style="margin-top:14px;font-size:13px;color:var(--mute)">필요한 최소 안쪽 크기 ${min.nd.map(cm).join('×')} cm (여유 포함) · 박스 크기는 칼렛스토어 표기 치수 기준</div>`;
+ h+=`<div style="margin-top:14px;font-size:13px;color:var(--mute)">필요한 최소 안쪽 크기 ${min.nd.map(cm).join('×')} cm (여유 포함) · 박스 크기는 칼렛스토어 표기 바깥 치수, 골 두께(E 1.5 · B 3 · A 5 · BA 8mm)를 빼고 계산</div>`;
  R.innerHTML=h;
  try{localStorage.setItem('caretbox:last',JSON.stringify({l:$('l').value,w:$('w').value,h:$('h').value,q:$('q').value,kg:$('kg').value,unit,pad}))}catch(e){}
 }
