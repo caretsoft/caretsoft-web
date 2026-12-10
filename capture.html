@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CaretCapture 사용법 — 무료 화면 캡처 프로그램 설치부터 단축키까지 | caretsoft</title>
+<meta name="description" content="CaretCapture 설치 방법, 영역·창·전체 캡처, 화살표·모자이크 편집, 글자 복사(OCR), 스크롤 캡처, GIF 녹화, 단축키 바꾸기까지 그림으로 쉽게 알려드려요. 개인·기업 모두 무료.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="caretsoft">
+<meta property="og:title" content="캡처는 3초면 충분합니다 — CaretCapture 사용법">
+<meta property="og:description" content="글자 복사 · 스크롤 캡처 · GIF 녹화까지 무료. 설치부터 단축키 설정까지 그림으로 쉽게.">
+<meta property="og:image" content="https://caretsoft.co.kr/og_capture.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://caretsoft.co.kr/capture">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsoft_180.png">
+<link rel="canonical" href="https://caretsoft.co.kr/capture">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"SoftwareApplication","name":"CaretCapture","operatingSystem":"Windows 10, Windows 11","applicationCategory":"UtilitiesApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"caretsoft (㈜칼렛바이오)","url":"https://caretsoft.co.kr"}},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"회사에서 써도 정말 무료인가요?","acceptedAnswer":{"@type":"Answer","text":"네. 개인, 회사, 공공기관 모두 무료이고 사용 기간 제한도 없어요."}},
+{"@type":"Question","name":"캡처한 이미지가 인터넷으로 전송되나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 캡처, 편집, 글자 인식은 모두 내 PC 안에서만 처리돼요."}},
+{"@type":"Question","name":"단축키를 바꿀 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. 홈 화면 오른쪽 위 [단축키 바꾸기]에서 모든 단축키를 원하는 키로 바꾸거나 끌 수 있어요."}}]}]}
+</script>
+<style>
+:root{--ink:#121417;--sub:#3f454e;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#12b886;--mint-d:#0c8f68;--mint-l:#dff7ee;--warn:#fff4d6}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.85}
+a{color:var(--mint-d)}
+header{position:sticky;top:0;z-index:5;background:rgba(246,247,245,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .in{max-width:1200px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
+header nav a{color:var(--sub);text-decoration:none;font-size:15px;margin-left:20px}
+header nav a.cta{background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;font-weight:700}
+.layout{max-width:1200px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:230px 1fr;gap:56px}
+aside{position:sticky;top:88px;align-self:start;padding-top:40px;font-size:14px}
+aside b{display:block;font-size:13px;color:var(--mute);margin-bottom:8px}
+aside a{display:block;color:var(--sub);text-decoration:none;padding:6px 10px;border-radius:8px;line-height:1.4}
+aside a:hover{background:#fff;color:var(--ink)}
+main{max-width:780px;padding:40px 0 100px}
+.hero{display:flex;gap:22px;align-items:center}
+.hero img{width:96px;filter:drop-shadow(0 10px 20px rgba(12,143,104,.3))}
+h1{font-size:40px;line-height:1.25;margin:0;letter-spacing:-1px;font-weight:900}
+.lead{font-size:19px;color:var(--sub);margin:18px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px;color:var(--sub)}
+.dl{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--mint);color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px;font-size:17px}
+.btn:hover{background:var(--mint-d)}
+.dl small{color:var(--mute);font-size:14px;line-height:1.6}
+h2{font-size:30px;letter-spacing:-.6px;margin:80px 0 6px;padding-top:10px;line-height:1.3;font-weight:900}
+h2 .no{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--mint);color:#fff;font-size:19px;margin-right:12px;vertical-align:4px}
+h3{font-size:21px;margin:36px 0 6px}
+.sum{color:var(--mute);margin:0 0 18px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:18px 0}
+.steps li{counter-increment:s;position:relative;padding:14px 18px 14px 62px;background:#fff;border:1px solid var(--line);border-radius:14px;margin:10px 0}
+.steps li::before{content:counter(s);position:absolute;left:18px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--mint-l);color:var(--mint-d);font-weight:900;display:grid;place-items:center;font-size:15px}
+figure{margin:20px 0}
+figure img{width:100%;border-radius:14px;display:block;box-shadow:0 18px 40px rgba(18,20,23,.14);background:#1a1c20}
+figure.narrow img{max-width:430px}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px}
+.tip,.warn,.why{border-radius:14px;padding:16px 20px;margin:18px 0;font-size:16px}
+.tip{background:var(--mint-l)}
+.warn{background:var(--warn)}
+.why{background:#fff;border-left:5px solid var(--mint)}
+.tip b:first-child,.warn b:first-child{display:block;margin-bottom:2px}
+kbd{background:#fff;border:1px solid #cfd2cc;border-bottom-width:3px;border-radius:7px;padding:1px 8px;font-family:inherit;font-size:.9em;white-space:nowrap}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line);font-size:16px;margin:16px 0}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#fafbf9;font-size:14px;color:var(--mute);font-weight:500}
+tr:last-child td{border-bottom:0}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 20px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;padding:12px 0}
+details p{margin:0 0 14px;color:var(--sub)}
+.house{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:60px;color:var(--ink);text-decoration:none}
+.house .tag{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.house .go{margin-left:auto;color:var(--mint-d);font-weight:700;white-space:nowrap}
+footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font-size:13px;color:var(--mute);line-height:1.8}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{display:none}h1{font-size:30px}h2{font-size:25px}header nav a:not(.cta){display:none}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<a href="/"><img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="40"></a>
+<nav><a href="/">프로그램</a><a href="box.html">박스 계산기</a><a class="cta" href="#download">무료 다운로드</a></nav>
+</div></header>
+
+<div class="layout">
+<aside>
+<b>이 페이지에서</b>
+<a href="#download">0. 다운로드</a>
+<a href="#install">1. 설치하기</a>
+<a href="#first">2. 첫 캡처 (3초)</a>
+<a href="#modes">3. 캡처 방법 6가지</a>
+<a href="#edit">4. 편집하기</a>
+<a href="#ocr">5. 글자 복사 (OCR)</a>
+<a href="#scroll">6. 스크롤 캡처</a>
+<a href="#gif">7. GIF 녹화</a>
+<a href="#pin">8. 화면에 고정</a>
+<a href="#hotkey">9. 단축키 바꾸기</a>
+<a href="#faq">10. 자주 묻는 질문</a>
+</aside>
+
+<main>
+<div class="hero">
+<img src="brand/caretcapture.svg" alt="CaretCapture 아이콘">
+<div>
+<h1>CaretCapture 사용법</h1>
+<div style="color:var(--mute);font-size:15px">처음 쓰는 분도 5분이면 다 익혀요</div>
+</div>
+</div>
+<p class="lead">보고서에 넣을 화면, 카톡으로 보낼 오류 화면, 블로그에 올릴 설명 이미지. <b>단축키 한 번, 드래그 한 번, <kbd>Ctrl</kbd>+<kbd>V</kbd></b>로 끝나는 무료 캡처 프로그램이에요. 이 페이지 하나로 설치부터 숨은 기능까지 모두 알려드릴게요.</p>
+<div class="chips"><span>개인·기업·공공기관 무료</span><span>회원가입 없음</span><span>Windows 10·11</span><span>이미지는 PC 밖으로 안 나가요</span></div>
+
+<div class="dl" id="download">
+<div><b style="font-size:18px">CaretCapture 3.0 내려받기</b><br><small>설치 파일 약 15MB · 관리자 권한 필요 없음<br>설치하면 바탕화면과 시작 메뉴에 바로가기가 생겨요</small></div>
+<a class="btn" href="#">↓ 무료 다운로드 (.exe)</a>
+</div>
+
+<div class="why"><b>이럴 때 특히 편해요</b><br>
+· 보고서·PPT에 화면을 자주 넣는 분 → 캡처 후 바로 <kbd>Ctrl</kbd>+<kbd>V</kbd><br>
+· 고객·동료에게 화면으로 설명하는 분 → 화살표·번호를 그려서 전송<br>
+· 이미지 속 글자를 다시 타이핑하던 분 → <b>글자 복사</b>로 한 번에<br>
+· 긴 웹페이지를 여러 장 나눠 캡처하던 분 → <b>스크롤 캡처</b>로 한 장에</div>
+
+<h2 id="install"><span class="no">1</span>설치하기</h2>
+<p class="sum">3단계, 1분이면 끝나요.</p>
+<ol class="steps">
+<li>위의 <b>무료 다운로드</b>를 눌러 <b>CaretCapture.exe</b>를 받아요.</li>
+<li>받은 파일을 더블클릭하면 설치 창이 떠요. <b>[설치]</b>를 누르세요.</li>
+<li>설치가 끝나면 CaretCapture가 바로 열려요. 바탕화면에도 아이콘이 생겨요.</li>
+</ol>
+<figure class="narrow"><img src="img/cap_install.webp" alt="CaretCapture 설치 창" loading="lazy"><figcaption>설치 창. 체크 항목은 그대로 두면 돼요.</figcaption></figure>
+<div class="warn"><b>"Windows의 PC 보호" 파란 창이 뜨면?</b>[추가 정보] → [실행]을 누르세요. 새로 나온 프로그램이라 Windows가 아직 모르는 파일일 때 나오는 안내예요. 바이러스가 아니에요.</div>
+<div class="tip"><b>작업 표시줄에 고정하고 싶다면</b>시작 메뉴에서 CaretCapture를 마우스 오른쪽 클릭 → [작업 표시줄에 고정]을 누르세요.</div>
+
+<h2 id="first"><span class="no">2</span>첫 캡처, 3초면 끝</h2>
+<p class="sum">가장 많이 쓰는 방법이에요. 이것만 알아도 충분해요.</p>
+<ol class="steps">
+<li>키보드에서 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd>를 눌러요. 화면이 살짝 어두워져요.</li>
+<li>원하는 부분을 마우스로 <b>드래그</b>하세요. 창 하나만 찍고 싶으면 그 창 위에서 <b>클릭</b>만 하면 돼요.</li>
+<li><kbd>Enter</kbd>를 누르거나 초록색 <b>[복사]</b>를 누르면 끝! 카톡·메일·한글·PPT에서 <kbd>Ctrl</kbd>+<kbd>V</kbd>로 붙여 넣으세요.</li>
+</ol>
+<figure><img src="img/cap_select.webp" alt="영역 선택 후 나타나는 도구 막대" loading="lazy"><figcaption>영역을 고르면 아래에 도구 막대가 나와요. 글자 · 편집 · 고정 · 저장 · 복사를 바로 고를 수 있어요.</figcaption></figure>
+<table>
+<tr><th style="width:42%">하고 싶은 것</th><th>이렇게 하세요</th></tr>
+<tr><td>바로 복사</td><td><kbd>Enter</kbd> 또는 영역 안에서 더블클릭</td></tr>
+<tr><td>파일로 저장</td><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td></tr>
+<tr><td>영역을 다시 고르기</td><td>마우스 오른쪽 클릭</td></tr>
+<tr><td>그만두기</td><td><kbd>Esc</kbd></td></tr>
+<tr><td>정확하게 고르기</td><td>마우스 옆 <b>돋보기</b>를 보며 픽셀 단위로 맞추세요. 색상 코드(HEX)도 보여요</td></tr>
+</table>
+<div class="tip"><b>창을 닫아도 계속 기다려요</b>창의 X를 눌러도 오른쪽 아래 시계 옆(트레이)에서 대기해요. 단축키는 언제든 바로 동작해요.</div>
+
+<h2 id="modes"><span class="no">3</span>캡처 방법 6가지</h2>
+<p class="sum">홈 화면의 버튼을 누르거나 단축키로 실행해요.</p>
+<figure class="narrow"><img src="img/cap_home.webp" alt="CaretCapture 홈 화면" loading="lazy"><figcaption>홈 화면. 버튼마다 단축키가 적혀 있어요.</figcaption></figure>
+<table>
+<tr><th>방법</th><th>언제 쓰나요?</th><th>기본 단축키</th></tr>
+<tr><td><b>영역 · 창</b></td><td>원하는 부분만. 가장 많이 써요</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd></td></tr>
+<tr><td><b>전체 화면</b></td><td>모니터 전체를 한 번에</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd></td></tr>
+<tr><td><b>활성 창</b></td><td>지금 쓰고 있는 창 하나</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd></td></tr>
+<tr><td><b>3초 후</b></td><td>메뉴가 열린 모습을 찍을 때. 3초 안에 메뉴를 열어 두세요</td><td>홈 버튼</td></tr>
+<tr><td><b>다시 캡처</b></td><td>방금 찍은 자리를 똑같이 다시 (변화 비교에 좋아요)</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd></td></tr>
+<tr><td><b>글자 · 스크롤 · GIF</b></td><td>아래 5~7번에서 자세히 알려드려요</td><td>아래 참고</td></tr>
+</table>
+
+<h2 id="edit"><span class="no">4</span>편집하기 — 화살표, 번호, 모자이크</h2>
+<p class="sum">설명용 이미지를 만들 때 필요한 도구만 모았어요. 버튼이 크고 이름이 적혀 있어 바로 찾을 수 있어요.</p>
+<figure><img src="img/cap_editor.webp" alt="CaretCapture 편집기" loading="lazy"><figcaption>편집기. 위쪽 도구를 고르고 이미지 위에 그리면 돼요.</figcaption></figure>
+<table>
+<tr><th>도구</th><th>쓰임새</th><th>단축키</th></tr>
+<tr><td>화살표</td><td>"여기를 누르세요" 가리키기</td><td><kbd>A</kbd></td></tr>
+<tr><td>번호</td><td>클릭할 때마다 ①②③ 순서 표시. 사용 설명서 만들 때 최고</td><td><kbd>N</kbd></td></tr>
+<tr><td>사각형 · 원</td><td>중요한 부분 테두리</td><td><kbd>R</kbd> · <kbd>E</kbd></td></tr>
+<tr><td>형광펜</td><td>글줄 강조</td><td><kbd>H</kbd></td></tr>
+<tr><td>텍스트</td><td>설명 글 쓰기. 클릭한 자리에 바로 입력</td><td><kbd>T</kbd></td></tr>
+<tr><td>모자이크 · 블러</td><td>전화번호·이름 같은 개인정보 가리기</td><td><kbd>M</kbd> · <kbd>B</kbd></td></tr>
+<tr><td>펜</td><td>자유롭게 그리기</td><td><kbd>P</kbd></td></tr>
+<tr><td>자르기</td><td>필요한 부분만 남기기</td><td><kbd>C</kbd></td></tr>
+</table>
+<div class="tip"><b>실수했다면</b><kbd>Ctrl</kbd>+<kbd>Z</kbd>로 되돌리고, <kbd>Ctrl</kbd>+<kbd>Y</kbd>로 다시 실행해요. 여러 장을 찍으면 위쪽에 탭으로 쌓여서 오가며 편집할 수 있어요.</div>
+<div class="warn"><b>개인정보는 꼭 가리고 보내세요</b>고객 연락처, 주민번호, 계좌번호가 보이는 화면은 모자이크(<kbd>M</kbd>)로 가린 뒤 공유하세요.</div>
+
+<h2 id="ocr"><span class="no">5</span>글자 복사 (OCR) <span style="font-size:14px;background:var(--mint);color:#fff;border-radius:6px;padding:2px 8px;vertical-align:6px">NEW</span></h2>
+<p class="sum">PDF 그림, 스캔 문서, 이미지 속 글자를 다시 타이핑하지 마세요.</p>
+<ol class="steps">
+<li><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>를 누르거나 홈의 <b>[글자 복사]</b>를 눌러요.</li>
+<li>글자가 있는 부분을 드래그하세요.</li>
+<li>읽은 글자가 <b>이미 복사돼 있어요.</b> 바로 <kbd>Ctrl</kbd>+<kbd>V</kbd> 하세요.</li>
+</ol>
+<figure class="narrow"><img src="img/cap_ocr.webp" alt="글자 복사 결과 창" loading="lazy"><figcaption>결과 창에서 틀린 글자를 고친 뒤 [다시 복사]할 수 있어요. 줄바꿈 없이 이어 붙이려면 [한 줄로 합치기].</figcaption></figure>
+<div class="tip"><b>Windows에 들어 있는 글자 인식을 써요</b>따로 설치할 게 없고, 이미지는 인터넷으로 보내지 않아요. 한국어·영어 모두 읽어요. 글자가 작으면 화면을 조금 키운 뒤 찍으면 더 정확해요.</div>
+
+<h2 id="scroll"><span class="no">6</span>스크롤 캡처 — 긴 페이지를 한 장으로 <span style="font-size:14px;background:var(--mint);color:#fff;border-radius:6px;padding:2px 8px;vertical-align:6px">NEW</span></h2>
+<p class="sum">웹페이지, 카톡 대화, 엑셀 표처럼 화면보다 긴 내용을 한 장으로 만들어요.</p>
+<ol class="steps">
+<li><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> 또는 홈의 <b>[스크롤 캡처]</b>를 눌러요.</li>
+<li>스크롤할 창을 <b>클릭</b>하거나, 스크롤되는 부분만 <b>드래그</b>하세요.</li>
+<li>CaretCapture가 알아서 아래로 내리면서 찍어요. 끝까지 가면 저절로 멈추고 한 장으로 이어 붙여요.</li>
+</ol>
+<figure><img src="img/cap_scroll.webp" alt="스크롤 캡처 영역 선택" loading="lazy"><figcaption>위쪽 안내 문구를 따라 창을 클릭하면 시작해요.</figcaption></figure>
+<div class="tip"><b>중간에 멈추고 싶으면</b><kbd>Esc</kbd>나 [여기까지]를 누르세요. 그때까지 찍은 만큼 한 장으로 만들어 편집기에 열어줘요.</div>
+<div class="warn"><b>위에 고정된 메뉴가 있는 사이트</b>스크롤해도 따라 내려오는 메뉴는 여러 번 찍힐 수 있어요. 이럴 땐 메뉴를 빼고 본문만 드래그해서 고르세요.</div>
+
+<h2 id="gif"><span class="no">7</span>GIF 녹화 — 움직이는 사용법 <span style="font-size:14px;background:var(--mint);color:#fff;border-radius:6px;padding:2px 8px;vertical-align:6px">NEW</span></h2>
+<p class="sum">"이 버튼 누르고, 여기 클릭하고…" 말로 설명하기 어려운 과정을 짧은 움직이는 이미지로 보여주세요.</p>
+<ol class="steps">
+<li><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>G</kbd> 또는 홈의 <b>[GIF 녹화]</b>를 눌러요.</li>
+<li>녹화할 영역을 드래그하거나 창을 클릭하세요. <b>3초 뒤</b> 녹화가 시작돼요.</li>
+<li>보여줄 동작을 하고 <b>[멈추고 저장]</b>을 누르세요. 최대 30초까지 녹화돼요.</li>
+</ol>
+<figure><img src="img/cap_gif.webp" alt="GIF 녹화 중 화면" loading="lazy"><figcaption>빨간 테두리 안이 녹화돼요. 위쪽 막대에 녹화 시간이 보여요.</figcaption></figure>
+<div class="tip"><b>저장하면 파일이 클립보드에 들어가요</b>카톡 대화창이나 메일 쓰기 화면에서 <kbd>Ctrl</kbd>+<kbd>V</kbd>만 누르면 GIF 파일이 바로 첨부돼요.</div>
+
+<h2 id="pin"><span class="no">8</span>화면에 고정 — 보면서 작업하기</h2>
+<p class="sum">참고할 화면을 맨 위에 띄워 두고 다른 작업을 할 수 있어요.</p>
+<ol class="steps">
+<li>영역을 고른 뒤 도구 막대에서 <b>[고정]</b>을 누르세요.</li>
+<li>떠 있는 이미지를 드래그해 옮기고, 마우스 휠로 크기를 바꿔요.</li>
+<li>오른쪽 클릭 메뉴에서 투명도 조절, 복사, 닫기를 할 수 있어요.</li>
+</ol>
+<figure><img src="img/cap_pin.webp" alt="화면에 고정된 캡처와 알림" loading="lazy"><figcaption>견적서 숫자를 보면서 엑셀에 입력할 때 특히 편해요.</figcaption></figure>
+
+<h2 id="hotkey"><span class="no">9</span>단축키, 내 마음대로 바꾸기</h2>
+<p class="sum">다른 프로그램과 겹치거나 손에 익은 키가 있다면 바꾸세요.</p>
+<ol class="steps">
+<li>홈 화면 오른쪽 위 <b>[단축키 바꾸기]</b>를 눌러요.</li>
+<li>바꾸고 싶은 칸을 클릭하고, 원하는 키 조합을 그대로 누르세요. 예: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Q</kbd>, <kbd>PrtSc</kbd>, <kbd>F9</kbd></li>
+<li><b>[저장]</b>을 누르면 바로 적용돼요.</li>
+</ol>
+<figure class="narrow"><img src="img/cap_settings.webp" alt="단축키 설정 화면" loading="lazy"><figcaption>안 쓰는 기능은 [끄기], 처음 상태로 돌리려면 [기본값으로].</figcaption></figure>
+<div class="tip"><b>겹치면 알려드려요</b>같은 키를 두 기능에 넣으면 저장할 때 알려줘요. 다른 프로그램이 이미 쓰는 키라면 홈 화면 아래에 "등록 실패"로 표시돼요. 그때는 다른 조합을 골라 주세요.</div>
+
+<h2 id="faq"><span class="no">10</span>자주 묻는 질문</h2>
+<details><summary>회사에서 써도 정말 무료인가요?</summary><p>네. 개인, 회사, 공공기관 모두 무료이고 사용 기간이나 기능 제한도 없어요. caretsoft는 친환경 포장재 회사 ㈜칼렛바이오가 운영하고, 프로그램 홈 화면의 작은 배너로 칼렛스토어를 알리는 방식으로 운영해요.</p></details>
+<details><summary>캡처한 이미지가 인터넷으로 전송되나요?</summary><p>아니요. 캡처, 편집, 글자 인식은 모두 내 PC 안에서만 처리돼요. 설정에서 켜 둔 경우에만 설치 수와 버전 같은 익명 통계를 하루 한 번 보내고, 이것도 설정에서 끌 수 있어요.</p></details>
+<details><summary>캡처한 파일은 어디에 저장되나요?</summary><p>기본 위치는 [사진 → CaretCapture] 폴더예요. 홈 화면의 [폴더 열기]로 바로 열 수 있고, 설정에서 다른 폴더로 바꿀 수 있어요.</p></details>
+<details><summary>새 버전은 어떻게 받나요?</summary><p>새 버전이 나오면 홈 화면에 알림이 떠요. [업데이트]를 누르면 받아서 설치까지 해줘요. 설정과 캡처 기록은 그대로 남아요.</p></details>
+<details><summary>컴퓨터를 켤 때 자동으로 실행되게 할 수 있나요?</summary><p>설정 → 기타 → [Windows 시작 시 자동 실행]을 켜세요. 화면에 창을 띄우지 않고 트레이에서 조용히 기다려요.</p></details>
+<details><summary>지우고 싶어요.</summary><p>Windows 설정 → 앱 → 설치된 앱 → CaretCapture → [제거]를 누르세요.</p></details>
+<details><summary>불편한 점이나 원하는 기능이 있어요.</summary><p>cs@caretbio.com 으로 보내주세요. 자주 요청받는 기능부터 다음 업데이트에 넣고 있어요.</p></details>
+
+<a class="house" href="https://www.caretstore.co.kr/?utm_source=caretsoft&utm_medium=guide_banner&utm_campaign=capture" target="_blank" rel="noopener">
+<span class="tag">광고</span>
+<div><b>국내 1위 친환경 패키지 솔루션, 칼렛스토어</b><br><span style="color:var(--sub);font-size:14px">박스·봉투·테이프·완충재부터 소량 맞춤 제작까지</span></div>
+<span class="go">보러 가기 →</span></a>
+</main>
+</div>
+
+<footer>
+<img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="24"><br>
+㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com<br>
+서울특별시 영등포구 선유서로25길 28, 10층 1001·1002호 (영등포 디스테이트) · © 2026 caretsoft
+</footer>
+</body>
+</html>

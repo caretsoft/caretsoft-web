@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>caretsoft — PC 작업에 매일 쓰는 무료 프로그램</title>
 <meta name="description" content="캡처, 이미지 변환, PDF 편집, 택배박스 계산까지. 회원가입 없이 개인·기업 모두 무료로 쓰는 caretsoft 프로그램 모음.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="caretsoft">
+<meta property="og:title" content="caretsoft — PC 작업 필수 도구, 전부 무료">
+<meta property="og:description" content="캡처·이미지 변환·PDF 편집·택배박스 계산기. 회원가입 없이 개인·기업 모두 무료.">
+<meta property="og:image" content="https://caretsoft.co.kr/og_main.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://caretsoft.co.kr/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsoft_180.png">
+<link rel="canonical" href="https://caretsoft.co.kr/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +40,7 @@ h1{margin:18px 0 0;font-size:52px;line-height:1.18;font-weight:900;letter-spacin
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin:44px 0 24px}
 .tool{text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
 .tool:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(18,20,23,.08)}
-.tool .ic{width:48px;height:48px;border-radius:13px;display:grid;place-items:center}
+.tool .ic{width:56px;height:56px}.tool .ic img{display:block;filter:drop-shadow(0 6px 12px rgba(0,0,0,.12))}
 .tool h3{margin:16px 0 2px;font-size:20px;font-weight:900;letter-spacing:-.3px}
 .tool .kind{font-size:13px;color:var(--mute)}
 .tool .why{margin:14px 0 0;font-size:16px;font-weight:700;line-height:1.5}
@@ -99,13 +109,13 @@ footer a{color:#3a3f47;margin-left:18px}
 <body>
 <div class="notice"><b>가오픈 중</b> · 12월 16일부터 미리 써보실 수 있어요. 불편한 점은 <a href="#contact" style="color:#7ef0c4">의견 보내기</a>로 알려주세요.</div>
 <header><div class="wrap">
-<a class="logo" href="#"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#12b886"/><path d="M9 20 L16 11 L23 20" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>caretsoft</a>
+<a class="logo" href="/"><img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="44"></a>
 <nav>
 <a href="#tools">프로그램</a>
 <a href="box.html">박스 계산기</a>
 <a href="#blog">사용 팁</a>
 <a href="#notice">공지</a>
-<a class="cta" href="#capture">무료 다운로드</a>
+<a class="cta" href="capture.html#download">무료 다운로드</a>
 </nav>
 </div></header>
 
@@ -122,28 +132,28 @@ footer a{color:#3a3f47;margin-left:18px}
 
 <div class="tools" id="tools">
 <article class="tool">
-<div class="ic" style="background:#dff7ee"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0c8f68" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3"/></svg></div>
+<div class="ic"><img src="brand/caretcapture.svg" alt="" width="56" height="56"></div>
 <h3>CaretCapture</h3><div class="kind">화면 캡처 · Windows</div>
 <p class="why">단축키 한 번, 드래그 한 번, Ctrl+V.</p>
 <ul><li>영역·창·전체·스크롤 캡처</li><li>화면 속 글자 복사 (OCR)</li><li>화살표·번호·모자이크 편집</li><li>GIF 화면 녹화</li></ul>
-<div class="act"><a class="btn p" href="#capture">다운로드</a><a class="btn g" href="#capture">자세히</a></div>
+<div class="act"><a class="btn p" href="capture.html#download">다운로드</a><a class="btn g" href="capture.html">사용법 보기</a></div>
 </article>
 <article class="tool">
-<div class="ic" style="background:#e7efff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3563d8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></div>
+<div class="ic"><img src="brand/caretimage.svg" alt="" width="56" height="56"></div>
 <h3>CaretImage</h3><div class="kind">이미지 일괄 변환 · Windows</div>
 <p class="why">사진 100장, 끌어다 놓으면 한 번에 줄이고 바꿉니다.</p>
 <ul><li>크기·용량 줄이기, JPG·PNG·WebP 변환</li><li>쇼핑몰·블로그 규격 프리셋</li><li>워터마크·로고 넣기</li><li>파일 이름 한 번에 바꾸기</li></ul>
 <div class="act"><a class="btn p" href="#">다운로드</a><span class="badge">12/16 공개</span></div>
 </article>
 <article class="tool">
-<div class="ic" style="background:#ffe9e6"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#d8452f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8M8 17h5"/></svg></div>
+<div class="ic"><img src="brand/caretpdf.svg" alt="" width="56" height="56"></div>
 <h3>CaretPDF</h3><div class="kind">PDF 편집 · Windows</div>
 <p class="why">계약서·견적서를 인터넷에 올리지 않고 PC에서 정리.</p>
 <ul><li>합치기·나누기·페이지 순서 바꾸기</li><li>이미지 → PDF, PDF → 이미지</li><li>용량 줄이기·회전·페이지 삭제</li><li>서명·도장 이미지 넣기</li></ul>
 <div class="act"><a class="btn p" href="#">다운로드</a><span class="badge">12/16 공개</span></div>
 </article>
 <article class="tool">
-<div class="ic" style="background:#fff1d9"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#b9770e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></div>
+<div class="ic"><img src="brand/caretbox.svg" alt="" width="56" height="56"></div>
 <h3>CaretBox</h3><div class="kind">택배박스 계산기 · 웹</div>
 <p class="why">상품 크기만 넣으면 맞는 박스가 나옵니다.</p>
 <ul><li>상품 수량별 최적 박스 추천</li><li>세 변의 합·부피무게 자동 계산</li><li>완충재 여유 공간 반영</li><li>설치 없이 브라우저에서 바로</li></ul>
@@ -165,7 +175,7 @@ footer a{color:#3a3f47;margin-left:18px}
 </div>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:28px">
 <a class="btn p" style="font-size:17px;padding:15px 24px" href="#">설치 파일 받기 (.exe)</a>
-<a class="btn g" style="font-size:17px;padding:15px 20px" href="#">포터블 (.zip)</a>
+<a class="btn g" style="font-size:17px;padding:15px 20px" href="capture.html">처음이라면? 사용법 보기</a>
 </div>
 <p style="font-size:13px;color:var(--mute);margin:14px 0 0">Windows 10 / 11 · 약 15MB · 설치하면 바탕화면과 시작 메뉴에 바로가기가 생깁니다</p>
 </div>
