@@ -24,6 +24,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS config (k TEXT PRIMARY KEY, v TEXT, updated INTEGER)`,
   `CREATE TABLE IF NOT EXISTS login_fail (ip TEXT, ts INTEGER)`,
   `CREATE TABLE IF NOT EXISTS audit (ts INTEGER, action TEXT, detail TEXT)`,
+  `CREATE TABLE IF NOT EXISTS images (name TEXT PRIMARY KEY, mime TEXT, data BLOB, created INTEGER)`,
 ];
 let schemaReady = false;
 
@@ -57,6 +58,7 @@ export default {
       if (p === "/api/ping") return await ping(req, env);
       if (p === "/api/apps.json") return await appsJson(req, env);
       if (p.startsWith("/api/go/")) return await go(req, env, ctx, decodeURIComponent(p.slice(8)));
+      if (p.startsWith("/api/banner/")) return await bannerImage(env, p.slice(12));
       if (p.startsWith("/admin/api/")) return await admin(req, env, p.slice(11));
       if (p === "/admin" || p === "/admin/") {
         const r = await env.ASSETS.fetch(new Request(new URL("/admin", url), req));
@@ -114,7 +116,7 @@ function publicConfig(cfg, origin) {
   // 프로그램이 읽는 형식 그대로. 클릭 집계를 위해 배너 주소만 /api/go/로 바꾼다.
   const out = JSON.parse(JSON.stringify(cfg));
   out.banners = (out.banners || []).filter((b) => b.enabled !== false).map((b) => {
-    const { target, enabled, ...rest } = b;
+    const { target, enabled, design, ...rest } = b;
     if (target) rest.url = `${origin}/api/go/${encodeURIComponent(b.id)}`;
     return rest;
   });
@@ -195,6 +197,9 @@ async function admin(req, env, route) {
   if (route === "config" && req.method === "PUT") return putConfig(req, env);
   if (route === "config/reset" && req.method === "POST") return resetConfig(req, env);
   if (route === "audit" && req.method === "GET") return auditLog(env);
+  if (route === "banner/design" && req.method === "POST") return designBanner(req, env);
+  if (route === "banner/background" && req.method === "POST") return designBackground(req, env);
+  if (route === "banner/image" && req.method === "POST") return uploadImage(req, env);
   throw new HttpError(404, "없는 기능이에요.");
 }
 
@@ -255,7 +260,7 @@ async function getConfig(req, env) {
   return json(c);
 }
 
-const URL_RE = /^https:\/\/[^\s"'<>]+$/;
+const URL_RE = /^(https:\/\/|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/)[^\s"'<>]+$/; // 로컬 개발 서버 주소 허용
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const VER_RE = /^\d+(\.\d+){0,3}$/;
 
@@ -281,6 +286,7 @@ function validate(cfg) {
       id, title: clip(b.title, 80).trim(), sub: clip(b.sub, 120).trim(), image: clip(b.image, 600).trim(),
       url: target, target, start: b.start || "", end: b.end || "", apps: apps.length ? apps : ["*"],
       weight: Math.max(1, Math.min(10, Number(b.weight) || 1)), enabled: b.enabled !== false,
+      design: cleanDesign(b.design),
     };
   });
   const apps = {};
@@ -327,4 +333,134 @@ async function auditLog(env) {
   const d = await db(env);
   const r = await d.prepare("SELECT ts, action, detail FROM audit ORDER BY ts DESC LIMIT 50").all();
   return json({ items: r.results });
+}
+
+// ---------------------------------------------------------------------------
+// 배너 디자인 (프롬프트 → AI 문구·색 3가지 → 관리자 화면이 그림으로 그림 → PNG 저장)
+// ---------------------------------------------------------------------------
+const THEMES = ["forest", "kraft", "mint", "night", "sunset", "berry", "paper"];
+const ICONS = ["box", "tape", "leaf", "footprint", "gift", "truck", "sparkle", "percent", "bag", "cup"];
+const LAYOUTS = ["icon-left", "text-only", "icon-right"];
+
+function cleanDesign(d) {
+  if (!d || typeof d !== "object") return undefined;
+  return {
+    badge: clip(d.badge, 16), headline: clip(d.headline, 30), sub: clip(d.sub, 48), cta: clip(d.cta, 10),
+    theme: THEMES.includes(d.theme) ? d.theme : "forest", icon: ICONS.includes(d.icon) ? d.icon : "box",
+    layout: LAYOUTS.includes(d.layout) ? d.layout : "icon-left",
+    bg: URL_RE.test(d.bg || "") ? clip(d.bg, 300) : "",
+    keyword: clip(d.keyword, 30), prompt: clip(d.prompt, 300),
+  };
+}
+
+const FACTS = `확인된 사실(이것만 주장 가능):
+- 칼렛스토어: 국내 1위 친환경 패키지 솔루션. 박스·봉투·테이프·완충재, 소량 맞춤 제작.
+- 리펄프테이프: 국내 1위 100% 재활용 가능한 종이 테이프. 떼지 않고 박스째 종이 재활용. 환경표지 인증, 혁신제품 지정.
+- 스텝포넷제로: 칼렛바이오의 탄소중립 친환경 브랜드. "탄소중립을 위한 발자국".`;
+
+const DESIGN_SYSTEM = `너는 칼렛스토어의 배너 카피라이터이자 디자이너야. 무료 윈도우 프로그램(caretsoft) 아래에 뜨는 720×144 가로 배너를 만든다.
+${FACTS}
+규칙:
+- 위 사실과 사용자 요청에 적힌 내용만 쓴다. 가격·할인율·기간·수상·수치를 지어내지 않는다. "최저가", "No.1"(국내 1위 외) 같은 근거 없는 표현 금지.
+- 한국어. 해요체 또는 명사형. 짧고 또렷하게.
+- badge: 0~10자 (예: "국내 1위", "연말 특가"). 요청에 근거가 없으면 "국내 1위" 또는 빈 문자열.
+- headline: 8~22자. sub: 12~36자. cta: 2~6자 (예: "보러 가기", "구경하기").
+- theme: forest(진한 초록) | kraft(크라프트 베이지) | mint(연한 민트) | night(남색) | sunset(주황·빨강, 행사) | berry(보라) | paper(흰색·검정)
+- icon: box | tape | leaf | footprint | gift | truck | sparkle | percent | bag | cup
+- layout: icon-left | text-only | icon-right
+- keyword: 칼렛스토어에서 검색할 상품명 (예: "리펄프테이프"). 홈으로 보내면 "".
+- bg_prompt: 배경 그림용 영어 설명. 글자·로고·사람 없이 은은한 사진/일러스트 (예: "soft kraft paper texture with green leaves, minimal, warm light").
+- 세 가지는 톤을 다르게 (예: 신뢰형 / 혜택형 / 감성형).
+JSON만 답한다: {"variants":[{"badge":"","headline":"","sub":"","cta":"","theme":"","icon":"","layout":"","keyword":"","bg_prompt":""}, ...3개]}`;
+
+const TEXT_MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-70b-instruct", "@cf/meta/llama-3.1-8b-instruct"];
+
+function pickJson(text) {
+  if (typeof text === "object" && text) return text;
+  const m = String(text || "").match(/\{[\s\S]*\}/);
+  if (!m) throw new Error("no json");
+  return JSON.parse(m[0]);
+}
+
+async function designBanner(req, env) {
+  let b = {};
+  try { b = await req.json(); } catch { /* 빈 요청 */ }
+  const prompt = clip(b.prompt, 300).trim();
+  if (prompt.length < 2) throw new HttpError(400, "어떤 배너를 원하는지 적어 주세요.");
+  const messages = [
+    { role: "system", content: DESIGN_SYSTEM },
+    { role: "user", content: `요청: ${prompt}${b.target ? `\n연결 페이지: ${clip(b.target, 200)}` : ""}` },
+  ];
+  let variants = null;
+  let lastErr = "";
+  if (env.DESIGN_MOCK) {
+    variants = [
+      { badge: "국내 1위", headline: prompt.slice(0, 20), sub: "떼지 않고 박스째 종이 재활용", cta: "보러 가기", theme: "kraft", icon: "tape", layout: "icon-left", keyword: "리펄프테이프", bg_prompt: "kraft paper texture" },
+      { badge: "연말 특가", headline: "올해 마지막 포장은 친환경으로", sub: "박스·봉투·테이프 한 곳에서", cta: "구경하기", theme: "sunset", icon: "gift", layout: "icon-right", keyword: "", bg_prompt: "warm festive bokeh" },
+      { badge: "", headline: "탄소중립을 위한 발자국", sub: "오늘의 포장 하나로 친환경 한걸음", cta: "알아보기", theme: "mint", icon: "footprint", layout: "text-only", keyword: "스텝포넷제로", bg_prompt: "soft green leaves" },
+    ];
+  } else {
+    if (!env.AI) throw new HttpError(503, "AI 기능이 아직 연결되지 않았어요.");
+    for (const model of TEXT_MODELS) {
+      try {
+        const r = await env.AI.run(model, { messages, max_tokens: 900, temperature: 0.8, response_format: { type: "json_object" } });
+        const j = pickJson(r.response ?? r);
+        if (Array.isArray(j.variants) && j.variants.length) { variants = j.variants; break; }
+      } catch (e) {
+        lastErr = String(e?.message || e).slice(0, 120);
+        try {  // JSON 모드를 지원하지 않는 모델이면 일반 모드로 한 번 더
+          const r = await env.AI.run(model, { messages, max_tokens: 900, temperature: 0.8 });
+          const j = pickJson(r.response ?? r);
+          if (Array.isArray(j.variants) && j.variants.length) { variants = j.variants; break; }
+        } catch (e2) { lastErr = String(e2?.message || e2).slice(0, 120); }
+      }
+    }
+  }
+  if (!variants) throw new HttpError(502, "AI가 배너를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요." + (lastErr ? `\n(${lastErr})` : ""));
+  const out = variants.slice(0, 3).map((v) => ({ ...cleanDesign({ ...v, prompt }), bg_prompt: clip(v.bg_prompt, 200) }));
+  const d = await db(env);
+  await d.prepare("INSERT INTO audit VALUES (?,?,?)").bind(Date.now(), "design", prompt.slice(0, 80)).run();
+  return json({ variants: out });
+}
+
+async function designBackground(req, env) {
+  let b = {};
+  try { b = await req.json(); } catch { /* 빈 요청 */ }
+  const prompt = clip(b.prompt, 200).trim() || "soft abstract eco-friendly packaging texture, minimal";
+  if (env.DESIGN_MOCK) return json({ image: "" });
+  if (!env.AI) throw new HttpError(503, "AI 기능이 아직 연결되지 않았어요.");
+  try {
+    const r = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
+      prompt: `${prompt}. wide banner background, no text, no letters, no logo, no people, plenty of empty space`,
+      steps: 6,
+    });
+    return json({ image: r.image ? "data:image/jpeg;base64," + r.image : "" });
+  } catch (e) {
+    throw new HttpError(502, "배경 그림을 만들지 못했어요. 배경 없이 만들거나 잠시 뒤 다시 시도해 주세요.");
+  }
+}
+
+async function uploadImage(req, env) {
+  let b = {};
+  try { b = await req.json(); } catch { throw new HttpError(400, "이미지를 받지 못했어요."); }
+  const m = String(b.data || "").match(/^data:(image\/(png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
+  if (!m) throw new HttpError(400, "PNG·JPG·WebP 이미지만 올릴 수 있어요.");
+  const bytes = Uint8Array.from(atob(m[3]), (c) => c.charCodeAt(0));
+  if (bytes.length > 600 * 1024) throw new HttpError(400, "이미지가 너무 커요 (600KB 이하).");
+  const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].slice(0, 6).map((x) => x.toString(16).padStart(2, "0")).join("");
+  const base = clip(String(b.id || "banner").toLowerCase().replace(/[^a-z0-9-]/g, ""), 40) || "banner";
+  const ext = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" }[m[1]];
+  const name = `${base}-${hash}.${ext}`;
+  const d = await db(env);
+  await d.prepare("INSERT OR IGNORE INTO images VALUES (?,?,?,?)").bind(name, m[1], bytes, Date.now()).run();
+  return json({ url: `${new URL(req.url).origin}/api/banner/${name}`, name });
+}
+
+async function bannerImage(env, name) {
+  if (!/^[a-z0-9-]{1,60}\.(png|jpg|webp)$/.test(name) || !env.DB) return new Response("not found", { status: 404 });
+  const row = await (await db(env)).prepare("SELECT mime, data FROM images WHERE name=?").bind(name).first();
+  if (!row) return new Response("not found", { status: 404 });
+  return new Response(new Uint8Array(row.data), {
+    headers: { "content-type": row.mime, "cache-control": "public, max-age=31536000, immutable" },
+  });
 }
