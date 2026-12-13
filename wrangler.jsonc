@@ -11,7 +11,7 @@
     "run_worker_first": ["/api/*", "/admin", "/admin/", "/admin/api/*"]
   },
   "d1_databases": [
-    { "binding": "DB", "database_name": "caretsoft", "database_id": "D1_ID_PLACEHOLDER" }
+    { "binding": "DB", "database_name": "caretsoft", "database_id": "6b571a65-70e9-4880-bf9b-309e760af92e" }
   ],
   "observability": { "enabled": true }
   // 비밀 값 ADMIN_KEY(관리자 비밀번호)는 Cloudflare 대시보드 → caretsoft → 설정 → 변수 및 비밀에서 샘이 직접 넣는다.
