@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CaretImage 사용법 — 사진 크기 줄이기·용량 줄이기·워터마크·이름 바꾸기 무료 프로그램 | caretsoft</title>
+<meta name="description" content="사진 여러 장을 한 번에 줄이고 JPG·PNG·WebP로 바꾸는 무료 프로그램 CaretImage. 상세페이지·대표 이미지·메일 첨부 용도 버튼, 워터마크, 이름 바꾸기까지 그림으로 쉽게 알려드려요.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="caretsoft">
+<meta property="og:title" content="사진 100장, 끌어다 놓고 한 번에 — CaretImage 사용법">
+<meta property="og:description" content="상세페이지·메일 첨부용으로 크기·용량을 한 번에. 워터마크·이름 바꾸기까지 무료.">
+<meta property="og:image" content="https://caretsoft.co.kr/og_main.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://caretsoft.co.kr/image">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsoft_180.png">
+<link rel="canonical" href="https://caretsoft.co.kr/image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "CaretImage", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "publisher": {"@type": "Organization", "name": "caretsoft (㈜칼렛바이오)", "url": "https://caretsoft.co.kr"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "회사에서 써도 정말 무료인가요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 개인, 회사, 공공기관 모두 무료이고 사용 기간이나 장수 제한도 없어요."}}, {"@type": "Question", "name": "사진이 인터넷에 올라가나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 모든 변환은 내 PC 안에서만 처리돼요. 상품 사진, 고객 사진도 안심하고 쓰세요."}}, {"@type": "Question", "name": "원본 사진이 바뀌나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 원본은 그대로 두고, 결과는 새 폴더에 따로 저장해요."}}, {"@type": "Question", "name": "아이폰 사진(HEIC)도 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. HEIC 사진을 바로 열어서 JPG 등으로 바꿀 수 있어요."}}]}]}
+</script>
+<script src="os.js"></script>
+<style>
+:root{--ink:#121417;--sub:#3f454e;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#12b886;--mint-d:#0c8f68;--mint-l:#dff7ee;--warn:#fff4d6}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.85}
+a{color:var(--mint-d)}
+header{position:sticky;top:0;z-index:5;background:rgba(246,247,245,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .in{max-width:1200px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
+header nav a{color:var(--sub);text-decoration:none;font-size:15px;margin-left:20px}
+header nav a.cta{background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;font-weight:700}
+.layout{max-width:1200px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:230px 1fr;gap:56px}
+aside{position:sticky;top:88px;align-self:start;padding-top:40px;font-size:14px}
+aside b{display:block;font-size:13px;color:var(--mute);margin-bottom:8px}
+aside a{display:block;color:var(--sub);text-decoration:none;padding:6px 10px;border-radius:8px;line-height:1.4}
+aside a:hover{background:#fff;color:var(--ink)}
+main{max-width:780px;padding:40px 0 100px}
+.hero{display:flex;gap:22px;align-items:center}
+.hero img{width:96px;filter:drop-shadow(0 10px 20px rgba(12,143,104,.3))}
+h1{font-size:40px;line-height:1.25;margin:0;letter-spacing:-1px;font-weight:900}
+.lead{font-size:19px;color:var(--sub);margin:18px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px;color:var(--sub)}
+.dl{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--mint);color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px;font-size:17px}
+.btn:hover{background:var(--mint-d)}
+.dl small{color:var(--mute);font-size:14px;line-height:1.6}
+h2{font-size:30px;letter-spacing:-.6px;margin:80px 0 6px;padding-top:10px;line-height:1.3;font-weight:900}
+h2 .no{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--mint);color:#fff;font-size:19px;margin-right:12px;vertical-align:4px}
+h3{font-size:21px;margin:36px 0 6px}
+.sum{color:var(--mute);margin:0 0 18px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:18px 0}
+.steps li{counter-increment:s;position:relative;padding:14px 18px 14px 62px;background:#fff;border:1px solid var(--line);border-radius:14px;margin:10px 0}
+.steps li::before{content:counter(s);position:absolute;left:18px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--mint-l);color:var(--mint-d);font-weight:900;display:grid;place-items:center;font-size:15px}
+figure{margin:20px 0}
+figure img{width:100%;border-radius:14px;display:block;box-shadow:0 18px 40px rgba(18,20,23,.14);background:#1a1c20}
+figure.narrow img{max-width:430px}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px}
+.tip,.warn,.why{border-radius:14px;padding:16px 20px;margin:18px 0;font-size:16px}
+.tip{background:var(--mint-l)}
+.warn{background:var(--warn)}
+.why{background:#fff;border-left:5px solid var(--mint)}
+.tip b:first-child,.warn b:first-child{display:block;margin-bottom:2px}
+kbd{background:#fff;border:1px solid #cfd2cc;border-bottom-width:3px;border-radius:7px;padding:1px 8px;font-family:inherit;font-size:.9em;white-space:nowrap}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line);font-size:16px;margin:16px 0}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#fafbf9;font-size:14px;color:var(--mute);font-weight:500}
+tr:last-child td{border-bottom:0}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 20px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;padding:12px 0}
+details p{margin:0 0 14px;color:var(--sub)}
+.house{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:60px;color:var(--ink);text-decoration:none}
+.house .tag{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.house .go{margin-left:auto;color:var(--mint-d);font-weight:700;white-space:nowrap}
+footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font-size:13px;color:var(--mute);line-height:1.8}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{display:none}h1{font-size:30px}h2{font-size:25px}header nav a:not(.cta){display:none}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<a href="/"><img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="40"></a>
+<nav><a href="/">프로그램</a><a href="box.html">박스 계산기</a><a class="cta" href="#download">무료 다운로드</a></nav>
+</div></header>
+
+<div class="layout">
+<aside>
+<b>이 페이지에서</b>
+<a href="#download">0. 다운로드</a>
+<a href="#install">1. 설치하기</a>
+<a href="#add">2. 사진 넣기</a>
+<a href="#preset">3. 용도 고르기</a>
+<a href="#size">4. 크기·형식·용량</a>
+<a href="#watermark">5. 워터마크</a>
+<a href="#rename">6. 이름 바꾸기</a>
+<a href="#run">7. 변환하고 확인하기</a>
+<a href="#faq">8. 자주 묻는 질문</a>
+</aside>
+
+<main>
+<div class="hero">
+<img src="brand/caretimage.svg" alt="CaretImage 아이콘">
+<div>
+<h1>CaretImage 사용법</h1>
+<div style="color:var(--mute);font-size:15px">처음 쓰는 분도 3분이면 다 익혀요</div>
+</div>
+</div>
+<p class="lead">상품 사진을 쇼핑몰에 올리기 전에, 사진을 메일로 보내기 전에. <b>사진을 끌어다 놓고, 용도를 누르고, [변환 시작]</b>이면 수십 장도 한 번에 끝나요. 크기 줄이기, 형식 바꾸기, 워터마크, 이름 바꾸기까지 모두 무료예요.</p>
+<div class="chips"><span>개인·기업·공공기관 무료</span><span>회원가입 없음</span><span>Windows 10·11</span><span>사진은 PC 밖으로 안 나가요</span></div>
+
+<div class="dl" id="download">
+<div><b style="font-size:18px">CaretImage 1.0 내려받기 · Windows 10/11</b><br><small>설치 파일 약 20MB · 관리자 권한 필요 없음<br>설치하면 바탕화면 · 시작 메뉴 · [보내기] 메뉴에 생겨요</small></div>
+<a class="btn" href="#">↓ Windows용 무료 다운로드 (.exe)</a>
+</div>
+<div data-os-note></div>
+
+<h2 id="install"><span class="no">1</span>설치하기</h2>
+<p class="sum">3단계, 1분이면 끝나요.</p>
+<ol class="steps">
+<li>위의 <b>무료 다운로드</b>를 눌러 설치 파일을 받아요.</li>
+<li>받은 파일을 더블클릭하면 설치 창이 떠요. <b>[설치]</b>를 누르세요.</li>
+<li>설치가 끝나면 CaretImage가 바로 열려요. 바탕화면과 시작 메뉴에도 생겨요.</li>
+</ol>
+<figure class="narrow"><img src="img/ci_install.webp" alt="CaretImage 설치 창" loading="lazy"><figcaption>설치 창. 체크 항목은 그대로 두면 돼요.</figcaption></figure>
+<div class="warn"><b>"Windows의 PC 보호" 파란 창이 뜨면?</b>[추가 정보] → [실행]을 누르세요. 새로 나온 프로그램이라 Windows가 아직 모르는 파일일 때 나오는 안내예요. 바이러스가 아니에요.</div>
+<div class="tip"><b>오른쪽 클릭 [보내기]로도 열려요</b>탐색기에서 사진 여러 장을 고르고 오른쪽 클릭 → [보내기] → <b>CaretImage</b>를 누르면 바로 목록에 들어가요. Windows 11은 오른쪽 클릭 → [더 많은 옵션 보기] → [보내기]에 있어요.</div>
+
+<div class="why"><b>이럴 때 특히 편해요</b><br>
+· 쇼핑몰에 올릴 상품 사진이 너무 커서 하나씩 줄이던 분 → <b>용도 버튼 한 번</b>으로 전부<br>
+· 메일에 사진을 첨부하면 용량 초과가 나던 분 → <b>한 장 500KB 이하</b>로 자동 맞춤<br>
+· 사진마다 로고를 넣던 분 → <b>워터마크</b>를 한꺼번에<br>
+· IMG_2041.jpg 같은 이름을 하나씩 바꾸던 분 → <b>상품_01, 상품_02…</b>로 한 번에</div>
+
+<h2 id="add"><span class="no">2</span>사진 넣기</h2>
+<p class="sum">끌어다 놓기만 하면 돼요. 폴더째 넣어도 돼요.</p>
+<ol class="steps">
+<li>사진 파일이나 <b>폴더</b>를 CaretImage 창에 끌어다 놓아요. 폴더 안쪽 폴더의 사진까지 모두 들어가요.</li>
+<li>또는 <b>[＋ 사진 추가]</b> · <b>[＋ 폴더 추가]</b> 버튼으로 골라요.</li>
+<li>잘못 넣은 사진은 고른 뒤 <b>[선택 빼기]</b>나 <kbd>Delete</kbd>.</li>
+</ol>
+<figure><img src="img/ci_empty.webp" alt="CaretImage 빈 화면" loading="lazy"><figcaption>처음 화면. 가운데에 끌어다 놓으면 돼요.</figcaption></figure>
+<table>
+<tr><th style="width:36%">열 수 있는 사진</th><th>설명</th></tr>
+<tr><td>JPG · PNG · WebP</td><td>가장 많이 쓰는 형식이에요.</td></tr>
+<tr><td>HEIC</td><td>아이폰으로 찍은 사진도 바로 열려요.</td></tr>
+<tr><td>BMP · GIF · TIFF</td><td>움직이는 GIF는 첫 장면만 써요.</td></tr>
+</table>
+
+<h2 id="preset"><span class="no">3</span>용도 고르기 — 버튼 한 번이면 끝</h2>
+<p class="sum">오른쪽 위 "어디에 쓰실 건가요?"에서 고르면 크기·형식이 알맞게 맞춰져요.</p>
+<figure><img src="img/ci_list.webp" alt="사진 목록과 결과 미리보기" loading="lazy"><figcaption>아래쪽 미리보기에서 바뀐 모습과 줄어드는 용량을 변환 전에 확인할 수 있어요.</figcaption></figure>
+<table>
+<tr><th>용도</th><th>맞춰지는 값</th></tr>
+<tr><td><b>상세페이지</b></td><td>가로 860px, JPG. 쇼핑몰 상세 설명 이미지</td></tr>
+<tr><td><b>대표 이미지</b></td><td>1000×1000 정사각형. 남는 곳은 흰 여백</td></tr>
+<tr><td><b>블로그</b></td><td>긴 변 1200px</td></tr>
+<tr><td><b>메일 첨부</b></td><td>긴 변 1600px, 한 장 500KB 이하로 자동 조절</td></tr>
+<tr><td><b>카톡 전송</b></td><td>긴 변 1280px</td></tr>
+<tr><td><b>웹 최적화</b></td><td>긴 변 1600px, 용량이 작은 WebP</td></tr>
+</table>
+<div class="tip"><b>자주 쓰는 설정은 저장해 두세요</b>오른쪽 아래 <b>[이 설정 저장]</b>을 누르고 이름을 붙이면 용도 버튼에 내 설정이 생겨요. 지울 때는 버튼을 마우스 오른쪽 클릭하세요.</div>
+<div class="warn"><b>추천값이에요</b>많이 쓰는 값을 모아 둔 것이라, 플랫폼마다 규격이 다를 수 있어요. 필요하면 아래 숫자를 직접 바꾸세요.</div>
+
+<h2 id="size"><span class="no">4</span>크기 · 형식 · 용량 직접 정하기</h2>
+<p class="sum">용도 버튼 아래에서 숫자를 바꾸면 미리보기가 바로 바뀌어요.</p>
+<table>
+<tr><th style="width:24%">항목</th><th>고를 수 있는 것</th></tr>
+<tr><td><b>크기</b></td><td>그대로 · 긴 변 · 가로 · 세로 · 비율(%) · 정사각(흰 여백 넣기 / 가운데 자르기)</td></tr>
+<tr><td><b>형식</b></td><td>원본대로 · JPG · PNG · WebP</td></tr>
+<tr><td><b>품질</b></td><td>40~100. 85 정도면 눈으로 차이를 느끼기 어려워요</td></tr>
+<tr><td><b>용량 제한</b></td><td>"한 장 용량을 ○○KB 이하로". 품질을 먼저 낮추고, 그래도 크면 크기를 줄여요</td></tr>
+</table>
+<div class="tip"><b>작은 사진은 키우지 않아요</b>기본으로 '작은 사진은 키우지 않기'가 켜져 있어서, 원래 작은 사진이 뿌옇게 커지지 않아요.</div>
+<div class="tip"><b>위치 정보는 지우고 저장해요</b>휴대폰 사진에는 찍은 장소(GPS)가 들어 있어요. 기본으로 '위치·촬영 정보 지우기'가 켜져 있어 안심하고 올릴 수 있어요. 옆으로 누운 휴대폰 사진은 자동으로 바로 세워요.</div>
+
+<h2 id="watermark"><span class="no">5</span>워터마크 넣기</h2>
+<p class="sum">사진 도용을 막거나 브랜드를 알리고 싶을 때.</p>
+<ol class="steps">
+<li><b>워터마크 넣기</b>를 체크해요.</li>
+<li><b>글자</b>를 고르면 회사 이름을, <b>로고 이미지</b>를 고르면 로고 파일(배경이 투명한 PNG 추천)을 넣을 수 있어요.</li>
+<li>위치 9곳 중 하나, 또는 <b>반복</b>(사진 전체에 비스듬히)을 고르고 크기·진하기를 맞춰요.</li>
+</ol>
+<figure><img src="img/ci_options.webp" alt="워터마크와 이름 바꾸기 설정" loading="lazy"><figcaption>미리보기 오른쪽 아래에 워터마크가 들어간 모습. 이름 바꾸기 예시도 바로 보여요.</figcaption></figure>
+
+<h2 id="rename"><span class="no">6</span>이름 한 번에 바꾸기</h2>
+<p class="sum">IMG_2041.jpg → 상품_01.jpg처럼 규칙대로 이름을 붙여요.</p>
+<table>
+<tr><th style="width:30%">넣을 수 있는 말</th><th>바뀌는 내용</th></tr>
+<tr><td><code>{이름}</code></td><td>원래 파일 이름</td></tr>
+<tr><td><code>{번호}</code></td><td>01, 02, 03… (시작 번호와 자릿수를 정할 수 있어요)</td></tr>
+<tr><td><code>{날짜}</code></td><td>오늘 날짜 (예: 20261216)</td></tr>
+<tr><td><code>{가로}</code> <code>{세로}</code></td><td>바뀐 사진의 크기</td></tr>
+</table>
+<div class="tip"><b>예시</b><code>상품_{번호}</code> → 상품_01.jpg, 상품_02.jpg … / <code>{날짜}_{이름}</code> → 20261216_IMG_2041.jpg</div>
+
+<h2 id="run"><span class="no">7</span>변환하고 확인하기</h2>
+<ol class="steps">
+<li>오른쪽 아래 <b>[변환 시작]</b>을 눌러요. 목록 오른쪽에 결과가 하나씩 표시돼요.</li>
+<li>끝나면 줄어든 용량이 보여요. <b>[결과 폴더 열기]</b>로 바로 확인하세요.</li>
+<li>목록에서 사진을 두 번 누르면 바뀐 결과를 열어 볼 수 있어요.</li>
+</ol>
+<figure><img src="img/ci_done.webp" alt="변환 완료 화면" loading="lazy"><figcaption>12장, 6.9MB → 941KB. 메일 첨부용으로 바꾼 예시예요.</figcaption></figure>
+<div class="tip"><b>원본은 그대로예요</b>결과는 원본이 있던 폴더 안의 <b>CaretImage</b> 폴더에 새로 저장돼요. 저장 위치를 직접 고를 수도 있어요. 같은 이름이 있으면 (1), (2)가 붙어요.</div>
+
+<h2 id="faq"><span class="no">8</span>자주 묻는 질문</h2>
+<details><summary>회사에서 써도 정말 무료인가요?</summary><p>네. 개인, 회사, 공공기관 모두 무료이고 사용 기간이나 장수 제한도 없어요.</p></details>
+<details><summary>사진이 인터넷에 올라가나요?</summary><p>아니요. 모든 변환은 내 PC 안에서만 처리돼요. 상품 사진, 고객 사진도 안심하고 쓰세요.</p></details>
+<details><summary>원본 사진이 바뀌나요?</summary><p>아니요. 원본은 그대로 두고, 결과는 새 폴더에 따로 저장해요.</p></details>
+<details><summary>아이폰 사진(HEIC)도 되나요?</summary><p>네. HEIC 사진을 바로 열어서 JPG 등으로 바꿀 수 있어요.</p></details>
+<details><summary>결과가 원본보다 커졌어요.</summary><p>이미 작은 사진을 PNG에서 JPG처럼 다른 형식으로 바꾸면 커질 수 있어요. 미리보기에서 노란 글씨로 알려드리고, 형식과 크기가 그대로면 원본을 그대로 둬요.</p></details>
+<details><summary>몇 장까지 한 번에 되나요?</summary><p>정해진 제한은 없어요. 수백 장도 되고, PC 성능에 따라 장당 1초 안팎 걸려요. 중간에 [멈추기]를 누르면 그때까지 한 것만 저장돼요.</p></details>
+<details><summary>지우고 싶어요.</summary><p>Windows 설정 → 앱 → 설치된 앱 → CaretImage → [제거]를 누르세요.</p></details>
+<details><summary>원하는 기능이 있어요.</summary><p>cs@caretbio.com 으로 보내주세요. 자주 요청받는 기능부터 다음 업데이트에 넣고 있어요.</p></details>
+
+<a class="house" href="https://www.caretstore.co.kr/?utm_source=caretsoft&utm_medium=guide_banner&utm_campaign=image" target="_blank" rel="noopener">
+<span class="tag">광고</span>
+<div><b>국내 1위 친환경 패키지 솔루션, 칼렛스토어</b><br><span style="color:var(--sub);font-size:14px">박스·봉투·테이프·완충재부터 소량 맞춤 제작까지</span></div>
+<span class="go">보러 가기 →</span></a>
+</main>
+</div>
+
+<footer>
+<img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="24"><br>
+㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com<br>
+서울특별시 영등포구 선유서로25길 28, 10층 1001·1002호 (영등포 디스테이트) · © 2026 caretsoft
+</footer>
+</body>
+</html>
