@@ -4,5 +4,10 @@
 .gitignore
 wrangler.jsonc
 README.md
+CLAUDE.md
 node_modules
 .wrangler
+src
+.dev.vars
+package.json
+package-lock.json

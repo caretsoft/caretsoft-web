@@ -1,9 +1,18 @@
 {
-  // Cloudflare Workers 정적 사이트 설정 (빌드 없음)
+  // caretsoft.co.kr: 정적 사이트 + 작은 Worker (/api/*, /admin)
   "name": "caretsoft",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // 이 주소만 Worker가 먼저 받는다. 나머지는 정적 파일 그대로 (빠르고 무료)
+    "run_worker_first": ["/api/*", "/admin", "/admin/", "/admin/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "caretsoft", "database_id": "D1_ID_PLACEHOLDER" }
+  ],
+  "observability": { "enabled": true }
+  // 비밀 값 ADMIN_KEY(관리자 비밀번호)는 Cloudflare 대시보드 → caretsoft → 설정 → 변수 및 비밀에서 샘이 직접 넣는다.
 }
