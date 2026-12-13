@@ -15,6 +15,8 @@
   ],
   // Cloudflare AI: 배너 문구·배경 그림 만들기 (관리자에서만 호출)
   "ai": { "binding": "AI" },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // IndexNow: 3시간마다 사이트맵에서 바뀐 주소를 네이버·빙에 알림 (src/indexnow.js)
+  "triggers": { "crons": ["23 */3 * * *"] }
   // 비밀 값 ADMIN_KEY(관리자 비밀번호)는 Cloudflare 대시보드 → caretsoft → 설정 → 변수 및 비밀에서 샘이 직접 넣는다.
 }
