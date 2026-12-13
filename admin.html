@@ -67,6 +67,15 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .pill{display:inline-block;font-size:12px;border-radius:999px;padding:2px 10px;background:#eceee9;color:var(--sub)}
 .pill.on{background:var(--mint-l);color:var(--mint-d)}.pill.off{background:#f8e3e3;color:var(--red)}
 .note{background:var(--warn);border-radius:12px;padding:12px 16px;font-size:14px;margin-bottom:16px}
+.design{grid-column:1/-1;border-top:1px dashed var(--line);margin-top:6px;padding-top:14px}
+.design textarea{min-height:64px;resize:vertical}
+.variants{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.variant{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:#fafbf9;border:1px solid var(--line);border-radius:12px;padding:10px}
+.variant canvas,.dz canvas{width:100%;height:auto;border-radius:8px;display:block}
+.dtools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.muted{color:var(--mute);font-size:13px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:12px;font-size:14px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 svg text{font-family:inherit}
 @media(max-width:900px){.k4{grid-template-columns:1fr 1fr}.k2,.banner-card{grid-template-columns:1fr}.r3,.r4{grid-template-columns:1fr 1fr}header nav a{padding:8px 8px}}
@@ -274,7 +283,13 @@ function renderBanners() {
   $("#bannerList").innerHTML = CFG.banners.map((b, i) => `
 <div class="card banner-card" data-i="${i}">
 <div>
-<div class="pv">${b.image ? `<img src="${esc(pvSrc(b.image))}" alt="" onerror="this.replaceWith(document.createTextNode('이미지를 불러오지 못했어요'))">` : "이미지 없음 (글자 배너로 보여요)"}</div>
+<div class="pv">${b._png || b.image ? `<img data-pv src="${esc(b._png || pvSrc(b.image))}" alt="" onerror="this.replaceWith(document.createTextNode('이미지를 불러오지 못했어요'))">` : "이미지 없음 (글자 배너로 보여요)"}</div>
+${b._png ? `<div class="muted" style="margin-top:6px">새 디자인 · 저장하면 반영돼요</div>` : ""}
+<div class="dtools">
+<button class="btn p sm" data-ai>✨ AI로 디자인</button>
+${b.design ? `<button class="btn g sm" data-edit>직접 고치기</button>` : ""}
+<label class="btn g sm" style="margin:0">이미지 올리기<input type="file" accept="image/png,image/jpeg,image/webp" data-file hidden></label>
+</div>
 <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
 <span class="pill ${b.enabled ? "on" : "off"}">${b.enabled ? "켜짐" : "꺼짐"}</span>
 <label class="chk" style="margin:0"><input type="checkbox" data-f="enabled" ${b.enabled ? "checked" : ""}>내보내기</label>
@@ -291,6 +306,7 @@ function renderBanners() {
 <div class="row r2"><div><label>시작일</label><input type="date" data-f="start" value="${esc(b.start)}"></div><div><label>종료일</label><input type="date" data-f="end" value="${esc(b.end)}"></div></div>
 <div><label>보여줄 프로그램</label>${appChk(b, "*", "전체")}${APPS.map((a) => appChk(b, a, a.replace("Caret", ""))).join("")}</div>
 </div>
+${b._panel ? designPanel(b) : ""}
 </div>`).join("") || `<div class="card empty">배너가 없어요. 프로그램에는 기본 배너 3개가 보여요.</div>`;
   $$("#bannerList .banner-card").forEach((card) => {
     const i = +card.dataset.i;
@@ -304,6 +320,11 @@ function renderBanners() {
       if (el.checked) { if (a === "*") apps = new Set(["*"]); else { apps.delete("*"); apps.add(a); } } else apps.delete(a);
       CFG.banners[i].apps = apps.size ? [...apps] : ["*"]; renderBanners();
     }));
+    card.querySelector("[data-ai]").onclick = () => { CFG.banners[i]._panel = CFG.banners[i]._panel === "ai" ? "" : "ai"; renderBanners(); };
+    const ed = card.querySelector("[data-edit]");
+    if (ed) ed.onclick = () => { CFG.banners[i]._panel = CFG.banners[i]._panel === "edit" ? "" : "edit"; renderBanners(); };
+    card.querySelector("[data-file]").onchange = (e) => e.target.files[0] && useFile(i, e.target.files[0]);
+    bindDesignPanel(card, i);
     card.querySelector("[data-del]").onclick = () => { if (confirm(`'${CFG.banners[i].title || CFG.banners[i].id}' 배너를 지울까요? (저장해야 반영돼요)`)) { CFG.banners.splice(i, 1); renderBanners(); } };
   });
 }
@@ -336,10 +357,23 @@ function collectVersions() {
 }
 
 async function save() {
+  const btn = $("#saveBanners"); btn.disabled = true;
   try {
-    const d = await api("config", { method: "PUT", body: JSON.stringify(CFG) });
+    for (const b of CFG.banners || []) {
+      if (b._bgData && b.design) {
+        const r = await api("banner/image", { method: "POST", body: JSON.stringify({ id: b.id + "-bg", data: b._bgData }) });
+        b.design.bg = r.url; delete b._bgData;
+      }
+      if (b._png) {
+        const r = await api("banner/image", { method: "POST", body: JSON.stringify({ id: b.id, data: b._png }) });
+        b.image = r.url; delete b._png;
+      }
+    }
+    const clean = JSON.parse(JSON.stringify(CFG, (k, v) => (k.startsWith("_") ? undefined : v)));
+    const d = await api("config", { method: "PUT", body: JSON.stringify(clean) });
     CFG = d.cfg; toast("저장했어요. 5분 안에 반영돼요."); loadConfig();
   } catch (e) { alert(e.message); }
+  btn.disabled = false;
 }
 $("#saveBanners").onclick = save;
 $("#saveVersions").onclick = () => { collectVersions(); save(); };
@@ -348,11 +382,233 @@ $("#resetCfg").onclick = async () => {
   try { await api("config/reset", { method: "POST" }); toast("되돌렸어요."); loadConfig(); } catch (e) { alert(e.message); }
 };
 
+// --- 배너 디자인 ---
+const W = 720, H = 144;
+const THEMES = {
+  forest: { name: "진한 초록", bg: ["#0b3a2c", "#0f6b4f", "#12b886"], text: "#ffffff", badge: "#7ef0c4", sub: "#cdeee2", ctaBg: "#ffffff", ctaFg: "#0b3a2c", art: "#ffffff", acc: "#7ef0c4", base: "#0b3a2c" },
+  kraft: { name: "크라프트", bg: ["#efe0c6"], text: "#3d2a12", badge: "#2f6b3a", sub: "#6b5232", ctaBg: "#3d2a12", ctaFg: "#f4e6cf", art: "#8a5a2b", acc: "#2f6b3a", base: "#efe0c6" },
+  mint: { name: "연한 민트", bg: ["#eaf7f0", "#d3efe1"], text: "#0f3d2b", badge: "#0c8f68", sub: "#3d6352", ctaBg: "#1b6b4a", ctaFg: "#ffffff", art: "#12b886", acc: "#0f3d2b", base: "#eaf7f0" },
+  night: { name: "남색", bg: ["#141a33", "#22305e"], text: "#ffffff", badge: "#ffd43b", sub: "#c5cbe6", ctaBg: "#ffd43b", ctaFg: "#141a33", art: "#ffd43b", acc: "#8fa3ff", base: "#141a33" },
+  sunset: { name: "행사 (주황)", bg: ["#ff7a45", "#e8403b"], text: "#ffffff", badge: "#fff3bf", sub: "#ffe3d6", ctaBg: "#ffffff", ctaFg: "#c92a2a", art: "#ffffff", acc: "#fff3bf", base: "#e8403b" },
+  berry: { name: "보라", bg: ["#3b1d5e", "#6f3bb3"], text: "#ffffff", badge: "#e5d4ff", sub: "#d9cdf0", ctaBg: "#ffffff", ctaFg: "#3b1d5e", art: "#ffffff", acc: "#e5d4ff", base: "#3b1d5e" },
+  paper: { name: "흰색", bg: ["#ffffff"], text: "#121417", badge: "#0c8f68", sub: "#5b616b", ctaBg: "#121417", ctaFg: "#ffffff", art: "#12b886", acc: "#121417", base: "#ffffff", border: "#e3e5e0" },
+};
+const ICONS = { box: "박스", tape: "테이프", leaf: "잎", footprint: "발자국", gift: "선물", truck: "배송", sparkle: "반짝", percent: "할인", bag: "쇼핑백", cup: "종이컵" };
+const LAYOUTS = { "icon-left": "그림 왼쪽", "icon-right": "그림 오른쪽", "text-only": "글자만" };
+const FONT = '"Noto Sans KR", "Malgun Gothic", sans-serif';
+const imgCache = {};
+const loadImg = (src) => imgCache[src] || (imgCache[src] = new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; }));
+
+async function fontsReady(d) {
+  const t = [d.badge, d.headline, d.sub, d.cta, "광고"].join("");
+  await Promise.all(["900 28px", "700 16px", "500 16px"].map((f) => document.fonts.load(`${f} "Noto Sans KR"`, t).catch(() => {})));
+}
+
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
+
+function fitText(c, text, max, size, min, weight) {
+  let s = size;
+  for (; s > min; s--) { c.font = `${weight} ${s}px ${FONT}`; if (c.measureText(text).width <= max) return s; }
+  c.font = `${weight} ${min}px ${FONT}`;
+  return min;
+}
+function ellipsize(c, text, max) {
+  if (c.measureText(text).width <= max) return text;
+  let t = text; while (t.length > 1 && c.measureText(t + "…").width > max) t = t.slice(0, -1);
+  return t + "…";
+}
+
+function drawIcon(c, kind, x, y, w, h, col, acc) {
+  c.save(); c.translate(x + w / 2, y + h / 2); const s = Math.min(w, h) / 80; c.scale(s, s);
+  c.lineJoin = "round"; c.lineCap = "round"; c.fillStyle = col; c.strokeStyle = col; c.lineWidth = 5;
+  const P = (pts, fill = true) => { c.beginPath(); pts.forEach(([a, b], k) => k ? c.lineTo(a, b) : c.moveTo(a, b)); c.closePath(); fill ? c.fill() : c.stroke(); };
+  if (kind === "box") {
+    c.globalAlpha = .95; P([[-30, -8], [0, -22], [30, -8], [0, 6]]); c.globalAlpha = .75; P([[-30, -8], [0, 6], [0, 32], [-30, 18]]);
+    c.globalAlpha = .55; P([[30, -8], [0, 6], [0, 32], [30, 18]]); c.globalAlpha = 1; c.fillStyle = acc; P([[-8, -18], [0, -22], [22, -11], [14, -7]]);
+  } else if (kind === "tape") {
+    c.fillStyle = acc; c.globalAlpha = .8; c.fillRect(-40, 0, 40, 14); c.globalAlpha = 1;
+    c.beginPath(); c.arc(8, 6, 26, 0, Math.PI * 2); c.fill(); c.fillStyle = acc; c.beginPath(); c.arc(8, 6, 11, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = acc; c.lineWidth = 4; c.beginPath(); c.arc(-24, -14, 12, Math.PI * 1.1, Math.PI * 1.85); c.stroke();
+  } else if (kind === "leaf") {
+    c.beginPath(); c.moveTo(-26, 26); c.bezierCurveTo(-34, -20, 10, -34, 32, -28); c.bezierCurveTo(30, 6, 0, 30, -26, 26); c.fill();
+    c.strokeStyle = acc; c.lineWidth = 4; c.beginPath(); c.moveTo(-26, 26); c.quadraticCurveTo(0, 0, 26, -22); c.stroke();
+  } else if (kind === "footprint") {
+    const foot = (dx, dy, r) => { c.save(); c.translate(dx, dy); c.rotate(r); c.beginPath(); c.ellipse(0, 6, 10, 16, 0, 0, Math.PI * 2); c.fill();
+      [[-8, -16, 4], [-1, -19, 4.5], [6, -17, 4], [11, -12, 3.5]].forEach(([a, b, q]) => { c.beginPath(); c.arc(a, b, q, 0, Math.PI * 2); c.fill(); }); c.restore(); };
+    foot(-14, 10, -0.25); c.fillStyle = acc; foot(16, -8, 0.2);
+  } else if (kind === "gift") {
+    c.fillRect(-28, -6, 56, 36); c.globalAlpha = .85; c.fillRect(-32, -18, 64, 14); c.globalAlpha = 1; c.fillStyle = acc;
+    c.fillRect(-5, -18, 10, 48); c.beginPath(); c.ellipse(-10, -24, 10, 6, -0.5, 0, Math.PI * 2); c.ellipse(10, -24, 10, 6, 0.5, 0, Math.PI * 2); c.fill();
+  } else if (kind === "truck") {
+    c.fillRect(-38, -20, 46, 34); c.globalAlpha = .85; P([[10, -8], [26, -8], [36, 4], [36, 14], [10, 14]]); c.globalAlpha = 1;
+    c.fillStyle = acc; [[-22, 18], [22, 18]].forEach(([a, b]) => { c.beginPath(); c.arc(a, b, 8, 0, Math.PI * 2); c.fill(); });
+  } else if (kind === "sparkle") {
+    const star = (dx, dy, r) => { c.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, q = k % 2 ? r * .3 : r; c.lineTo(dx + Math.sin(a) * q, dy - Math.cos(a) * q); } c.closePath(); c.fill(); };
+    star(-6, 2, 30); c.fillStyle = acc; star(24, -20, 12); star(26, 22, 8);
+  } else if (kind === "percent") {
+    c.beginPath(); c.arc(0, 0, 32, 0, Math.PI * 2); c.fill(); c.fillStyle = acc; c.font = `900 34px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("%", 0, 2);
+  } else if (kind === "bag") {
+    P([[-26, -10], [26, -10], [30, 32], [-30, 32]]); c.strokeStyle = acc; c.lineWidth = 5; c.beginPath(); c.arc(0, -10, 13, Math.PI, 0); c.stroke();
+  } else if (kind === "cup") {
+    P([[-22, -20], [22, -20], [16, 34], [-16, 34]]); c.fillStyle = acc; c.fillRect(-26, -28, 52, 9); P([[-19, 2], [19, 2], [17, 18], [-17, 18]]);
+  }
+  c.restore();
+}
+
+async function renderDesign(d, bgSrc) {
+  const T = THEMES[d.theme] || THEMES.forest;
+  await fontsReady(d);
+  const cv = document.createElement("canvas"); cv.width = W * 2; cv.height = H * 2;
+  const c = cv.getContext("2d"); c.scale(2, 2);
+  // 배경
+  if (T.bg.length > 1) { const g = c.createLinearGradient(0, 0, W, H); T.bg.forEach((col, k) => g.addColorStop(k / (T.bg.length - 1), col)); c.fillStyle = g; } else c.fillStyle = T.bg[0];
+  c.fillRect(0, 0, W, H);
+  if (bgSrc) {
+    try {
+      const im = await loadImg(bgSrc); const k = Math.max(W / im.width, H / im.height);
+      c.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
+      const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, T.base + "f2"); g.addColorStop(.62, T.base + "cc"); g.addColorStop(1, T.base + "55");
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+    } catch {}
+  }
+  if (T.border) { c.strokeStyle = T.border; c.lineWidth = 2; c.strokeRect(1, 1, W - 2, H - 2); }
+  // 광고 표시
+  c.font = `500 11px ${FONT}`; const aw = c.measureText("광고").width + 10;
+  c.globalAlpha = .65; c.strokeStyle = T.text; c.lineWidth = 1; rr(c, W - 12 - aw, 9, aw, 17, 4); c.stroke();
+  c.fillStyle = T.text; c.textBaseline = "middle"; c.fillText("광고", W - 12 - aw + 5, 18); c.globalAlpha = 1;
+  // 버튼
+  const cta = (d.cta || "보러 가기") + " →";
+  c.font = `700 15px ${FONT}`; const cw = c.measureText(cta).width + 30;
+  const cx = W - 22 - cw, cy = H / 2 - 18 + 6;
+  c.fillStyle = T.ctaBg; rr(c, cx, cy, cw, 36, 10); c.fill(); c.fillStyle = T.ctaFg; c.fillText(cta, cx + 15, cy + 18);
+  // 그림
+  let tx = 34, right = cx - 22;
+  if (d.layout === "icon-left") { drawIcon(c, d.icon, 22, 32, 96, 80, T.art, T.acc); tx = 136; }
+  else if (d.layout === "icon-right") { drawIcon(c, d.icon, cx - 108, 34, 90, 76, T.art, T.acc); right = cx - 118; }
+  const maxW = right - tx;
+  // 글자
+  c.textBaseline = "alphabetic";
+  const hasBadge = !!(d.badge || "").trim();
+  const y0 = hasBadge ? 50 : 66;
+  if (hasBadge) { c.font = `900 14px ${FONT}`; c.fillStyle = T.badge; c.fillText(ellipsize(c, d.badge, maxW), tx, y0); }
+  const hs = fitText(c, d.headline || "", maxW, 27, 19, 900);
+  c.fillStyle = T.text; c.fillText(ellipsize(c, d.headline || "", maxW), tx, y0 + (hasBadge ? 8 : 0) + hs + 4);
+  c.font = `500 15px ${FONT}`; c.fillStyle = T.sub; c.fillText(ellipsize(c, d.sub || "", maxW), tx, y0 + (hasBadge ? 8 : 0) + hs + 32);
+  // 앱에서는 720×144로 쓰기 때문에 내보낼 때 줄인다
+  const out = document.createElement("canvas"); out.width = W; out.height = H;
+  const o = out.getContext("2d"); o.imageSmoothingQuality = "high"; o.drawImage(cv, 0, 0, W, H);
+  return { preview: cv, png: out.toDataURL("image/png") };
+}
+
+const searchUrl = (kw) => "https://www.caretstore.co.kr/search/?garo=&sero=&high=&erange=&search=" + encodeURIComponent(kw);
+
+function designPanel(b) {
+  if (b._panel === "ai") return `<div class="design">
+<label>어떤 배너를 원하세요? (자세히 적을수록 잘 나와요)</label>
+<textarea data-prompt placeholder="예) 연말에 리펄프테이프 알리는 배너. 따뜻한 크라프트 느낌, 친환경을 강조하고 너무 광고 같지 않게">${esc(b._prompt ?? b.design?.prompt ?? "")}</textarea>
+<div style="display:flex;gap:14px;align-items:center;margin-top:8px;flex-wrap:wrap">
+<label class="chk" style="margin:0"><input type="checkbox" data-bgai ${b._bgai ? "checked" : ""}>배경 그림도 AI로 그리기 (20초 정도 더 걸려요)</label>
+<button class="btn p" data-gen>${b._busy ? '<span class="spin"></span> 만드는 중…' : "3가지 만들기"}</button>
+</div>
+<div class="muted" style="margin-top:6px">가격·할인·수치는 요청에 적은 것만 써요. 확인된 사실(국내 1위, 환경표지 인증 등) 밖의 문구는 만들지 않게 해 두었어요.</div>
+<div class="variants" data-variants></div></div>`;
+  const d = b.design || {};
+  const opt = (obj, cur) => Object.entries(obj).map(([k, v]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${typeof v === "string" ? v : v.name}</option>`).join("");
+  return `<div class="design"><div class="row r4">
+<div><label>작은 강조 (예: 국내 1위)</label><input type="text" maxlength="16" data-d="badge" value="${esc(d.badge)}"></div>
+<div style="grid-column:span 2"><label>큰 제목</label><input type="text" maxlength="30" data-d="headline" value="${esc(d.headline)}"></div>
+<div><label>버튼 글자</label><input type="text" maxlength="10" data-d="cta" value="${esc(d.cta)}"></div></div>
+<div><label>설명</label><input type="text" maxlength="48" data-d="sub" value="${esc(d.sub)}"></div>
+<div class="row r4"><div><label>색</label><select data-d="theme">${opt(THEMES, d.theme)}</select></div>
+<div><label>그림</label><select data-d="icon">${opt(ICONS, d.icon)}</select></div>
+<div><label>배치</label><select data-d="layout">${opt(LAYOUTS, d.layout)}</select></div>
+<div><label>배경 그림</label>${d.bg || b._bgData ? `<button class="btn r sm" data-nobg style="width:100%">배경 그림 빼기</button>` : '<div class="muted" style="padding-top:8px">없음 (AI로 만들 때 선택)</div>'}</div></div>
+<div class="muted" style="margin-top:6px">고치면 왼쪽 미리보기가 바로 바뀌어요. 저장해야 프로그램에 반영돼요.</div></div>`;
+}
+
+function bindDesignPanel(card, i) {
+  const b = CFG.banners[i];
+  if (b._panel === "ai") {
+    const ta = card.querySelector("[data-prompt]");
+    ta.oninput = () => (b._prompt = ta.value);
+    card.querySelector("[data-bgai]").onchange = (e) => (b._bgai = e.target.checked);
+    card.querySelector("[data-gen]").onclick = () => generate(i);
+    if (b._variants) showVariants(card, i);
+  }
+  if (b._panel === "edit") {
+    card.querySelectorAll("[data-d]").forEach((el) => el.addEventListener(el.tagName === "SELECT" ? "change" : "input", async () => {
+      b.design[el.dataset.d] = el.value;
+      if (el.dataset.d === "headline") { b.title = el.value; card.querySelector('[data-f="title"]').value = el.value; }
+      if (el.dataset.d === "sub") { b.sub = el.value; card.querySelector('[data-f="sub"]').value = el.value; }
+      await redraw(i, card);
+    }));
+    const nb = card.querySelector("[data-nobg]");
+    if (nb) nb.onclick = async () => { b.design.bg = ""; delete b._bgData; await redraw(i); renderBanners(); };
+  }
+}
+
+async function redraw(i, card) {
+  const b = CFG.banners[i];
+  const bg = b._bgData || (b.design.bg ? pvSrc(b.design.bg) : "");
+  const r = await renderDesign(b.design, bg);
+  b._png = r.png;
+  const img = card && card.querySelector("[data-pv]");
+  if (img) img.src = r.png; else renderBanners();
+}
+
+async function generate(i) {
+  const b = CFG.banners[i];
+  if (!(b._prompt ?? "").trim()) { toast("어떤 배너를 원하는지 적어 주세요."); return; }
+  b._busy = true; b._variants = null; renderBanners();
+  try {
+    const r = await api("banner/design", { method: "POST", body: JSON.stringify({ prompt: b._prompt, target: b.target }) });
+    let bg = "";
+    if (b._bgai) {
+      try { bg = (await api("banner/background", { method: "POST", body: JSON.stringify({ prompt: r.variants[0].bg_prompt }) })).image; }
+      catch (e) { toast(e.message); }
+    }
+    b._variants = r.variants.map((v) => ({ ...v, _bg: bg }));
+  } catch (e) { alert(e.message); }
+  b._busy = false; renderBanners();
+}
+
+async function showVariants(card, i) {
+  const b = CFG.banners[i];
+  const box = card.querySelector("[data-variants]");
+  for (const [k, v] of b._variants.entries()) {
+    const r = await renderDesign(v, v._bg);
+    const row = document.createElement("div"); row.className = "variant";
+    row.appendChild(r.preview);
+    const pick = document.createElement("button"); pick.className = "btn p sm"; pick.textContent = "이걸로";
+    pick.onclick = () => {
+      const { _bg, bg_prompt, ...d } = v;
+      b.design = { ...d, bg: "" }; if (_bg) b._bgData = _bg; else delete b._bgData;
+      b._png = r.png; b.title = d.headline; b.sub = d.sub;
+      if (d.keyword && /caretstore\.co\.kr\/(\?|$)/.test(b.target || "")) b.target = searchUrl(d.keyword);
+      b._panel = "edit"; b._variants = null; renderBanners(); toast(`${k + 1}번을 골랐어요. 글자·색을 고친 뒤 저장하세요.`);
+    };
+    row.appendChild(pick); box.appendChild(row);
+  }
+}
+
+async function useFile(i, file) {
+  const b = CFG.banners[i];
+  const url = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(file); });
+  const im = await loadImg(url);
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
+  const k = Math.max(W / im.width, H / im.height); c.imageSmoothingQuality = "high";
+  c.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
+  let data = cv.toDataURL("image/png");
+  if (data.length > 700000) data = cv.toDataURL("image/jpeg", 0.9);
+  if (Math.abs(im.width / im.height - 5) > 0.3) toast("720×144(5:1) 비율이 아니라 가운데를 잘라 맞췄어요.");
+  b._png = data; b.design = undefined; b._panel = ""; renderBanners();
+}
+
 // --- 기록 ---
 async function loadLog() {
   try {
     const d = await api("audit");
-    const A = { login: "로그인", config: "설정 저장", reset: "되돌리기" };
+    const A = { login: "로그인", config: "설정 저장", reset: "되돌리기", design: "AI 배너 만들기" };
     $("#logList").innerHTML = d.items.length ? table(["시각", "내용", ""], d.items.map((r) => [new Date(r.ts).toLocaleString("ko-KR"), A[r.action] || r.action, r.detail || ""])) : `<div class="empty">기록이 없어요.</div>`;
   } catch (e) { toast(e.message); }
 }
