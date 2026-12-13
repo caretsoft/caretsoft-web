@@ -50,6 +50,8 @@ const json = (data, status = 200, extra = {}) =>
 const today = (d = new Date()) => new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10); // 한국 날짜
 const clip = (s, n) => String(s ?? "").slice(0, n);
 
+import { indexNowRun } from './indexnow.js';
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
@@ -74,6 +76,8 @@ export default {
       return json({ error: "서버에서 처리하지 못했어요." }, 500);
     }
   },
+  // 3시간마다: 사이트맵에서 바뀐 주소를 네이버·빙에 IndexNow로 알림 (src/indexnow.js)
+  async scheduled(ev, env, ctx) { ctx.waitUntil(indexNowRun(env).catch(() => null)); },
 };
 
 // ---------------------------------------------------------------------------
