@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>caretsoft — PC 작업에 매일 쓰는 무료 프로그램</title>
+<title>칼렛소프트 caretsoft — PC 작업에 매일 쓰는 무료 프로그램</title>
 <meta name="description" content="캡처, 이미지 변환, PDF 편집, 택배박스 계산까지. 회원가입 없이 개인·기업 모두 무료로 쓰는 caretsoft 프로그램 모음.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="caretsoft">
-<meta property="og:title" content="caretsoft — PC 작업 필수 도구, 전부 무료">
+<meta property="og:site_name" content="칼렛소프트 caretsoft">
+<meta property="og:title" content="칼렛소프트 — PC 작업 필수 도구, 전부 무료">
 <meta property="og:description" content="캡처·이미지 변환·PDF 편집·택배박스 계산기. 회원가입 없이 개인·기업 모두 무료.">
 <meta property="og:image" content="https://caretsoft.co.kr/og_main.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -29,6 +29,12 @@ a{color:var(--mint-d);text-decoration:none}
 header{position:sticky;top:0;z-index:5;background:rgba(246,247,245,.92);backdrop-filter:blur(8px);border-bottom:1px solid transparent}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
 .logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:900;font-size:19px;letter-spacing:-.3px}
+.logo .ko{font-size:15px;font-weight:700;color:#3a3f47;border-left:1.5px solid #d5d8d2;padding-left:10px;line-height:1.2}
+@media(max-width:520px){.logo .ko{display:none}}
+.devband{background:#121417;color:#fff;border-radius:22px;padding:44px;display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:space-between}
+.devband h2{color:#fff;margin:0}.devband p{color:#c9ccd2;margin:10px 0 0;font-size:16px;line-height:1.7}
+.devband ul{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.devband li{background:#24272f;border-radius:999px;padding:6px 12px;font-size:14px;color:#e6e8ec}
 nav{display:flex;gap:22px;align-items:center;font-size:15px}
 nav a{color:#3a3f47}
 nav a.cta{background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;font-weight:700}
@@ -110,23 +116,24 @@ footer a{color:#3a3f47;margin-left:18px}
 </style>
 </head>
 <body>
-<div class="notice"><b>가오픈 중</b> · 12월 16일부터 미리 써보실 수 있어요. 불편한 점은 <a href="#contact" style="color:#7ef0c4">의견 보내기</a>로 알려주세요.</div>
+<div class="notice"><b>가오픈 중</b> · 12월 16일부터 미리 써보실 수 있어요. 불편한 점은 <a href="contact" style="color:#7ef0c4">의견 보내기</a>로 알려주세요.</div>
 <header><div class="wrap">
-<a class="logo" href="/"><img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="44"></a>
+<a class="logo" href="/"><img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="44"><span class="ko">칼렛소프트</span></a>
 <nav>
 <a href="#tools">프로그램</a>
 <a href="box.html">박스 계산기</a>
 <a href="#blog">사용 팁</a>
 <a href="#notice">공지</a>
+<a href="contact?type=dev"><b>개발 의뢰</b></a>
 <a class="cta" href="capture.html#download">무료 다운로드 (Windows)</a>
 </nav>
 </div></header>
 
 <main>
 <section class="hero"><div class="wrap">
-<span class="pill">개인 · 기업 · 공공기관 모두 무료</span>
+<span class="pill">칼렛소프트 · 개인 · 기업 · 공공기관 모두 무료</span>
 <h1>PC 작업에 매일 쓰는 도구,<br>설치 한 번으로 끝</h1>
-<p class="lead">캡처, 이미지 줄이기, PDF 합치기, 택배박스 고르기. 자주 하는 일을 가볍고 빠르게 만드는 caretsoft 프로그램 모음입니다.</p>
+<p class="lead">캡처, 이미지 줄이기, PDF 합치기, 택배박스 고르기. 자주 하는 일을 가볍고 빠르게 만드는 <b>칼렛소프트(caretsoft)</b> 프로그램 모음입니다.</p>
 <div class="trust">
 <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#12b886" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>회원가입 없음</span>
 <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#12b886" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>파일은 내 PC에서만 처리</span>
@@ -242,11 +249,25 @@ r.onmouseenter=()=>clearInterval(t);r.onmouseleave=run;run();})();
 <div class="adslot">광고 영역 (방문자가 늘면 Google AdSense 연결 예정 · 지금은 비어 있음)</div>
 </div></section>
 
+<section class="band" id="dev"><div class="wrap">
+<div class="devband">
+<div style="flex:1 1 460px">
+<h2>회사 업무에 꼭 맞는 프로그램, 칼렛소프트가 만들어 드려요</h2>
+<p>여기 있는 무료 프로그램을 만든 팀이 직접 만들어요. 매주 반복하는 엑셀·PDF 정리, 고객용 견적 계산기, 쇼핑몰 주문 정리처럼<br>"이거 자동으로 안 되나?" 싶은 일을 알려주세요.</p>
+<ul><li>업무 자동화 프로그램</li><li>웹 계산기·견적 도구</li><li>쇼핑몰·사내 시스템 연동</li><li>AI 활용 도구</li></ul>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<a class="btn p" href="contact?type=dev" style="font-size:17px;padding:14px 22px">개발 의뢰하기 →</a>
+<a class="btn" href="contact?type=b2b" style="background:#24272f;color:#fff;justify-content:center">기업·제휴 문의</a>
+</div>
+</div>
+</div></section>
+
 <section class="band white" id="notice"><div class="wrap">
 <h2>공지</h2>
 <div style="margin-top:22px;border-top:1px solid var(--line)">
 <div style="display:flex;gap:18px;padding:16px 4px;border-bottom:1px solid var(--line);font-size:15px"><span style="color:var(--mute);min-width:90px">2026.12.16</span><span>caretsoft 가오픈 — CaretCapture 3, CaretImage, CaretPDF, CaretBox 공개</span></div>
-<div style="display:flex;gap:18px;padding:16px 4px;border-bottom:1px solid var(--line);font-size:15px" id="contact"><span style="color:var(--mute);min-width:90px">문의</span><span>불편한 점이나 원하는 기능은 <a href="mailto:cs@caretbio.com">cs@caretbio.com</a> 로 보내주세요</span></div>
+<div style="display:flex;gap:18px;padding:16px 4px;border-bottom:1px solid var(--line);font-size:15px" id="contact"><span style="color:var(--mute);min-width:90px">문의</span><span>불편한 점, 원하는 기능, 개발 의뢰는 <a href="contact"><b>문의하기</b></a>로 보내주세요 (이메일 <a href="mailto:cs@caretbio.com">cs@caretbio.com</a>)</span></div>
 </div>
 </div></section>
 </main>
@@ -258,7 +279,7 @@ r.onmouseenter=()=>clearInterval(t);r.onmouseleave=run;run();})();
 <div>서울특별시 영등포구 선유서로25길 28, 10층 1001·1002호 (영등포 디스테이트) · 문의 cs@caretbio.com</div>
 <div>© 2026 caretsoft. All rights reserved.</div>
 </div>
-<div><a href="terms">이용약관</a><a href="privacy" style="font-weight:700">개인정보처리방침</a><a href="licenses">오픈소스 라이선스</a><a href="#contact">문의하기</a></div>
+<div><a href="terms">이용약관</a><a href="privacy" style="font-weight:700">개인정보처리방침</a><a href="licenses">오픈소스 라이선스</a><a href="contact">문의하기</a></div>
 </div></footer>
 </body>
 </html>

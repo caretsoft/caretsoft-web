@@ -104,6 +104,7 @@ svg text{font-family:inherit}
 <a data-tab="dash" class="on">대시보드</a>
 <a data-tab="banners">배너</a>
 <a data-tab="versions">버전 · 공지</a>
+<a data-tab="inq">문의 <span class="pill on hide" id="inqBadge"></span></a>
 <a data-tab="log">기록</a>
 </nav>
 <div class="right"><span id="who"></span><button class="btn g sm" id="logout">로그아웃</button></div>
@@ -114,6 +115,7 @@ svg text{font-family:inherit}
 <section data-page="dash">
 <h2>대시보드</h2>
 <p class="sub">프로그램이 하루 한 번 보내는 익명 신호로 셉니다. 개인정보는 모으지 않아요. <span id="asof"></span></p>
+<div class="note hide" id="inqNote" style="cursor:pointer"></div>
 <div class="grid k5" id="kpis"></div>
 <div class="grid k2" style="margin-top:14px">
 <div class="card"><h3>하루 사용자 (최근 30일)</h3><div class="legend" id="legend"></div><div id="chart"></div></div>
@@ -146,6 +148,14 @@ svg text{font-family:inherit}
 <div><label>링크 (선택, caretsoft·caretstore 주소)</label><input type="url" id="nurl" placeholder="https://caretsoft.co.kr/…"></div></div>
 </div>
 <div class="bar"><button class="btn p" id="saveVersions">저장</button><button class="btn r sm" id="resetCfg" style="margin-left:auto">저장소 파일로 되돌리기</button></div>
+</section>
+
+<!-- 문의 -->
+<section data-page="inq" class="hide">
+<h2>문의 · 개발 의뢰</h2>
+<p class="sub">caretsoft.co.kr/contact 로 들어온 문의예요. 답장은 이메일 주소를 누르면 메일 프로그램이 열려요.</p>
+<div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap" id="inqFilter"></div>
+<div id="inqList"></div>
 </section>
 
 <!-- 기록 -->
@@ -203,6 +213,7 @@ function show(tab) {
   if (tab === "dash") loadStats();
   if (tab === "banners" || tab === "versions") loadConfig();
   if (tab === "log") loadLog();
+  if (tab === "inq") loadInq();
 }
 
 async function start() {
@@ -215,6 +226,7 @@ async function start() {
 async function loadStats() {
   let s; try { s = await api("stats?days=30"); } catch (e) { $("#kpis").innerHTML = `<div class="card empty">${esc(e.message)}</div>`; return; }
   $("#asof").textContent = `· 기준일 ${s.today}`;
+  setInqBadge(s.inqNew || 0);
   const sum = (arr, f = () => true) => arr.filter(f).reduce((a, b) => a + b.n, 0);
   const todayDau = sum(s.dau, (r) => r.day === s.today);
   const wau = sum(s.wau);
@@ -289,7 +301,7 @@ function renderBanners() {
 ${b._png ? `<div class="muted" style="margin-top:6px">새 디자인 · 저장하면 반영돼요</div>` : ""}
 <div class="dtools">
 <button class="btn p sm" data-ai>✨ AI로 디자인</button>
-${b.design ? `<button class="btn g sm" data-edit>직접 고치기</button>` : ""}
+${b.design && b.design.mode !== "nb" ? `<button class="btn g sm" data-edit>직접 고치기</button>` : ""}
 <label class="btn g sm" style="margin:0">이미지 올리기<input type="file" accept="image/png,image/jpeg,image/webp" data-file hidden></label>
 </div>
 <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
@@ -509,7 +521,13 @@ function designPanel(b) {
 <label>어떤 배너를 원하세요? (자세히 적을수록 잘 나와요)</label>
 <textarea data-prompt placeholder="예) 연말에 리펄프테이프 알리는 배너. 따뜻한 크라프트 느낌, 친환경을 강조하고 너무 광고 같지 않게">${esc(b._prompt ?? b.design?.prompt ?? "")}</textarea>
 <div style="display:flex;gap:14px;align-items:center;margin-top:8px;flex-wrap:wrap">
-<label class="chk" style="margin:0"><input type="checkbox" data-bgai ${b._bgai ? "checked" : ""}>배경 그림도 AI로 그리기 (20초 정도 더 걸려요)</label>
+<label style="margin:0;display:flex;gap:8px;align-items:center">그리는 방식
+<select data-method style="width:auto">
+<option value="basic" ${(b._method || "basic") === "basic" ? "selected" : ""}>기본 (무료 · 글자 고치기 가능)</option>
+<option value="flash" ${b._method === "flash" ? "selected" : ""}>나노바나나 2 (그림 품질 높음)</option>
+<option value="pro" ${b._method === "pro" ? "selected" : ""}>나노바나나 Pro (글자 가장 정확 · 느림)</option>
+</select></label>
+<label class="chk ${(b._method || "basic") !== "basic" ? "hide" : ""}" style="margin:0" data-bgwrap><input type="checkbox" data-bgai ${b._bgai ? "checked" : ""}>배경 그림도 AI로 그리기 (20초 더)</label>
 <button class="btn p" data-gen>${b._busy ? '<span class="spin"></span> 만드는 중…' : "3가지 만들기"}</button>
 </div>
 <div class="muted" style="margin-top:6px">가격·할인·수치는 요청에 적은 것만 써요. 확인된 사실(국내 1위, 환경표지 인증 등) 밖의 문구는 만들지 않게 해 두었어요.</div>
@@ -534,6 +552,7 @@ function bindDesignPanel(card, i) {
     const ta = card.querySelector("[data-prompt]");
     ta.oninput = () => (b._prompt = ta.value);
     card.querySelector("[data-bgai]").onchange = (e) => (b._bgai = e.target.checked);
+    card.querySelector("[data-method]").onchange = (e) => { b._method = e.target.value; card.querySelector("[data-bgwrap]").classList.toggle("hide", b._method !== "basic"); };
     card.querySelector("[data-gen]").onclick = () => generate(i);
     if (b._variants) showVariants(card, i);
   }
@@ -565,6 +584,17 @@ async function generate(i) {
   try {
     const r = await api("banner/design", { method: "POST", body: JSON.stringify({ prompt: b._prompt, target: b.target }) });
     let bg = "";
+    const method = b._method || "basic";
+    if (method !== "basic") {
+      let nbErr = "";
+      const imgs = await Promise.all(r.variants.map((v) =>
+        api("banner/nanobanana", { method: "POST", body: JSON.stringify({ design: v, prompt: b._prompt, model: method }) })
+          .then((x) => x.image).catch((e) => { nbErr = e.message; return ""; })));
+      if (nbErr) toast(nbErr);
+      b._variants = r.variants.map((v, k) => ({ ...v, _nb: imgs[k] })).filter((v) => v._nb);
+      if (!b._variants.length) b._variants = null;
+      b._busy = false; renderBanners(); return;
+    }
     if (b._bgai) {
       try { bg = (await api("banner/background", { method: "POST", body: JSON.stringify({ prompt: r.variants[0].bg_prompt }) })).image; }
       catch (e) { toast(e.message); }
@@ -578,19 +608,38 @@ async function showVariants(card, i) {
   const b = CFG.banners[i];
   const box = card.querySelector("[data-variants]");
   for (const [k, v] of b._variants.entries()) {
-    const r = await renderDesign(v, v._bg);
+    const r = v._nb ? await composeNb(v._nb) : await renderDesign(v, v._bg);
     const row = document.createElement("div"); row.className = "variant";
     row.appendChild(r.preview);
     const pick = document.createElement("button"); pick.className = "btn p sm"; pick.textContent = "이걸로";
     pick.onclick = () => {
-      const { _bg, bg_prompt, ...d } = v;
-      b.design = { ...d, bg: "" }; if (_bg) b._bgData = _bg; else delete b._bgData;
+      const { _bg, _nb, bg_prompt, ...d } = v;
+      b.design = { ...d, bg: "", mode: _nb ? "nb" : "" }; if (_bg) b._bgData = _bg; else delete b._bgData;
       b._png = r.png; b.title = d.headline; b.sub = d.sub;
       if (d.keyword && /caretstore\.co\.kr\/(\?|$)/.test(b.target || "")) b.target = searchUrl(d.keyword);
-      b._panel = "edit"; b._variants = null; renderBanners(); toast(`${k + 1}번을 골랐어요. 글자·색을 고친 뒤 저장하세요.`);
+      b._panel = _nb ? "" : "edit"; b._variants = null; renderBanners();
+      toast(_nb ? `${k + 1}번을 골랐어요. 저장하면 반영돼요.` : `${k + 1}번을 골랐어요. 글자·색을 고친 뒤 저장하세요.`);
     };
     row.appendChild(pick); box.appendChild(row);
   }
+}
+
+async function composeNb(src) {
+  // 나노바나나 그림을 720×144로 맞추고 '광고' 표시를 얹는다
+  const im = await loadImg(src);
+  const cv = document.createElement("canvas"); cv.width = W * 2; cv.height = H * 2;
+  const c = cv.getContext("2d"); c.scale(2, 2); c.imageSmoothingQuality = "high";
+  const k = Math.max(W / im.width, H / im.height);
+  c.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
+  await document.fonts.load(`500 11px "Noto Sans KR"`, "광고").catch(() => {});
+  c.font = `500 11px ${FONT}`; const aw = c.measureText("광고").width + 10;
+  c.fillStyle = "rgba(0,0,0,.45)"; rr(c, W - 12 - aw, 9, aw, 17, 4); c.fill();
+  c.fillStyle = "#fff"; c.textBaseline = "middle"; c.fillText("광고", W - 12 - aw + 5, 18);
+  const out = document.createElement("canvas"); out.width = W; out.height = H;
+  const o = out.getContext("2d"); o.imageSmoothingQuality = "high"; o.drawImage(cv, 0, 0, W, H);
+  let png = out.toDataURL("image/png");
+  if (png.length > 700000) png = out.toDataURL("image/jpeg", 0.9);
+  return { preview: cv, png };
 }
 
 async function useFile(i, file) {
@@ -606,11 +655,48 @@ async function useFile(i, file) {
   b._png = data; b.design = undefined; b._panel = ""; renderBanners();
 }
 
+// --- 문의 ---
+let INQ = [], INQ_KINDS = {}, INQ_FILTER = "open";
+function setInqBadge(n) {
+  $("#inqBadge").textContent = n; $("#inqBadge").classList.toggle("hide", !n);
+  const note = $("#inqNote"); note.classList.toggle("hide", !n);
+  note.innerHTML = `📮 새 문의가 <b>${n}건</b> 있어요. 눌러서 보기`; note.onclick = () => show("inq");
+}
+async function loadInq() {
+  try { const d = await api("inquiries"); INQ = d.items; INQ_KINDS = d.kinds; } catch (e) { toast(e.message); return; }
+  setInqBadge(INQ.filter((x) => x.status === "new").length); renderInq();
+}
+const ST = { new: "새 문의", doing: "진행 중", done: "완료", spam: "스팸" };
+function renderInq() {
+  const F = { open: "처리 전", all: "전체", dev: "개발 의뢰", b2b: "B2B", done: "완료" };
+  $("#inqFilter").innerHTML = Object.entries(F).map(([k, v]) => `<button class="btn ${INQ_FILTER === k ? "p" : "g"} sm" data-f="${k}">${v}</button>`).join("");
+  $$("#inqFilter button").forEach((x) => x.onclick = () => { INQ_FILTER = x.dataset.f; renderInq(); });
+  const list = INQ.filter((x) => INQ_FILTER === "all" ? true : INQ_FILTER === "open" ? ["new", "doing"].includes(x.status)
+    : INQ_FILTER === "done" ? ["done", "spam"].includes(x.status) : x.kind === INQ_FILTER);
+  $("#inqList").innerHTML = list.map((x) => `<div class="card" style="margin-bottom:12px" data-id="${x.id}">
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<span class="pill ${x.status === "new" ? "on" : ""}">${ST[x.status] || x.status}</span><b>${esc(INQ_KINDS[x.kind] || x.kind)}</b>
+<span class="muted">${new Date(x.ts).toLocaleString("ko-KR")} · ${esc(x.country || "")}${x.lang && x.lang !== "ko" ? " · " + esc(x.lang) : ""}</span></div>
+<div style="margin-top:8px"><b>${esc(x.name || "(이름 없음)")}</b>${x.company ? " · " + esc(x.company) : ""} ·
+<a href="mailto:${esc(x.email)}?subject=${encodeURIComponent("[칼렛소프트] 문의 주셔서 감사합니다")}">${esc(x.email)}</a>${x.phone ? " · " + esc(x.phone) : ""}</div>
+${x.kind === "dev" || x.kind === "b2b" ? `<div class="muted" style="margin-top:4px">예산 ${esc(x.budget || "-")} · 일정 ${esc(x.due || "-")} · 형태 ${esc(x.platform || "-")}</div>` : ""}
+<div style="white-space:pre-wrap;margin-top:10px;background:#fafbf9;border-radius:10px;padding:12px">${esc(x.body)}</div>
+<div class="row r4" style="margin-top:10px;align-items:end"><div><label>상태</label><select data-st>${Object.entries(ST).map(([k, v]) => `<option value="${k}" ${k === x.status ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+<div style="grid-column:span 2"><label>메모 (관리자만 보여요)</label><input type="text" data-memo value="${esc(x.memo || "")}"></div>
+<div><button class="btn p sm" data-save style="width:100%">저장</button></div></div></div>`).join("") || `<div class="card empty">해당하는 문의가 없어요.</div>`;
+  $$("#inqList [data-id]").forEach((card) => card.querySelector("[data-save]").onclick = async () => {
+    const id = +card.dataset.id, status = card.querySelector("[data-st]").value, memo = card.querySelector("[data-memo]").value;
+    try { await api("inquiries", { method: "PUT", body: JSON.stringify({ id, status, memo }) });
+      const it = INQ.find((x) => x.id === id); it.status = status; it.memo = memo; toast("저장했어요."); setInqBadge(INQ.filter((x) => x.status === "new").length); renderInq(); }
+    catch (e) { alert(e.message); }
+  });
+}
+
 // --- 기록 ---
 async function loadLog() {
   try {
     const d = await api("audit");
-    const A = { login: "로그인", config: "설정 저장", reset: "되돌리기", design: "AI 배너 만들기" };
+    const A = { login: "로그인", config: "설정 저장", reset: "되돌리기", design: "AI 배너 만들기", nanobanana: "나노바나나 배너" };
     $("#logList").innerHTML = d.items.length ? table(["시각", "내용", ""], d.items.map((r) => [new Date(r.ts).toLocaleString("ko-KR"), A[r.action] || r.action, r.detail || ""])) : `<div class="empty">기록이 없어요.</div>`;
   } catch (e) { toast(e.message); }
 }

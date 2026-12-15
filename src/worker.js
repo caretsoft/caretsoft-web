@@ -27,6 +27,9 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS images (name TEXT PRIMARY KEY, mime TEXT, data BLOB, created INTEGER)`,
   `CREATE TABLE IF NOT EXISTS downloads (ts INTEGER, day TEXT, app TEXT, src TEXT, country TEXT)`,
   `CREATE INDEX IF NOT EXISTS downloads_day ON downloads (day)`,
+  `CREATE TABLE IF NOT EXISTS inquiries (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, kind TEXT, name TEXT, company TEXT,
+     email TEXT, phone TEXT, budget TEXT, due TEXT, platform TEXT, body TEXT, lang TEXT, country TEXT, status TEXT, memo TEXT)`,
+  `CREATE TABLE IF NOT EXISTS contact_rate (ip TEXT, ts INTEGER)`,
 ];
 const RELEASE = "https://github.com/caretsoft/caretsoft-web/releases/latest/download/";
 const SLUG = { caretcapture: "CaretCapture", capture: "CaretCapture", caretimage: "CaretImage", image: "CaretImage",
@@ -66,6 +69,7 @@ export default {
       if (p === "/api/apps.json") return await appsJson(req, env);
       if (p.startsWith("/api/go/")) return await go(req, env, ctx, decodeURIComponent(p.slice(8)));
       if (p.startsWith("/api/banner/")) return await bannerImage(env, p.slice(12));
+      if (p === "/api/contact") return await contact(req, env);
       if (p.startsWith("/download/")) return await download(req, env, ctx, p.slice(10).replace(/\/$/, "").toLowerCase());
       if (p.startsWith("/admin/api/")) return await admin(req, env, p.slice(11));
       if (p === "/admin" || p === "/admin/") {
@@ -215,6 +219,9 @@ async function admin(req, env, route) {
   if (route === "banner/design" && req.method === "POST") return designBanner(req, env);
   if (route === "banner/background" && req.method === "POST") return designBackground(req, env);
   if (route === "banner/image" && req.method === "POST") return uploadImage(req, env);
+  if (route === "banner/nanobanana" && req.method === "POST") return nanoBanana(req, env);
+  if (route === "inquiries" && req.method === "GET") return listInquiries(env);
+  if (route === "inquiries" && req.method === "PUT") return updateInquiry(req, env);
   throw new HttpError(404, "없는 기능이에요.");
 }
 
@@ -270,8 +277,9 @@ async function stats(req, env) {
     q("SELECT app, COUNT(*) n FROM downloads GROUP BY app"),
     q("SELECT day, app, COUNT(*) n FROM downloads WHERE day>=? GROUP BY day, app", from),
   ]);
+  const inqNew = await d.prepare("SELECT COUNT(*) n FROM inquiries WHERE status='new'").first("n");
   return json({ days, dau, installs, versions, events, oses, clicks, clickDay, totals, wau, dl7, dlTotal, dlDay,
-    apps: APPS, today: today() });
+    inqNew, apps: APPS, today: today() });
 }
 
 async function getConfig(req, env) {
@@ -368,7 +376,7 @@ function cleanDesign(d) {
     theme: THEMES.includes(d.theme) ? d.theme : "forest", icon: ICONS.includes(d.icon) ? d.icon : "box",
     layout: LAYOUTS.includes(d.layout) ? d.layout : "icon-left",
     bg: URL_RE.test(d.bg || "") ? clip(d.bg, 300) : "",
-    keyword: clip(d.keyword, 30), prompt: clip(d.prompt, 300),
+    keyword: clip(d.keyword, 30), prompt: clip(d.prompt, 300), mode: d.mode === "nb" ? "nb" : "",
   };
 }
 
@@ -498,4 +506,91 @@ async function download(req, env, ctx, slug) {
     })().catch((e) => console.error(e)));
   }
   return Response.redirect(RELEASE + `${app}_Setup.exe`, 302);
+}
+
+// ---------------------------------------------------------------------------
+// 문의 · 개발 의뢰 접수
+// ---------------------------------------------------------------------------
+const KINDS = { dev: "소프트웨어 개발 의뢰", b2b: "기업·제휴(B2B)", idea: "기능 건의", bug: "오류 신고", etc: "의견·기타" };
+
+async function contact(req, env) {
+  if (req.method !== "POST") return json({ ok: false }, 405);
+  let b = {};
+  try { b = await req.json(); } catch { throw new HttpError(400, "보낸 내용을 읽지 못했어요."); }
+  if (b.website) return json({ ok: true }); // 자동 등록 프로그램이 채우는 숨은 칸
+  const kind = KINDS[b.kind] ? b.kind : "etc";
+  const email = clip(b.email, 120).trim();
+  const body = clip(b.body, 4000).trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, "답장을 받을 이메일 주소를 확인해 주세요.");
+  if (body.length < 5) throw new HttpError(400, "내용을 조금 더 적어 주세요.");
+  if (!b.agree) throw new HttpError(400, "개인정보 수집·이용에 동의해 주세요.");
+  const d = await db(env);
+  const ip = req.headers.get("cf-connecting-ip") || "local";
+  const hour = Date.now() - 3600e3;
+  const n = await d.prepare("SELECT COUNT(*) n FROM contact_rate WHERE ip=? AND ts>?").bind(ip, hour).first("n");
+  if (n >= 5) throw new HttpError(429, "짧은 시간에 너무 많이 보냈어요. 잠시 뒤 다시 보내 주세요.");
+  await d.batch([
+    d.prepare("INSERT INTO contact_rate VALUES (?,?)").bind(ip, Date.now()),
+    d.prepare("DELETE FROM contact_rate WHERE ts<?").bind(hour),
+    d.prepare(`INSERT INTO inquiries (ts, kind, name, company, email, phone, budget, due, platform, body, lang, country, status, memo)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?, 'new', '')`)
+      .bind(Date.now(), kind, clip(b.name, 60), clip(b.company, 80), email, clip(b.phone, 30), clip(b.budget, 30),
+        clip(b.due, 30), clip(b.platform, 60), body, clip(b.lang, 8), req.cf?.country || ""),
+  ]);
+  return json({ ok: true });
+}
+
+async function listInquiries(env) {
+  const d = await db(env);
+  const r = await d.prepare("SELECT * FROM inquiries ORDER BY id DESC LIMIT 300").all();
+  return json({ items: r.results, kinds: KINDS });
+}
+
+async function updateInquiry(req, env) {
+  const b = await req.json().catch(() => ({}));
+  const status = ["new", "doing", "done", "spam"].includes(b.status) ? b.status : null;
+  if (!b.id || !status) throw new HttpError(400, "바꿀 문의를 찾지 못했어요.");
+  const d = await db(env);
+  await d.prepare("UPDATE inquiries SET status=?, memo=? WHERE id=?").bind(status, clip(b.memo, 2000), Number(b.id)).run();
+  return json({ ok: true });
+}
+
+// ---------------------------------------------------------------------------
+// 나노바나나(Gemini 이미지)로 배너 통째로 그리기 (GEMINI_API_KEY 필요)
+// ---------------------------------------------------------------------------
+const NB_MODELS = { flash: ["gemini-3.1-flash-image", "4:1"], pro: ["gemini-3-pro-image", "21:9"] };
+
+async function nanoBanana(req, env) {
+  if (!env.GEMINI_API_KEY) throw new HttpError(503, "나노바나나를 쓰려면 Cloudflare에 GEMINI_API_KEY 비밀 값을 넣어 주세요.");
+  const b = await req.json().catch(() => ({}));
+  const v = cleanDesign(b.design || {}) || {};
+  const [model, ratio] = NB_MODELS[b.model] || NB_MODELS.flash;
+  const want = clip(b.prompt, 300);
+  const prompt = `Design a horizontal web advertising banner for a Korean eco-friendly packaging company "칼렛스토어 (Caretstore)".
+Request from the marketer (Korean): ${want}
+Render EXACTLY this Korean text, spelled character by character, no other text:
+- small badge: "${v.badge || ""}"
+- headline (largest, bold): "${v.headline}"
+- subline: "${v.sub}"
+- button: "${(v.cta || "보러 가기")} →"
+Layout: very wide ${ratio} banner. Keep ALL text and the main illustration inside the central horizontal band (middle 70% of the height), left-aligned text, the button at the right.
+Leave the top-right corner empty (a small "광고" label will be added there).
+Style: clean, modern Korean e-commerce banner, flat illustration or soft product photo of packaging (boxes, paper tape, leaves), high contrast, readable at small size.
+Do not add logos, prices, discounts, numbers, people or any words other than the text above.`;
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: ratio } },
+    }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new HttpError(502, "나노바나나가 그리지 못했어요: " + clip(j.error?.message || r.status, 160));
+  const part = (j.candidates?.[0]?.content?.parts || []).find((x) => x.inlineData || x.inline_data);
+  const data = part && (part.inlineData || part.inline_data);
+  if (!data) throw new HttpError(502, "나노바나나가 그림 대신 다른 답을 했어요. 요청을 바꿔 다시 시도해 주세요.");
+  const d = await db(env);
+  await d.prepare("INSERT INTO audit VALUES (?,?,?)").bind(Date.now(), "nanobanana", `${model} · ${v.headline}`).run();
+  return json({ image: `data:${data.mimeType || data.mime_type || "image/png"};base64,${data.data}`, model });
 }
