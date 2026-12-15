@@ -375,18 +375,20 @@ async function save() {
   try {
     for (const b of CFG.banners || []) {
       if (b._bgData && b.design) {
-        const r = await api("banner/image", { method: "POST", body: JSON.stringify({ id: b.id + "-bg", data: b._bgData }) });
+        const bg = await fitImage(b._bgData, W * 2, H * 2, 350 * 1024, true);
+        const r = await api("banner/image", { method: "POST", body: JSON.stringify({ id: b.id + "-bg", data: bg }) });
         b.design.bg = r.url; delete b._bgData;
       }
       if (b._png) {
-        const r = await api("banner/image", { method: "POST", body: JSON.stringify({ id: b.id, data: b._png }) });
+        const img = await fitImage(b._png, W, H, 350 * 1024, true);
+        const r = await api("banner/image", { method: "POST", body: JSON.stringify({ id: b.id, data: img }) });
         b.image = r.url; delete b._png;
       }
     }
     const clean = JSON.parse(JSON.stringify(CFG, (k, v) => (k.startsWith("_") ? undefined : v)));
     const d = await api("config", { method: "PUT", body: JSON.stringify(clean) });
     CFG = d.cfg; toast("저장했어요. 5분 안에 반영돼요."); loadConfig();
-  } catch (e) { alert(e.message); }
+  } catch (e) { alert("저장하지 못했어요.\n" + e.message); }
   btn.disabled = false;
 }
 $("#saveBanners").onclick = save;
@@ -622,6 +624,32 @@ async function showVariants(card, i) {
     };
     row.appendChild(pick); box.appendChild(row);
   }
+}
+
+// 올리기 전에 크기·용량을 자동으로 맞춘다: w×h로 (cover면 꽉 채워 자르기) 줄이고,
+// PNG → WebP → JPG 순서로 품질을 낮춰 maxBytes 안에 들어오게
+const dataBytes = (u) => Math.floor((u.length - u.indexOf(",") - 1) * 3 / 4);
+async function fitImage(src, w, h, maxBytes, cover) {
+  const im = await loadImg(src);
+  let tw = w, th = h, sx = 0, sy = 0, sw = im.width, sh = im.height;
+  if (cover) {
+    const k = Math.max(w / im.width, h / im.height);
+    sw = w / k; sh = h / k; sx = (im.width - sw) / 2; sy = (im.height - sh) / 2;
+  } else {
+    const k = Math.min(1, w / im.width, h / im.height);
+    tw = Math.round(im.width * k); th = Math.round(im.height * k);
+  }
+  const cv = document.createElement("canvas"); cv.width = tw; cv.height = th;
+  const c = cv.getContext("2d"); c.imageSmoothingQuality = "high";
+  c.drawImage(im, sx, sy, sw, sh, 0, 0, tw, th);
+  let out = cv.toDataURL("image/png");
+  if (dataBytes(out) <= maxBytes) return out;
+  for (const q of [0.92, 0.85, 0.75, 0.65, 0.5]) {
+    out = cv.toDataURL("image/webp", q);
+    if (!out.startsWith("data:image/webp")) out = cv.toDataURL("image/jpeg", q);
+    if (dataBytes(out) <= maxBytes) return out;
+  }
+  return cv.toDataURL("image/jpeg", 0.4);
 }
 
 async function composeNb(src) {
