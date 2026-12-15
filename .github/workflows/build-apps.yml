@@ -1,0 +1,82 @@
+# caretsoft 프로그램 설치 파일 자동 빌드
+#  - PR: 빌드 + 자체 점검만 (결과 파일은 Actions의 Artifacts에서 받을 수 있음)
+#  - main에 합쳐지면: 빌드 + 점검 + GitHub 릴리스 발행 → caretsoft.co.kr/download/<앱> 이 새 파일을 가리킴
+name: 프로그램 빌드
+
+on:
+  pull_request:
+    paths: ["apps/**", ".github/workflows/build-apps.yml"]
+  push:
+    branches: [main]
+    paths: ["apps/**", ".github/workflows/build-apps.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 부품 설치
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller pillow pystray pillow-heif pypdf pypdfium2
+          pip install --no-deps img2pdf
+
+      - name: Inno Setup 준비
+        shell: pwsh
+        run: |
+          $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ }
+          if (-not $iscc) { choco install innosetup -y --no-progress }
+
+      - name: exe·설치 파일 만들기
+        working-directory: apps
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+        run: python installer/build.py
+
+      - name: 자체 점검 (만든 exe를 실제로 실행)
+        shell: pwsh
+        run: |
+          $log = Join-Path $env:TEMP "caretsoft_selftest.txt"
+          Remove-Item $log -ErrorAction SilentlyContinue
+          $fail = 0
+          foreach ($a in @("CaretCapture", "CaretImage", "CaretPDF")) {
+            $p = Start-Process -FilePath "dist\$a\$a.exe" -ArgumentList "--selftest" -PassThru -Wait
+            Write-Host "$a 종료 코드 $($p.ExitCode)"
+            if ($p.ExitCode -ne 0) { $fail = 1 }
+          }
+          if (Test-Path $log) { Get-Content $log -Encoding utf8 } else { Write-Host "점검 기록 없음"; $fail = 1 }
+          if ($fail) { exit 1 }
+
+      - name: 설치 파일 보관 (Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: caretsoft-setup
+          path: |
+            out/*.exe
+            out/notes.md
+
+      - name: 릴리스 발행
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "apps-" + (Get-Date).ToUniversalTime().AddHours(9).ToString("yyyyMMdd-HHmm")
+          gh release create $tag out/CaretCapture_Setup.exe out/CaretImage_Setup.exe out/CaretPDF_Setup.exe `
+            --title "caretsoft 프로그램 ($tag)" --notes-file out/notes.md --latest

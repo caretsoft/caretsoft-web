@@ -25,7 +25,12 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS login_fail (ip TEXT, ts INTEGER)`,
   `CREATE TABLE IF NOT EXISTS audit (ts INTEGER, action TEXT, detail TEXT)`,
   `CREATE TABLE IF NOT EXISTS images (name TEXT PRIMARY KEY, mime TEXT, data BLOB, created INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS downloads (ts INTEGER, day TEXT, app TEXT, src TEXT, country TEXT)`,
+  `CREATE INDEX IF NOT EXISTS downloads_day ON downloads (day)`,
 ];
+const RELEASE = "https://github.com/caretsoft/caretsoft-web/releases/latest/download/";
+const SLUG = { caretcapture: "CaretCapture", capture: "CaretCapture", caretimage: "CaretImage", image: "CaretImage",
+  caretpdf: "CaretPDF", pdf: "CaretPDF" };
 let schemaReady = false;
 
 async function db(env) {
@@ -61,6 +66,7 @@ export default {
       if (p === "/api/apps.json") return await appsJson(req, env);
       if (p.startsWith("/api/go/")) return await go(req, env, ctx, decodeURIComponent(p.slice(8)));
       if (p.startsWith("/api/banner/")) return await bannerImage(env, p.slice(12));
+      if (p.startsWith("/download/")) return await download(req, env, ctx, p.slice(10).replace(/\/$/, "").toLowerCase());
       if (p.startsWith("/admin/api/")) return await admin(req, env, p.slice(11));
       if (p === "/admin" || p === "/admin/") {
         const r = await env.ASSETS.fetch(new Request(new URL("/admin", url), req));
@@ -119,6 +125,11 @@ async function currentConfig(req, env) {
 function publicConfig(cfg, origin) {
   // 프로그램이 읽는 형식 그대로. 클릭 집계를 위해 배너 주소만 /api/go/로 바꾼다.
   const out = JSON.parse(JSON.stringify(cfg));
+  out.apps = out.apps || {};
+  for (const name of APPS) {
+    out.apps[name] = out.apps[name] || {};
+    if (!out.apps[name].download) out.apps[name].download = `${origin}/download/${name.toLowerCase()}`;
+  }
   out.banners = (out.banners || []).filter((b) => b.enabled !== false).map((b) => {
     const { target, enabled, design, ...rest } = b;
     if (target) rest.url = `${origin}/api/go/${encodeURIComponent(b.id)}`;
@@ -245,7 +256,7 @@ async function stats(req, env) {
   const from = days[0];
   const d7 = days[days.length - 7];
   const q = (sql, ...args) => d.prepare(sql).bind(...args).all().then((r) => r.results);
-  const [dau, installs, versions, events, oses, clicks, clickDay, totals, wau] = await Promise.all([
+  const [dau, installs, versions, events, oses, clicks, clickDay, totals, wau, dl7, dlTotal, dlDay] = await Promise.all([
     q("SELECT day, app, COUNT(DISTINCT iid) n FROM pings WHERE day>=? GROUP BY day, app", from),
     q("SELECT day, app, COUNT(*) n FROM first_seen WHERE day>=? GROUP BY day, app", from),
     q("SELECT app, ver, COUNT(DISTINCT iid) n FROM pings WHERE day>=? GROUP BY app, ver ORDER BY n DESC", d7),
@@ -255,8 +266,12 @@ async function stats(req, env) {
     q("SELECT day, COUNT(*) n FROM clicks WHERE day>=? GROUP BY day", from),
     q("SELECT app, COUNT(*) n FROM first_seen GROUP BY app"),
     q("SELECT app, COUNT(DISTINCT iid) n FROM pings WHERE day>=? GROUP BY app", d7),
+    q("SELECT app, COUNT(*) n FROM downloads WHERE day>=? GROUP BY app", d7),
+    q("SELECT app, COUNT(*) n FROM downloads GROUP BY app"),
+    q("SELECT day, app, COUNT(*) n FROM downloads WHERE day>=? GROUP BY day, app", from),
   ]);
-  return json({ days, dau, installs, versions, events, oses, clicks, clickDay, totals, wau, apps: APPS, today: today() });
+  return json({ days, dau, installs, versions, events, oses, clicks, clickDay, totals, wau, dl7, dlTotal, dlDay,
+    apps: APPS, today: today() });
 }
 
 async function getConfig(req, env) {
@@ -467,4 +482,20 @@ async function bannerImage(env, name) {
   return new Response(new Uint8Array(row.data), {
     headers: { "content-type": row.mime, "cache-control": "public, max-age=31536000, immutable" },
   });
+}
+
+// ---------------------------------------------------------------------------
+// 다운로드: 수를 세고 최신 설치 파일(GitHub 릴리스)로 보내기
+// ---------------------------------------------------------------------------
+async function download(req, env, ctx, slug) {
+  const app = SLUG[slug];
+  if (!app) return Response.redirect(new URL("/", req.url).toString(), 302);
+  const src = clip(new URL(req.url).searchParams.get("from") || (req.headers.get("referer") ? "site" : "direct"), 20);
+  if (env.DB) {
+    ctx.waitUntil((async () => {
+      const d = await db(env);
+      await d.prepare("INSERT INTO downloads VALUES (?,?,?,?,?)").bind(Date.now(), today(), app, src, req.cf?.country || "").run();
+    })().catch((e) => console.error(e)));
+  }
+  return Response.redirect(RELEASE + `${app}_Setup.exe`, 302);
 }

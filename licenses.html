@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오픈소스 라이선스 | caretsoft</title>
+<meta name="description" content="caretsoft 프로그램에 포함된 오픈소스 소프트웨어 목록과 라이선스">
+<link rel="canonical" href="https://caretsoft.co.kr/licenses">
+<link rel="icon" href="/favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#121417;--sub:#3f454e;--mute:#6b7079;--line:#e3e5e0;--mint:#12b886;--mint-d:#0c8f68;--mint-l:#dff7ee}
+*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:#fff;line-height:1.85;font-size:16px;-webkit-font-smoothing:antialiased}
+header{border-bottom:1px solid var(--line)}header .in{max-width:860px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+header a{color:var(--sub);text-decoration:none;font-size:14px;margin-left:16px}
+main{max-width:860px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:32px;margin:0 0 6px;letter-spacing:-.5px}.date{color:var(--mute);font-size:14px;margin-bottom:28px}
+h2{font-size:20px;margin:40px 0 10px;padding-top:8px}h3{font-size:16px;margin:22px 0 6px}
+p,li{color:var(--sub)}ul,ol{padding-left:22px}
+.sum{background:var(--mint-l);border-radius:14px;padding:18px 22px;margin:18px 0 8px}.sum b{color:var(--mint-d)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}th{background:#f6f7f5;font-weight:700;color:var(--ink)}
+a{color:var(--mint-d)}footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.8;padding:28px 24px;text-align:center}
+footer a{color:var(--sub);margin:0 8px}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="/" style="margin:0"><img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="34"></a>
+<nav><a href="terms">이용약관</a><a href="privacy"><b>개인정보처리방침</b></a><a href="licenses">오픈소스 라이선스</a></nav></div></header>
+<main>
+
+<h1>오픈소스 라이선스</h1>
+<div class="date">2026년 12월 16일 기준</div>
+<p>caretsoft 프로그램은 아래 오픈소스 소프트웨어를 사용해요. 만든 분들께 감사드려요. 프로그램 자체의 소스 코드는 MIT 라이선스로 <a href="https://github.com/caretsoft/caretsoft-web/tree/main/apps">GitHub</a>에 공개되어 있어요.</p>
+<table>
+<tr><th>소프트웨어</th><th>사용하는 프로그램</th><th>라이선스</th></tr>
+<tr><td><a href="https://www.python.org/">Python</a> · Tcl/Tk</td><td>전체</td><td>PSF License · Tcl/Tk License (BSD 계열)</td></tr>
+<tr><td><a href="https://python-pillow.org/">Pillow</a></td><td>전체</td><td>MIT-CMU (HPND)</td></tr>
+<tr><td><a href="https://pyinstaller.org/">PyInstaller</a> (실행 파일 부트로더)</td><td>전체</td><td>GPL-2.0 + 부트로더 예외 조항</td></tr>
+<tr><td><a href="https://jrsoftware.org/isinfo.php">Inno Setup</a> (설치 프로그램)</td><td>전체</td><td>Inno Setup License</td></tr>
+<tr><td><a href="https://github.com/moses-palmer/pystray">pystray</a></td><td>CaretCapture</td><td>LGPL-3.0</td></tr>
+<tr><td><a href="https://github.com/bigcat88/pillow_heif">pillow-heif</a> · libheif · libde265</td><td>CaretImage, CaretPDF</td><td>BSD-3-Clause · LGPL-3.0</td></tr>
+<tr><td><a href="https://github.com/py-pdf/pypdf">pypdf</a></td><td>CaretPDF</td><td>BSD-3-Clause</td></tr>
+<tr><td><a href="https://github.com/pypdfium2-team/pypdfium2">pypdfium2</a> · <a href="https://pdfium.googlesource.com/pdfium/">PDFium</a></td><td>CaretPDF</td><td>Apache-2.0 / BSD-3-Clause</td></tr>
+<tr><td><a href="https://gitlab.mister-muffin.de/josch/img2pdf">img2pdf</a></td><td>CaretPDF</td><td>LGPL-3.0</td></tr>
+<tr><td><a href="https://fonts.google.com/noto/specimen/Noto+Sans+KR">Noto Sans KR</a> (웹사이트 글꼴)</td><td>웹사이트</td><td>SIL Open Font License 1.1</td></tr>
+</table>
+<h2>LGPL 구성 요소 안내</h2>
+<p>LGPL 라이선스 구성 요소(pystray, libheif, libde265, img2pdf)는 설치 폴더(%LOCALAPPDATA%\caretsoft\프로그램 이름\_internal) 안에 별도 파일로 들어 있어, 이용자가 직접 다른 버전으로 바꿀 수 있어요. 각 구성 요소의 소스 코드는 위 링크에서 받을 수 있고, 요청하시면(cs@caretbio.com) 회사가 사용한 버전의 소스 코드를 보내드려요.</p>
+</main>
+<footer>
+<a href="terms">이용약관</a><a href="privacy"><b>개인정보처리방침</b></a><a href="licenses">오픈소스 라이선스</a><br>
+㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com<br>
+서울특별시 영등포구 선유서로25길 28, 10층 1001·1002호 (영등포 디스테이트) · © 2026 caretsoft
+</footer>
+</body>
+</html>

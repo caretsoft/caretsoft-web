@@ -8,7 +8,7 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     // 이 주소만 Worker가 먼저 받는다. 나머지는 정적 파일 그대로 (빠르고 무료)
-    "run_worker_first": ["/api/*", "/admin", "/admin/", "/admin/api/*"]
+    "run_worker_first": ["/api/*", "/admin", "/admin/", "/admin/api/*", "/download/*"]
   },
   "d1_databases": [
     { "binding": "DB", "database_name": "caretsoft", "database_id": "6b571a65-70e9-4880-bf9b-309e760af92e" }

@@ -1,0 +1,24 @@
+{
+  "_설명": "빌드할 프로그램 목록. 버전은 각 .py 파일의 VERSION 값을 읽는다. guid는 절대 바꾸지 않는다(바꾸면 업데이트가 새 설치로 잡힘).",
+  "apps": [
+    {
+      "name": "CaretCapture", "script": "caretcapture.py", "icon": "caretcapture.ico",
+      "desc": "화면 캡처·편집·글자 복사", "guid": "DC847E1D-01FB-45CD-B129-92FF530400F8",
+      "sendto": false, "autostart": true,
+      "pyinstaller": ["--hidden-import", "pystray._win32"]
+    },
+    {
+      "name": "CaretImage", "script": "caretimage.py", "icon": "caretimage.ico",
+      "desc": "사진 한 번에 줄이기·바꾸기", "guid": "A9302F09-5088-405B-95C5-8D4FAB266B20",
+      "sendto": true, "autostart": false,
+      "pyinstaller": ["--collect-all", "pillow_heif"]
+    },
+    {
+      "name": "CaretPDF", "script": "caretpdf.py", "icon": "caretpdf.ico",
+      "desc": "PDF 합치기·나누기·줄이기", "guid": "81B8933A-AFC3-43C0-937C-53AA4501E6B6",
+      "sendto": true, "autostart": false,
+      "pyinstaller": ["--collect-all", "pypdfium2", "--collect-all", "pypdfium2_raw", "--collect-all", "pillow_heif",
+                      "--exclude-module", "pikepdf"]
+    }
+  ]
+}

@@ -4,3 +4,5 @@
 - 합치기(merge)는 샘이 '합쳐'라고 할 때만 한다. main에 합쳐지면 Cloudflare Workers가 자동 배포한다.
 - 공유 이미지(og_*.jpg)를 바꾸면 카카오 공유 디버거에서 캐시를 초기화해야 카톡 미리보기가 바뀐다.
 - `api/apps.json`은 설치된 프로그램이 읽는 원격 설정(배너·최신 버전·공지)이다. 형식을 바꾸면 프로그램이 깨질 수 있으니 필드는 추가만 한다.
+- `apps/`는 프로그램 소스다(사이트에 공개되지 않음). 여기를 고친 PR은 GitHub Actions가 Windows 설치 파일을 빌드·자체 점검하고, main에 합쳐지면 릴리스를 발행한다. 다운로드 주소는 `caretsoft.co.kr/download/<앱>`(Worker가 최신 릴리스로 연결·집계).
+- 프로그램 버전은 각 `.py`의 `VERSION`, 설치 마법사 GUID는 `apps/installer/apps.json`(바꾸지 않는다).
