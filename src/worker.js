@@ -473,7 +473,7 @@ async function uploadImage(req, env) {
   const m = String(b.data || "").match(/^data:(image\/(png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
   if (!m) throw new HttpError(400, "PNG·JPG·WebP 이미지만 올릴 수 있어요.");
   const bytes = Uint8Array.from(atob(m[3]), (c) => c.charCodeAt(0));
-  if (bytes.length > 600 * 1024) throw new HttpError(400, "이미지가 너무 커요 (600KB 이하).");
+  if (bytes.length > 1200 * 1024) throw new HttpError(400, "이미지가 너무 커요 (1.2MB 이하). 관리자 화면을 새로고침한 뒤 다시 저장해 주세요.");
   const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].slice(0, 6).map((x) => x.toString(16).padStart(2, "0")).join("");
   const base = clip(String(b.id || "banner").toLowerCase().replace(/[^a-z0-9-]/g, ""), 40) || "banner";
   const ext = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" }[m[1]];
