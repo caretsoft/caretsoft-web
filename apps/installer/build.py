@@ -81,10 +81,12 @@ def main():
         name = app["name"]
         print(f"\n===== {name} {ver} =====", flush=True)
         run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onedir", "--noconsole",
-             "--name", name, "--icon", app["icon"], "--add-data", "banners;banners",
+             "--name", name, "--icon", os.path.join(APPS_DIR, app["icon"]),
+             "--add-data", os.path.join(APPS_DIR, "banners") + os.pathsep + "banners",
+             "--paths", APPS_DIR,
              "--version-file", version_file(app, ver),
              "--distpath", DIST, "--workpath", os.path.join(WORK, name), "--specpath", os.path.join(WORK, name),
-             *app.get("pyinstaller", []), app["script"]], cwd=APPS_DIR)
+             *app.get("pyinstaller", []), os.path.join(APPS_DIR, app["script"])], cwd=APPS_DIR)
         exe = os.path.join(DIST, name, f"{name}.exe")
         if not os.path.exists(exe):
             sys.exit(f"{exe}가 만들어지지 않았어요")
