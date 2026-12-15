@@ -130,7 +130,7 @@ svg text{font-family:inherit}
 <!-- 배너 -->
 <section data-page="banners" class="hide">
 <h2>배너</h2>
-<p class="sub">프로그램 아래에 돌아가며 보이는 칼렛 하우스 배너예요. 저장하면 5분 안에, 프로그램은 다음 실행(또는 6시간 안)에 바뀌어요.</p>
+<p class="sub">프로그램 아래와 caretsoft.co.kr 홈에 돌아가며 보이는 칼렛 하우스 배너예요. 저장하면 홈은 5분 안에, 프로그램은 다시 켤 때(켜 둔 상태면 6시간 안에) 바뀌어요. <b>시작일 전에는 나오지 않아요.</b></p>
 <div class="note" id="srcNote"></div>
 <div id="bannerList"></div>
 <button class="btn g" id="addBanner">＋ 배너 추가</button>
@@ -292,6 +292,14 @@ async function loadConfig() {
 }
 
 const pvSrc = (u) => { try { const x = new URL(u); return /(^|\.)caretsoft\.co\.kr$/.test(x.hostname) ? x.pathname : u; } catch { return u; } };
+function bannerState(b) {
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const md = (d) => d.slice(5).replace("-", "/");
+  if (!b.enabled) return `<span class="pill off">꺼짐</span>`;
+  if (b.start && today < b.start) return `<span class="pill" style="background:#fff4d6;color:#8a5a00" title="시작일이 되면 프로그램·홈에 나와요">${md(b.start)}부터 노출 예정</span>`;
+  if (b.end && today > b.end) return `<span class="pill off">기간 끝남</span>`;
+  return `<span class="pill on">지금 노출 중</span>`;
+}
 function renderBanners() {
   const appChk = (b, a, label) => `<label class="chk"><input type="checkbox" data-app="${a}" ${b.apps.includes(a) ? "checked" : ""}>${label}</label>`;
   $("#bannerList").innerHTML = CFG.banners.map((b, i) => `
@@ -305,7 +313,7 @@ ${b.design && b.design.mode !== "nb" ? `<button class="btn g sm" data-edit>직�
 <label class="btn g sm" style="margin:0">이미지 올리기<input type="file" accept="image/png,image/jpeg,image/webp" data-file hidden></label>
 </div>
 <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
-<span class="pill ${b.enabled ? "on" : "off"}">${b.enabled ? "켜짐" : "꺼짐"}</span>
+${bannerState(b)}
 <label class="chk" style="margin:0"><input type="checkbox" data-f="enabled" ${b.enabled ? "checked" : ""}>내보내기</label>
 <button class="btn r sm" data-del style="margin-left:auto">삭제</button>
 </div>
@@ -327,7 +335,7 @@ ${b._panel ? designPanel(b) : ""}
     card.querySelectorAll("[data-f]").forEach((el) => el.addEventListener(el.type === "checkbox" ? "change" : "input", () => {
       const f = el.dataset.f;
       CFG.banners[i][f] = el.type === "checkbox" ? el.checked : el.value;
-      if (f === "image" || f === "enabled") renderBanners();
+      if (f === "image" || f === "enabled" || f === "start" || f === "end") renderBanners();
     }));
     card.querySelectorAll("[data-app]").forEach((el) => el.addEventListener("change", () => {
       const a = el.dataset.app; let apps = new Set(CFG.banners[i].apps);
