@@ -42,7 +42,7 @@ main{max-width:1180px;margin:0 auto;padding:26px 24px 80px}
 h2{font-size:22px;margin:0 0 4px}
 .sub{color:var(--mute);margin:0 0 20px;font-size:14px}
 .grid{display:grid;gap:14px}
-.k4{grid-template-columns:repeat(4,1fr)}
+.k4{grid-template-columns:repeat(4,1fr)}.k5{grid-template-columns:repeat(5,1fr)}
 .k2{grid-template-columns:2fr 1fr}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
 .kpi .l{color:var(--mute);font-size:13px}
@@ -78,7 +78,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .muted{color:var(--mute);font-size:13px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:12px;font-size:14px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 svg text{font-family:inherit}
-@media(max-width:900px){.k4{grid-template-columns:1fr 1fr}.k2,.banner-card{grid-template-columns:1fr}.r3,.r4{grid-template-columns:1fr 1fr}header nav a{padding:8px 8px}}
+@media(max-width:900px){.k4,.k5{grid-template-columns:1fr 1fr}.k2,.banner-card{grid-template-columns:1fr}.r3,.r4{grid-template-columns:1fr 1fr}header nav a{padding:8px 8px}}
 </style>
 </head>
 <body>
@@ -114,7 +114,7 @@ svg text{font-family:inherit}
 <section data-page="dash">
 <h2>대시보드</h2>
 <p class="sub">프로그램이 하루 한 번 보내는 익명 신호로 셉니다. 개인정보는 모으지 않아요. <span id="asof"></span></p>
-<div class="grid k4" id="kpis"></div>
+<div class="grid k5" id="kpis"></div>
 <div class="grid k2" style="margin-top:14px">
 <div class="card"><h3>하루 사용자 (최근 30일)</h3><div class="legend" id="legend"></div><div id="chart"></div></div>
 <div class="card"><h3>배너 클릭 (최근 7일)</h3><div id="clicks"></div></div>
@@ -223,7 +223,9 @@ async function loadStats() {
   const new7 = sum(s.installs, (r) => last7.includes(r.day));
   const clicks7 = sum(s.clicks);
   const perApp = (arr) => APPS.map((a) => `${a.replace("Caret", "")} ${fmt(sum(arr, (r) => r.app === a))}`).join(" · ");
+  const dl7 = sum(s.dl7 || []);
   $("#kpis").innerHTML = [
+    ["다운로드 (7일)", dl7, `누적 ${fmt(sum(s.dlTotal || []))} · ${perApp(s.dl7 || [])}`],
     ["오늘 사용자", todayDau, perApp(s.dau.filter((r) => r.day === s.today))],
     ["최근 7일 사용자", wau, perApp(s.wau)],
     ["누적 설치 (처음 실행)", total, `최근 7일 새로 ${fmt(new7)}`],
