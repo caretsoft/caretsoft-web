@@ -158,7 +158,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
 <body>
 <header><div class="in">
 <a href="/"><img src="/brand/caretsoft_wordmark.svg" alt="칼렛소프트 caretsoft" height="40"></a>
-<nav><a href="/">프로그램</a><a href="/blog/">블로그</a><a href="/box">박스 계산기</a><a class="cta" href="/capture#download">무료 다운로드</a></nav>
+<nav><a href="/">프로그램</a><a href="/blog/">블로그</a><a href="/box">박스 계산기</a><a class="cta" data-dlmenu="short" href="/#tools">무료 다운로드</a></nav>
 </div></header>
 ${body}
 <footer>
@@ -167,7 +167,7 @@ ${body}
 서울특별시 영등포구 선유서로25길 28, 10층 1001·1002호 (영등포 디스테이트) · © 2026 caretsoft<br>
 <a href="/terms">이용약관</a> · <a href="/privacy"><b>개인정보처리방침</b></a> · <a href="/licenses">오픈소스 라이선스</a>
 </footer>
-<script src="/hit.js" defer></script>
+<script src="/hit.js" defer></script><script src="/dlmenu.js" defer></script>
 </body>
 </html>`;
 }
