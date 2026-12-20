@@ -127,7 +127,7 @@ footer a{color:#3a3f47;margin-left:18px}
 <a href="/blog/">블로그</a>
 <a href="#notice">공지</a>
 <a href="contact?type=dev"><b>개발 의뢰</b></a>
-<a class="cta" href="capture.html#download">무료 다운로드 (Windows)</a>
+<a class="cta" data-dlmenu="short" href="#tools">무료 다운로드 (Windows)</a>
 </nav>
 </div></header>
 
@@ -312,6 +312,6 @@ r.onmouseenter=()=>clearInterval(t);r.onmouseleave=run;run();})();
 <script>/* 블로그 최신 글 3편이 있으면 '사용 팁' 카드를 바꾼다 */
 fetch('/api/blog/latest').then(r=>r.json()).then(d=>{const x=d.items||[];if(!x.length)return;const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.querySelector('#blog .posts').innerHTML=x.map(p=>`<a class="post" href="/blog/${e(p.slug)}/"><small>${e(p.category)}</small><h3>${e(p.title)}</h3><p>${e(p.description)}</p></a>`).join('')}).catch(()=>{});</script>
-<script src="/hit.js" defer></script>
+<script src="/hit.js" defer></script><script src="/dlmenu.js" defer></script>
 </body>
 </html>
