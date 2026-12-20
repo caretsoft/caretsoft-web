@@ -2,6 +2,9 @@
 //  - 공개: /blog/ 목록, /blog/<slug>/ 글, /api/blog/latest (홈 '사용 팁' 카드)
 //  - sitemap.xml · rss.xml 에 발행한 글을 덧붙인다 (IndexNow 크론도 이 사이트맵을 쓴다)
 //  - 마크다운은 여기서 직접 바꾼다. 원고 안의 HTML은 쓸 수 없다(<kbd>만 허용).
+//  - 글 상세 하단 댓글은 src/comments.js (D1 blog_comments, /api/blog/comments, /comments.js)
+
+import { commentsAdmin } from './comments.js';
 
 export const BLOG_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS blog_posts (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT UNIQUE, title TEXT, description TEXT,
@@ -136,7 +139,34 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 .views{color:var(--mute)}
 .pager{display:flex;justify-content:space-between;margin-top:26px}
 blockquote{margin:18px 0;padding:10px 18px;border-left:4px solid var(--mint);background:#fff;border-radius:0 12px 12px 0;color:var(--sub)}
-pre{background:#1b1d23;color:#e9ecef;border-radius:12px;padding:14px 16px;overflow:auto;font-size:14px;line-height:1.6}pre code{background:none;padding:0;color:inherit}`;
+pre{background:#1b1d23;color:#e9ecef;border-radius:12px;padding:14px 16px;overflow:auto;font-size:14px;line-height:1.6}pre code{background:none;padding:0;color:inherit}
+.comments{margin-top:56px;border-top:1px solid var(--line);padding-top:28px}
+.cm-head{display:flex;align-items:baseline;gap:8px}.cm-head h2{font-size:22px;margin:0;letter-spacing:-.5px}.cm-count{font-size:15px;font-weight:700;color:var(--mint-d)}
+.cm-form{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:14px}
+.cm-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.comments input[type=text],.comments input[type=password],.comments textarea{width:100%;font:inherit;font-size:15px;line-height:1.6;color:var(--ink);background:#fafbf9;border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+.comments input:focus,.comments textarea:focus{border-color:var(--mint);background:#fff}
+.cm-form textarea{margin-top:10px;min-height:96px;resize:vertical}
+.cm-hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none}
+.cm-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:10px}
+.cm-right{display:flex;align-items:center;gap:12px;margin-left:auto}
+.cm-msg{font-size:14px;color:var(--mute)}.cm-msg.err{color:#e03131}.cm-msg.ok{color:var(--mint-d)}
+.cm-len{font-size:13px;color:var(--mute);white-space:nowrap}
+.cm-submit{background:var(--mint);color:#fff;border:0;border-radius:10px;padding:10px 20px;font:inherit;font-weight:700;cursor:pointer}
+.cm-submit:hover{background:var(--mint-d)}.cm-submit:disabled{opacity:.6;cursor:default}
+.cm-list{margin-top:18px;display:grid;gap:10px}
+.cm-item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.cm-item-h{display:flex;align-items:center;gap:8px}.cm-author{font-weight:700;font-size:15px}.cm-date{color:var(--mute);font-size:13px}
+.cm-del{margin-left:auto;background:none;border:0;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;padding:2px 4px}.cm-del:hover{color:#e03131}
+.cm-body{margin-top:6px;white-space:pre-wrap;word-break:break-word;line-height:1.7;font-size:15px;color:var(--sub)}
+.cm-empty{color:var(--mute);font-size:14px;margin:0;padding:12px 2px}
+.cm-delbox{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cm-delbox[hidden],.cm-del[hidden]{display:none}
+.cm-delbox input{flex:1;min-width:120px;max-width:220px;padding:7px 10px;font-size:14px}
+.cm-delbox button{font:inherit;font-size:13px;border-radius:8px;padding:7px 12px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--sub)}
+.cm-del-ok{background:#e03131!important;border-color:#e03131!important;color:#fff!important}
+.cm-del-msg{font-size:13px;color:#e03131}
+@media(max-width:560px){.cm-row{grid-template-columns:1fr}}`;
 
 /* 칼렛스토어 하우스 배너 (블로그: utm_medium=blog_banner, utm_campaign=글 주소) */
 function house(campaign) {
@@ -232,10 +262,21 @@ async function blogPost(req, env, ctx, slug) {
     datePublished: p.published, dateModified: p.updated_day || p.published, image: fullImg(p.image) || SITE + "/og_main.jpg", url, inLanguage: "ko",
     keywords: p.keywords || undefined, author: { "@type": "Organization", name: "caretsoft 칼렛소프트" },
     publisher: { "@type": "Organization", name: "caretsoft (㈜칼렛바이오)", url: SITE } };
+  const commentSection = live ? `<section class="comments" id="comments" data-slug="${esc(p.slug)}">
+<div class="cm-head"><h2>댓글</h2><span class="cm-count" id="cmCount">0</span></div>
+<form class="cm-form" id="cmForm" autocomplete="off">
+<div class="cm-row"><input type="text" id="cmAuthor" name="author" maxlength="20" placeholder="닉네임 (1~20자)" required aria-label="닉네임"><input type="password" id="cmPw" name="password" maxlength="100" placeholder="비밀번호 (4자 이상, 삭제할 때 필요)" autocomplete="new-password" required aria-label="비밀번호"></div>
+<textarea id="cmContent" name="content" maxlength="1000" rows="4" placeholder="서로 배려하는 댓글을 남겨 주세요." required aria-label="댓글 내용"></textarea>
+<input type="text" id="cmHp" name="website" class="cm-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="cm-foot"><span class="cm-msg" id="cmMsg"></span><span class="cm-right"><span class="cm-len" id="cmLen">0 / 1000</span><button class="cm-submit" id="cmSubmit" type="submit">댓글 등록</button></span></div>
+</form>
+<div class="cm-list" id="cmList"><p class="cm-empty">댓글을 불러오는 중…</p></div>
+</section>
+<script src="/comments.js" defer></script>` : "";
   const body = `<main>${live ? "" : '<div class="warn"><p><b>미리보기</b> · 아직 발행되지 않은 글이에요. 이 주소는 다른 사람과 나누지 마세요.</p></div>'}
 <div class="crumb"><a href="/blog/">블로그</a> · <a href="/blog/?c=${p.category}">${CATS[p.category] || ""}</a></div>
 <h1>${esc(p.title)}</h1><div class="meta">${korDate(p.published || kst())} · 칼렛소프트</div>
-<p class="lead">${esc(p.description)}</p><article>${markdown(p.body)}</article>
+<p class="lead">${esc(p.description)}</p><article>${markdown(p.body)}</article>${commentSection}
 ${rel.length ? `<div class="related"><b>함께 보면 좋은 글</b><ul>${rel.map((q) => `<li><a href="/blog/${q.slug}/">${esc(q.title)}</a></li>`).join("")}</ul></div>` : ""}
 <div class="aff" data-slot="blog"></div>
 ${house(p.slug)}</main>`;
@@ -280,8 +321,11 @@ const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export async function blogAdmin(req, env, route, role, HttpError, json) {
   const d = env.DB;
   const url = new URL(req.url);
+  if (route === "blog/comments") return await commentsAdmin(req, d, url, role, HttpError, json);
   if (route === "blog" && req.method === "GET") {
-    const items = (await d.prepare("SELECT id, slug, title, description, category, status, published, updated_day, views, author, updated FROM blog_posts ORDER BY COALESCE(published,'9999') DESC, id DESC").all()).results;
+    const items = (await d.prepare(`SELECT id, slug, title, description, category, status, published, updated_day, views, author, updated,
+        (SELECT COUNT(*) FROM blog_comments c WHERE c.post_slug = blog_posts.slug AND c.is_deleted = 0) AS comments
+      FROM blog_posts ORDER BY COALESCE(published,'9999') DESC, id DESC`).all()).results;
     return json({ items, cats: CATS, today: kst() });
   }
   if (route === "blog/post" && req.method === "GET") {
