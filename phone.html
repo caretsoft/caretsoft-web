@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>휴대폰 점검 체크리스트 — 보안·용량·개인정보 10분 점검 | 칼렛소프트 caretsoft</title>
-<meta name="description" content="앱 설치 없이 10분이면 끝나는 휴대폰 점검. 보안 업데이트, Play 프로텍트, 출처 모를 앱, 접근성 권한, 저장공간 정리까지 안드로이드·아이폰별 설정 위치를 알려드려요.">
+<meta name="description" content="앱 설치 없이 10분이면 끝나는 휴대폰 점검. 보안 업데이트, 출처 모를 앱, 접근성 권한, 저장공간 정리에 배터리 성능 확인, 개발자 옵션 애니메이션 꿀팁까지 안드로이드·아이폰별로 알려드려요.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="칼렛소프트 caretsoft">
 <meta property="og:title" content="휴대폰 점검, 10분이면 끝 — 칼렛소프트">
@@ -62,6 +62,12 @@ h1{font-size:38px;line-height:1.25;margin:14px 0 0;letter-spacing:-1px;font-weig
 .path span{white-space:nowrap}
 .item .body p{margin:10px 0 0;font-size:15px;color:var(--sub)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.acts a{background:var(--mint-l);color:var(--mint-d);font-weight:700;font-size:14px;padding:9px 14px;border-radius:10px;text-decoration:none}
+.tips-h{font-size:28px;letter-spacing:-.6px;margin:56px 0 4px;font-weight:900}
+.tips-sub{color:var(--sub);margin:0 0 6px;font-size:16px}
+.ef{font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px;white-space:nowrap;display:inline-block}
+.ef.r{background:var(--mint-l);color:var(--mint-d)}.ef.f{background:#e7f0ff;color:#1c5fd4}.ef.w{background:#ffe3e3;color:#c92a2a}
+.tip .ic{flex:none;width:28px;height:28px;border-radius:9px;background:var(--care-l);display:grid;place-items:center;font-size:15px;margin-top:2px}
+.item .body ul{margin:10px 0 0;padding-left:20px;font-size:15px;color:var(--sub)}
 .item .body .mark{display:inline-block;margin-top:12px;border:0;background:var(--ink);color:#fff;font:700 14px 'Noto Sans KR',sans-serif;padding:9px 14px;border-radius:10px;cursor:pointer}
 .item.done .body .mark{background:#e7e9e4;color:var(--sub)}
 .result{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:34px;text-align:center}
@@ -93,7 +99,7 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 <main>
 <span class="kicker">앱 설치 없이 · 무료</span>
 <h1>휴대폰 점검,<br>10분이면 끝</h1>
-<p class="lead">보안·개인정보·용량을 하나씩 확인하는 체크리스트예요. 항목을 누르면 내 휴대폰 어디서 바꾸는지 알려드려요.</p>
+<p class="lead">보안·개인정보·용량을 하나씩 확인하는 체크리스트예요. 항목을 누르면 내 휴대폰 어디서 바꾸는지 알려드려요. 아래에는 <a href="#tips">배터리 수명 확인, 개발자 옵션 꿀팁</a>도 정리했어요.</p>
 <div class="note">휴대폰은 보안상 웹페이지가 설정을 읽거나 대신 바꿀 수 없게 막혀 있어요. 그래서 설정 위치를 짚어 드리고, 기기 찾기·2단계 인증·보안 진단처럼 웹에서 바로 할 수 있는 건 <b>바로 가기</b> 버튼을 달았어요. 체크한 기록은 이 휴대폰 브라우저에만 남아요.</div>
 
 <div class="os" role="tablist">
@@ -110,6 +116,10 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 <p id="rmsg">위 항목을 하나씩 열어 확인해 보세요.</p>
 <button class="reset" type="button" id="reset">체크 기록 지우기</button>
 </div>
+
+<h2 class="tips-h" id="tips">속도·배터리 꿀팁</h2>
+<p class="tips-sub">SNS에서 도는 '개발자 모드 꿀팁'과 배터리 점검법을 사실대로 정리했어요. 각 항목에 <b>실제 효과</b>인지, 빨라 <b>보이는 것</b>인지, <b>조심</b>할 것인지 표시했어요.</p>
+<div id="tips-list"></div>
 
 <div class="sos">
 <b>이상한 문자 링크를 이미 눌렀다면</b>
@@ -185,7 +195,8 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
     storage: { a: [["Files by Google 받기", "https://play.google.com/store/apps/details?id=com.google.android.apps.nbu.files"]] },
     find: { a: [["지금 내 기기 찾기 (구글)", "https://www.google.com/android/find"], ["삼성 기기 찾기", "https://smartthingsfind.samsung.com"]], i: [["지금 내 기기 찾기 (iCloud)", "https://www.icloud.com/find"]] },
     backup: { a: [["Google 포토 열기", "https://photos.google.com"]], i: [["iCloud 저장 공간 보기", "https://www.icloud.com"]] },
-    sms: { a: [["118에 전화하기", "tel:118"]], i: [["118에 전화하기", "tel:118"]] }
+    sms: { a: [["118에 전화하기", "tel:118"]], i: [["118에 전화하기", "tel:118"]] },
+    tip_battery: { a: [["Samsung Members 받기", "https://play.google.com/store/apps/details?id=com.samsung.android.voc"]] }
   };
   var KEY = "caretsoft_phonecheck";
   var st = { os: "", done: {} };
@@ -196,6 +207,39 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
   function path(p) { return p.split(" › ").map(function (x) { return "<span>" + esc(x) + "</span>"; }).join(" › "); }
   var LV = { h: ["중요", "h"], m: ["권장", "m"], l: ["여유 있을 때", "l"] };
   var CK = '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+
+  // 꿀팁: [id, 아이콘, 효과(r 실제 효과 / f 빨라 보임 / w 조심), 제목, 한 줄, 안드로이드 경로, 안드로이드 설명, 아이폰 경로, 아이폰 설명]
+  var EF = { r: "실제 효과", f: "빨라 보이는 것", w: "조심" };
+  var TIPS = [
+    ["battery", "🔋", "r", "배터리 성능(수명) 확인", "충전이 빨리 닳으면 먼저 배터리 상태부터 보세요. 노후 배터리는 꺼짐과 느려짐의 원인이 돼요.",
+      "Samsung Members 앱 › 도움받기 › 휴대전화 진단 › 바로 시작하기 › 배터리 상태", "결과는 정상·약함·나쁨으로 나와요. '나쁨'이면 삼성 서비스센터에서 정확히 점검받으세요. 최신 일부 기종은 설정 › 배터리 › 배터리 정보에서 상태를 더 자세히 보여 줘요.",
+      "설정 › 배터리 › 배터리 성능 상태 및 충전", "'성능 최대치(최대 용량)'가 80% 근처면 교체를 고려할 때예요. 아이폰 15 이후 모델은 설정 › 배터리 › 배터리 상태를 누르면 충전 사이클 횟수와 제조일도 보여요."],
+    ["protect", "🛡️", "r", "배터리 오래 쓰게 충전 제한", "늘 100%까지 꽉 채우는 것보다 조금 덜 채우는 게 배터리 수명에 좋아요. 밤새 충전하는 사람에게 특히 효과가 있어요.",
+      "설정 › 배터리 › 배터리 보호", "'적응형'은 자는 동안 천천히 채우고, '최대' 쪽 옵션은 정해진 %에서 충전을 멈춰요. 기종마다 옵션 이름이 조금 달라요.",
+      "설정 › 배터리 › 충전", "'최적화된 배터리 충전'을 켜 두세요. 아이폰 15 이후는 충전 한도(예: 80%)를 정할 수 있어요."],
+    ["anim", "⚡", "f", "개발자 옵션: 애니메이션 0.5배", "인스타에서 가장 많이 도는 꿀팁이에요. 휴대폰이 실제로 빨라지지는 않고, 화면이 넘어가는 효과가 짧아져 빠릿하게 느껴져요.",
+      "설정 › 휴대전화 정보 › 소프트웨어 정보 › 빌드번호 7번 연속 누르기", "개발자 옵션이 생기면 설정 맨 아래 개발자 옵션 › '창 애니메이션 배율', '전환 애니메이션 배율', 'Animator 길이 배율' 세 개를 0.5x로 바꾸세요. 개발자 옵션을 다시 끄면 1x로 돌아가요. 다른 항목은 건드리지 마세요.",
+      "설정 › 손쉬운 사용 › 동작 › 동작 줄이기", "아이폰에는 개발자 옵션 같은 메뉴가 없어요. '동작 줄이기'를 켜면 확대 효과가 은은한 전환으로 바뀌어 덜 출렁이지만, 휴대폰 속도는 그대로예요."],
+    ["restart", "🔄", "r", "가끔 다시 시작 + 자동 최적화", "며칠씩 켜 두면 쌓인 작업 때문에 버벅일 수 있어요. 다시 시작이 가장 확실한 '속도 개선'이에요.",
+      "설정 › 배터리 및 디바이스 케어 › 오른쪽 위 ⋮ › 자동화", "'자동 최적화'(하루 한 번 정리)와 '자동 다시 시작'(정한 시간에 재부팅)을 켜 두면 신경 쓸 일이 없어요. 기종에 따라 메뉴 이름이 조금 달라요.",
+      "측면 버튼 + 음량 버튼 길게 › 밀어서 전원 끄기 › 다시 켜기", "아이폰은 자동 재시작 설정이 없어요. 일주일에 한 번쯤 껐다 켜면 충분해요."],
+    ["drain", "📊", "r", "배터리 많이 먹는 앱 찾기", "갑자기 배터리가 빨리 닳으면 범인 앱부터 찾으세요. 안 쓰는데 많이 쓰고 있으면 지우거나 막으면 돼요.",
+      "설정 › 배터리 › (사용량 그래프 아래) 앱별 사용량", "많이 쓰는 앱은 설정 › 배터리 › 백그라운드 사용 제한에서 '절전 상태 앱'으로 넣으세요. 단, 메신저처럼 알림이 중요한 앱은 넣지 마세요.",
+      "설정 › 배터리 › 앱별 배터리 사용량", "뒤에서 계속 돌 필요 없는 앱은 설정 › 일반 › 백그라운드 앱 새로 고침에서 끄세요. 업데이트 직후 며칠은 정리 작업 때문에 배터리가 더 닳을 수 있어요."],
+    ["dont", "🚫", "w", "따라 하면 손해인 '꿀팁'", "속도·배터리를 올려 준다는 방법 중에는 효과가 없거나 오히려 문제를 만드는 것도 있어요.",
+      "피해야 할 것", "• 메모리 정리·배터리 절약 '최적화 앱' 설치: 효과는 거의 없고 광고와 과한 권한이 따라와요.\n• 개발자 옵션의 '백그라운드 프로세스 수 제한', '4x MSAA 강제' 등: 알림이 늦게 오거나 배터리를 더 써요. 삼성도 개발자 옵션을 임의로 바꾸면 이상 동작이 생길 수 있다고 안내해요.\n• 'USB 디버깅'을 켜 둔 채 쓰기: 쓸 일이 끝나면 꼭 끄세요.\n• 앱을 매번 다 쓸어서 닫기: 다시 열 때 처음부터 불러와 배터리를 더 쓸 수 있어요.",
+      "피해야 할 것", "• 앱 전환 화면에서 앱을 매번 다 쓸어 닫기: 다시 열 때 처음부터 불러와 오히려 배터리를 더 쓸 수 있어요.\n• '배터리 늘려 준다'는 앱이나 구성 프로파일 설치: 효과는 없고 개인정보 위험만 생겨요.\n• 정품이 아닌 저가 충전기: 배터리 수명과 안전에 좋지 않아요."]
+  ];
+  function tipsRender() {
+    var h = "";
+    TIPS.forEach(function (x) {
+      var a = st.os === "i", p = a ? x[7] : x[5], d = a ? x[8] : x[6];
+      var dd = d.indexOf("•") === 0 ? "<ul>" + d.split("\n").map(function (l) { return "<li>" + esc(l.replace(/^•\s*/, "")) + "</li>"; }).join("") + "</ul>" : "<p>" + esc(d) + "</p>";
+      h += '<div class="item tip" data-tip="' + x[0] + '"><div class="top"><span class="ic">' + x[1] + '</span><div><h3>' + esc(x[3]) + '<span class="ef ' + x[2] + '">' + EF[x[2]] + '</span></h3><p class="why">' + esc(x[4]) + '</p></div><span class="arrow">▾</span></div>' +
+        '<div class="body">' + (x[0] === "dont" ? "" : '<div class="path">' + path(p) + "</div>") + dd + acts("tip_" + x[0]) + "</div></div>";
+    });
+    document.getElementById("tips-list").innerHTML = h;
+  }
   function acts(id) {
     var l = (ACT[id] || {})[st.os] || [];
     return l.length ? '<div class="acts">' + l.map(function (a) { return '<a href="' + a[1] + '"' + (a[1].indexOf("http") === 0 ? ' target="_blank" rel="noopener"' : "") + ">" + esc(a[0]) + " ↗</a>"; }).join("") + "</div>" : "";
@@ -209,7 +253,7 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
         '<span class="lv ' + LV[x[2]][1] + '">' + LV[x[2]][0] + '</span></h3><p class="why">' + esc(x[4]) + '</p></div><span class="arrow">▾</span></div>' +
         '<div class="body"><div class="path">' + path(p) + "</div><p>" + esc(d) + "</p>" + acts(x[0]) + '<button type="button" class="mark">' + (done ? "확인 취소" : "확인했어요") + "</button></div></div>";
     });
-    document.getElementById("list").innerHTML = h;
+    document.getElementById("list").innerHTML = h; tipsRender();
     document.querySelectorAll(".os button").forEach(function (b) { b.classList.toggle("on", b.dataset.os === st.os); });
     score();
   }
@@ -236,6 +280,7 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
     }
     if (e.target.closest(".top")) it.classList.toggle("open");
   });
+  document.getElementById("tips-list").addEventListener("click", function (e) { var it = e.target.closest(".item"); if (it && e.target.closest(".top")) it.classList.toggle("open"); });
   document.querySelectorAll(".os button").forEach(function (b) { b.onclick = function () { st.os = b.dataset.os; save(); render(); }; });
   document.getElementById("reset").onclick = function () { st.done = {}; save(); render(); };
   document.getElementById("share").onclick = function () {
