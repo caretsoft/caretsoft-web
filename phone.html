@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>휴대폰 점검 체크리스트 — 보안·용량·개인정보 10분 점검 | 칼렛소프트 caretsoft</title>
+<meta name="description" content="앱 설치 없이 10분이면 끝나는 휴대폰 점검. 보안 업데이트, Play 프로텍트, 출처 모를 앱, 접근성 권한, 저장공간 정리까지 안드로이드·아이폰별 설정 위치를 알려드려요.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="칼렛소프트 caretsoft">
+<meta property="og:title" content="휴대폰 점검, 10분이면 끝 — 칼렛소프트">
+<meta property="og:description" content="앱 설치 없이 체크리스트로. 보안·용량·개인정보를 안드로이드·아이폰별로 하나씩 점검해요.">
+<meta property="og:image" content="https://caretsoft.co.kr/og_main.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://caretsoft.co.kr/phone">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsoft_180.png">
+<link rel="canonical" href="https://caretsoft.co.kr/phone">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"HowTo","name":"휴대폰 점검 체크리스트","description":"보안 업데이트, 앱 검사, 출처 모를 앱 차단, 접근성 권한, 앱 권한, 저장공간, 화면 잠금, 기기 찾기, 2단계 인증, 백업까지 휴대폰을 10분 안에 점검하는 방법","totalTime":"PT10M","inLanguage":"ko","publisher":{"@type":"Organization","name":"caretsoft (㈜칼렛바이오)","url":"https://caretsoft.co.kr"}}
+</script>
+<script src="/aff.js" defer></script>
+<style>
+:root{--ink:#121417;--sub:#3f454e;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#12b886;--mint-d:#0c8f68;--mint-l:#dff7ee;--warn:#fff4d6;--care:#7950f2;--care-l:#efeaff}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.75}
+a{color:var(--mint-d)}
+header{position:sticky;top:0;z-index:5;background:rgba(246,247,245,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .in{max-width:1200px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
+header nav a{color:var(--sub);text-decoration:none;font-size:15px;margin-left:20px}
+header nav a.cta{background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;font-weight:700}
+main{max-width:760px;margin:0 auto;padding:36px 20px 90px}
+.kicker{display:inline-block;background:var(--care-l);color:var(--care);font-weight:700;font-size:14px;border-radius:999px;padding:4px 14px}
+h1{font-size:38px;line-height:1.25;margin:14px 0 0;letter-spacing:-1px;font-weight:900}
+.lead{font-size:18px;color:var(--sub);margin:14px 0 0}
+.note{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:20px 0 0;font-size:15px;color:var(--sub)}
+.os{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px;margin:26px 0 0}
+.os button{flex:1;border:0;background:none;font:700 16px 'Noto Sans KR',sans-serif;padding:11px;border-radius:10px;color:var(--sub);cursor:pointer}
+.os button.on{background:var(--ink);color:#fff}
+.prog{position:sticky;top:64px;z-index:4;background:var(--bg);padding:14px 0 10px;margin-top:10px}
+.prog .bar{height:10px;background:#e7e9e4;border-radius:99px;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--mint-d));transition:width .3s}
+.prog .t{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:6px}
+.prog .t b{color:var(--ink)}
+.grp{font-size:14px;font-weight:700;color:var(--mute);margin:30px 0 8px;letter-spacing:.3px}
+.item{background:#fff;border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden}
+.item.done{border-color:#bfead9;background:#fbfffd}
+.item .top{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;cursor:pointer}
+.item .ck{flex:none;width:28px;height:28px;border-radius:9px;border:2px solid #c9ccc6;display:grid;place-items:center;margin-top:2px;background:#fff;cursor:pointer;padding:0}
+.item.done .ck{background:var(--mint);border-color:var(--mint)}
+.item .ck svg{width:16px;height:16px;opacity:0}.item.done .ck svg{opacity:1}
+.item h3{margin:0;font-size:18px;line-height:1.4}
+.item .why{margin:3px 0 0;font-size:15px;color:var(--sub);line-height:1.6}
+.item .lv{white-space:nowrap;display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.lv.h{background:#ffe3e3;color:#c92a2a}.lv.m{background:var(--warn);color:#8a5a00}.lv.l{background:var(--mint-l);color:var(--mint-d)}
+.item .arrow{margin-left:auto;color:var(--mute);transition:transform .2s;flex:none;margin-top:4px}
+.item.open .arrow{transform:rotate(180deg)}
+.item .body{display:none;padding:0 18px 16px 60px}
+.item.open .body{display:block}
+.path{font-weight:700;background:var(--bg);border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.7}
+.path span{white-space:nowrap}
+.item .body p{margin:10px 0 0;font-size:15px;color:var(--sub)}
+.item .body .mark{display:inline-block;margin-top:12px;border:0;background:var(--ink);color:#fff;font:700 14px 'Noto Sans KR',sans-serif;padding:9px 14px;border-radius:10px;cursor:pointer}
+.item.done .body .mark{background:#e7e9e4;color:var(--sub)}
+.result{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:34px;text-align:center}
+.result .score{font-size:46px;font-weight:900;letter-spacing:-1px}
+.result p{margin:6px 0 0;color:var(--sub)}
+.result .reset{margin-top:10px;border:0;background:none;color:var(--mute);text-decoration:underline;cursor:pointer;font:14px 'Noto Sans KR',sans-serif}
+.sos{background:var(--warn);border-radius:16px;padding:18px 20px;margin-top:24px;font-size:15px}
+.sos b{display:block;font-size:17px;margin-bottom:4px}
+.pc{display:flex;gap:18px;align-items:center;background:linear-gradient(135deg,#3b1f9e,#7950f2);color:#fff;border-radius:20px;padding:24px;margin-top:34px}
+.pc img{width:64px;flex:none;filter:drop-shadow(0 8px 16px rgba(0,0,0,.25))}
+.pc b{font-size:20px;display:block;line-height:1.4}
+.pc p{margin:4px 0 12px;color:#e5dcff;font-size:15px}
+.pc a,.pc button{display:inline-block;background:#fff;color:#3b1f9e;font:700 15px 'Noto Sans KR',sans-serif;padding:10px 16px;border-radius:10px;text-decoration:none;border:0;cursor:pointer;margin:0 6px 6px 0}
+.pc button{background:rgba(255,255,255,.16);color:#fff}
+.house{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:40px;color:var(--ink);text-decoration:none;line-height:1.5}
+.house .tag{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:1px 6px;flex:none}
+.house small{display:block;color:var(--sub);font-size:14px}
+.house .go{margin-left:auto;color:var(--mint-d);font-weight:700;white-space:nowrap}
+footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font-size:13px;color:var(--mute);line-height:1.8}
+@media(max-width:720px){h1{font-size:30px}header nav a:not(.cta){display:none}.item .body{padding-left:18px}.pc{flex-direction:column;align-items:flex-start}.house{flex-wrap:wrap}.house .go{margin-left:0}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<a href="/"><img src="/brand/caretsoft_wordmark.svg" alt="칼렛소프트 caretsoft" height="40"></a>
+<nav><a href="/">프로그램</a><a href="/blog/">블로그</a><a href="/care">PC 점검</a><a class="cta" data-dlmenu="short" href="/#tools">무료 다운로드</a></nav>
+</div></header>
+
+<main>
+<span class="kicker">앱 설치 없이 · 무료</span>
+<h1>휴대폰 점검,<br>10분이면 끝</h1>
+<p class="lead">보안·개인정보·용량을 하나씩 확인하는 체크리스트예요. 항목을 누르면 내 휴대폰 어디서 바꾸는지 알려드려요.</p>
+<div class="note">이 페이지는 휴대폰 속을 들여다보지 않아요. 휴대폰은 보안상 웹페이지나 다른 앱이 설정을 읽을 수 없게 막혀 있어서, 직접 확인하는 게 가장 정확하고 안전해요. 체크한 기록은 이 휴대폰 브라우저에만 남아요.</div>
+
+<div class="os" role="tablist">
+<button type="button" data-os="a">안드로이드 (갤럭시 등)</button>
+<button type="button" data-os="i">아이폰</button>
+</div>
+
+<div class="prog"><div class="bar"><i id="bar"></i></div><div class="t"><span id="ptext">0개 확인</span><b id="pscore">0점</b></div></div>
+
+<div id="list"></div>
+
+<div class="result">
+<div class="score" id="rscore">0점</div>
+<p id="rmsg">위 항목을 하나씩 열어 확인해 보세요.</p>
+<button class="reset" type="button" id="reset">체크 기록 지우기</button>
+</div>
+
+<div class="sos">
+<b>이상한 문자 링크를 이미 눌렀다면</b>
+택배·청첩장·부고·과태료 문자 속 링크로 앱을 깔았다면 바로 비행기 모드를 켜고, 그 앱을 지운 뒤 은행 앱과 계정 비밀번호를 바꾸세요. 혼자 판단하기 어려우면 국번 없이 <b style="display:inline;font-size:inherit">118</b>(한국인터넷진흥원 상담센터)에 전화해 도움을 받으세요.
+</div>
+
+<div class="pc">
+<img src="/brand/caretcare.svg" alt="">
+<div><b>PC는 버튼 하나로 점검하세요</b>
+<p>CaretCare가 Windows 보안 상태 확인, 임시 파일 정리, 시작 프로그램 정리를 한 번에 해 줘요. 무료, 회원가입 없음.</p>
+<a href="/care">CaretCare 보기</a><button type="button" id="share">PC로 링크 보내기</button></div>
+</div>
+
+<div class="aff" data-slot="phone"></div>
+
+<a class="house" href="https://www.caretstore.co.kr/?utm_source=caretsoft&amp;utm_medium=guide_banner&amp;utm_campaign=phone" target="_blank" rel="noopener"><span class="tag">광고</span><div><b>국내 1위 친환경 패키지 솔루션, 칼렛스토어</b><small>박스·봉투·테이프·완충재부터 소량 맞춤 제작까지</small></div><span class="go">보러 가기 →</span></a>
+</main>
+
+<footer>
+<img src="/brand/caretsoft_wordmark.svg" alt="caretsoft" height="24"><br>
+㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com<br>
+서울특별시 영등포구 선유서로25길 28, 10층 1001·1002호 (영등포 디스테이트) · © 2026 caretsoft<br>
+<a href="/terms">이용약관</a> · <a href="/privacy"><b>개인정보처리방침</b></a> · <a href="/licenses">오픈소스 라이선스</a>
+</footer>
+
+<script>
+(function () {
+  // 항목: [id, 그룹, 중요도(h/m/l), 제목, 왜, 안드로이드 경로, 안드로이드 설명, 아이폰 경로, 아이폰 설명, 점수]
+  var G = { s: "보안", p: "개인정보", c: "용량·정리", r: "만약을 대비해" };
+  var I = [
+    ["update", "s", "h", "보안 업데이트 받기", "알려진 보안 구멍은 업데이트로 막혀요. 가장 효과가 큰 한 가지예요.",
+      "설정 › 소프트웨어 업데이트 › 다운로드 및 설치", "갤럭시가 아니면 설정 › 시스템 › 시스템 업데이트예요. 설정 › 보안 및 개인정보 보호 › 업데이트에서 'Google Play 시스템 업데이트'도 함께 받으세요.",
+      "설정 › 일반 › 소프트웨어 업데이트", "같은 화면의 [자동 업데이트]를 켜 두면 밤에 충전하는 동안 알아서 설치돼요.", 14],
+    ["protect", "s", "h", "앱 검사 (Play 프로텍트)", "구글이 설치된 앱에 악성 코드가 있는지 검사해 줘요. 휴대폰용 무료 백신 역할이에요.",
+      "Play 스토어 › 오른쪽 위 프로필 › Play 프로텍트 › 검사", "톱니바퀴(설정)에서 'Play 프로텍트로 앱 검사'가 켜져 있는지도 확인하세요.",
+      "설정 › 일반 › VPN 및 기기 관리", "아이폰은 App Store 앱만 설치돼요. 대신 여기에 내가 설치한 기억이 없는 '프로파일'이 있으면 눌러서 지우세요.", 12],
+    ["unknown", "s", "h", "출처 모를 앱 설치 막기", "문자 링크로 깔리는 악성 앱(스미싱)은 대부분 이 문을 통해 들어와요.",
+      "설정 › 보안 및 개인정보 보호 › 자동 차단 › 켜기", "갤럭시 최신 기종은 '자동 차단' 하나로 막혀요. 메뉴가 없으면 설정 › 애플리케이션 › 오른쪽 위 ⋮ › 특별한 접근 › 출처를 알 수 없는 앱 설치에서 모든 앱을 '허용 안함'으로 두세요.",
+      "문자 속 링크로 '프로파일 설치'·'앱 설치' 요구를 받으면 거절", "아이폰은 기본적으로 막혀 있어요. 은행·택배·공공기관을 사칭해 설치를 요구하는 화면이 뜨면 바로 닫으세요.", 12],
+    ["access", "s", "h", "접근성 권한에 모르는 앱 없는지", "악성 앱이 화면을 훔쳐보고 대신 누르려면 '접근성' 권한이 필요해요. 원격조종 사기의 핵심이에요.",
+      "설정 › 접근성 › 설치된 앱", "켜져 있는 앱 중 모르는 이름이 있으면 끄고, 그 앱을 지우세요. 꺼지지 않으면 악성 앱일 가능성이 커요.",
+      "설정 › 개인정보 보호 및 보안 › 안전 확인", "다른 사람과 위치·사진 등을 공유하고 있지 않은지 한 번에 보여 주고 바로 끊을 수 있어요.", 10],
+    ["lock", "s", "m", "화면 잠금 + 지문·얼굴 인식", "잃어버렸을 때 내 사진·은행 앱을 지키는 첫 번째 문이에요.",
+      "설정 › 잠금 화면 › 화면 잠금 방식", "PIN(6자리 이상) 또는 비밀번호에 지문·얼굴 인식을 더하세요. 생일·1234 같은 번호는 피하세요.",
+      "설정 › Face ID 및 암호", "[암호 켜기]에서 6자리 이상 숫자로 설정하세요.", 8],
+    ["twofa", "s", "m", "계정 2단계 인증 켜기", "비밀번호가 새어도 내 휴대폰 확인 없이는 로그인할 수 없게 돼요.",
+      "설정 › Google › Google 계정 관리 › 보안 › 2단계 인증", "갤럭시는 삼성 계정도 함께 켜 두세요: 설정 › 내 이름 › 보안 및 개인정보 보호 › 2단계 인증.",
+      "설정 › 내 이름 › 로그인 및 보안 › 이중 인증", "켜져 있으면 다른 기기에서 Apple 계정에 로그인할 때 내 아이폰으로 확인 코드가 와요.", 8],
+    ["perm", "p", "m", "위치·카메라·마이크 권한 정리", "필요 없는 앱이 위치·카메라·마이크를 쓰고 있으면 끄세요. 배터리도 덜 써요.",
+      "설정 › 보안 및 개인정보 보호 › 개인정보 보호 › 권한 관리자", "위치는 '앱 사용 중에만 허용'으로, 쓰지 않는 앱은 '허용 안함'으로 바꾸세요.",
+      "설정 › 개인정보 보호 및 보안 › 위치 서비스 · 카메라 · 마이크", "위치는 '앱을 사용하는 동안'이 가장 무난해요.", 8],
+    ["apps", "c", "m", "안 쓰는 앱 지우기", "안 쓰는 앱도 뒤에서 데이터와 권한을 쓰고, 업데이트가 끊기면 보안 구멍이 돼요.",
+      "Play 스토어 › 프로필 › 앱 및 기기 관리 › 관리", "오른쪽 정렬을 '최근에 사용함 적은 순'으로 바꾸면 안 쓰는 앱이 위로 와요.",
+      "설정 › 일반 › iPhone 저장 공간", "[사용하지 않는 앱 정리]를 켜면 오래 안 쓴 앱은 데이터를 남기고 앱만 정리돼요.", 6],
+    ["storage", "c", "l", "저장공간 정리", "남은 공간이 10% 아래로 떨어지면 휴대폰이 눈에 띄게 느려져요.",
+      "설정 › 배터리 및 디바이스 케어 › 저장공간", "휴지통, 중복 파일, 큰 파일을 골라 지울 수 있어요. 갤럭시가 아니면 'Files by Google' 앱의 [정리]를 쓰세요.",
+      "설정 › 일반 › iPhone 저장 공간 › 추천 항목", "사진 앱 › 앨범 › '최근 삭제된 항목'을 비우면 바로 공간이 생겨요.", 4],
+    ["find", "r", "m", "내 기기 찾기 켜기", "잃어버렸을 때 위치를 보고, 소리를 울리고, 원격으로 잠그거나 지울 수 있어요.",
+      "설정 › 보안 및 개인정보 보호 › 기기 찾기", "갤럭시가 아니면 설정 › Google › 모든 서비스 › 내 기기 찾기예요.",
+      "설정 › 내 이름 › 나의 찾기 › 나의 iPhone 찾기", "[나의 찾기 네트워크]도 켜 두면 꺼진 상태에서도 위치를 찾을 수 있어요.", 6],
+    ["backup", "r", "l", "사진·연락처 백업", "고장·분실 때 가장 아까운 건 사진이에요. 한 번 켜 두면 알아서 올라가요.",
+      "설정 › 계정 및 백업 › 데이터 백업", "사진은 Google 포토 앱 › 프로필 › 백업 사용으로 따로 켤 수 있어요.",
+      "설정 › 내 이름 › iCloud › iCloud 백업", "무료 5GB를 넘으면 사진이 빠질 수 있어요. 같은 화면에서 남은 용량을 확인하세요.", 6],
+    ["sms", "r", "l", "모르는 문자 링크 안 누르기", "택배·청첩장·부고·과태료 문자가 가장 흔한 스미싱 수법이에요. 진짜인지는 공식 앱이나 전화로 확인하세요.",
+      "메시지 앱 › 오른쪽 위 ⋮ › 설정 › 스팸 및 차단 번호", "'스팸 보호'를 켜 두면 의심 문자를 걸러 줘요. 통신사 스팸 차단 서비스도 무료예요.",
+      "설정 › 앱 › 메시지 › 알 수 없는 발신자 걸러내기", "모르는 번호 문자는 따로 모아져서, 실수로 링크를 누를 일이 줄어요.", 6]
+  ];
+  var KEY = "caretsoft_phonecheck";
+  var st = { os: "", done: {} };
+  try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); if (s && s.done) st = s; } catch (e) {}
+  if (!st.os) st.os = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1) ? "i" : "a";
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function path(p) { return p.split(" › ").map(function (x) { return "<span>" + esc(x) + "</span>"; }).join(" › "); }
+  var LV = { h: ["중요", "h"], m: ["권장", "m"], l: ["여유 있을 때", "l"] };
+  var CK = '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+  function render() {
+    var h = "", last = "";
+    I.forEach(function (x) {
+      if (x[1] !== last) { h += '<div class="grp">' + G[x[1]] + "</div>"; last = x[1]; }
+      var a = st.os === "i", p = a ? x[7] : x[5], d = a ? x[8] : x[6], done = !!st.done[x[0]];
+      h += '<div class="item' + (done ? " done" : "") + '" data-id="' + x[0] + '"><div class="top"><button type="button" class="ck" aria-label="확인함 표시">' + CK + '</button><div><h3>' + esc(x[3]) +
+        '<span class="lv ' + LV[x[2]][1] + '">' + LV[x[2]][0] + '</span></h3><p class="why">' + esc(x[4]) + '</p></div><span class="arrow">▾</span></div>' +
+        '<div class="body"><div class="path">' + path(p) + "</div><p>" + esc(d) + '</p><button type="button" class="mark">' + (done ? "확인 취소" : "확인했어요") + "</button></div></div>";
+    });
+    document.getElementById("list").innerHTML = h;
+    document.querySelectorAll(".os button").forEach(function (b) { b.classList.toggle("on", b.dataset.os === st.os); });
+    score();
+  }
+  function score() {
+    var n = 0, sc = 0, tot = 0;
+    I.forEach(function (x) { tot += x[9]; if (st.done[x[0]]) { n++; sc += x[9]; } });
+    var pct = Math.round(sc / tot * 100);
+    document.getElementById("bar").style.width = pct + "%";
+    document.getElementById("ptext").textContent = n + " / " + I.length + "개 확인";
+    document.getElementById("pscore").textContent = pct + "점";
+    document.getElementById("rscore").textContent = pct + "점";
+    var miss = I.filter(function (x) { return x[2] === "h" && !st.done[x[0]]; }).map(function (x) { return x[3]; });
+    document.getElementById("rmsg").textContent = n === 0 ? "위 항목을 하나씩 열어 확인해 보세요." :
+      miss.length ? "'중요' 항목이 " + miss.length + "개 남았어요: " + miss.join(", ") :
+      pct === 100 ? "모두 확인했어요. 한 달에 한 번 다시 점검하면 충분해요." : "중요한 건 끝났어요. 남은 항목은 여유 있을 때 하세요.";
+  }
+  document.getElementById("list").addEventListener("click", function (e) {
+    var it = e.target.closest(".item"); if (!it) return; var id = it.dataset.id;
+    if (e.target.closest(".ck") || e.target.closest(".mark")) {
+      st.done[id] = !st.done[id]; if (!st.done[id]) delete st.done[id]; save();
+      it.classList.toggle("done", !!st.done[id]); it.querySelector(".mark").textContent = st.done[id] ? "확인 취소" : "확인했어요";
+      if (st.done[id] && e.target.closest(".mark")) it.classList.remove("open");
+      score(); return;
+    }
+    if (e.target.closest(".top")) it.classList.toggle("open");
+  });
+  document.querySelectorAll(".os button").forEach(function (b) { b.onclick = function () { st.os = b.dataset.os; save(); render(); }; });
+  document.getElementById("reset").onclick = function () { st.done = {}; save(); render(); };
+  document.getElementById("share").onclick = function () {
+    var url = "https://caretsoft.co.kr/care?from=phone", b = this;
+    if (navigator.share) navigator.share({ title: "CaretCare — 무료 PC 점검", text: "PC에서 열어 설치하세요", url: url }).catch(function () {});
+    else { try { navigator.clipboard.writeText(url); b.textContent = "주소를 복사했어요"; } catch (x) {} }
+  };
+  render();
+})();
+</script>
+<script src="/hit.js" defer></script><script src="/dlmenu.js" defer></script>
+</body>
+</html>

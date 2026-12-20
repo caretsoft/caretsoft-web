@@ -37,6 +37,7 @@
         "</b><span>" + a[2] + "</span></div><em>" + (mobile ? "보기 →" : "↓ 받기") + "</em></a>";
     });
     if (mobile) {
+      h += '<a class="it" href="/phone"><img src="/brand/caretcare.svg" alt=""><div><b>휴대폰 점검</b><span>지금 이 휴대폰에서 바로, 설치 없이</span></div><em>시작 →</em></a>';
       h += '<div class="note">휴대폰에서는 설치할 수 없어요. 아래 버튼으로 이 주소를 카톡 \'나와의 채팅\'에 보내고 PC에서 열어 주세요.</div>' +
         '<button class="share" type="button">PC로 링크 보내기</button>';
     }
