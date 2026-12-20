@@ -298,5 +298,6 @@ r.onmouseenter=()=>clearInterval(t);r.onmouseleave=run;run();})();
 <script>/* 블로그 최신 글 3편이 있으면 '사용 팁' 카드를 바꾼다 */
 fetch('/api/blog/latest').then(r=>r.json()).then(d=>{const x=d.items||[];if(!x.length)return;const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.querySelector('#blog .posts').innerHTML=x.map(p=>`<a class="post" href="/blog/${e(p.slug)}/"><small>${e(p.category)}</small><h3>${e(p.title)}</h3><p>${e(p.description)}</p></a>`).join('')}).catch(()=>{});</script>
+<script src="/hit.js" defer></script>
 </body>
 </html>

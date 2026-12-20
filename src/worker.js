@@ -43,7 +43,8 @@ let schemaReady = false;
 async function db(env) {
   if (!env.DB) throw new HttpError(503, "데이터베이스(D1)가 아직 연결되지 않았어요.");
   if (!schemaReady) {
-    await env.DB.batch([...SCHEMA, ...BLOG_SCHEMA].map((s) => env.DB.prepare(s)));
+    await env.DB.batch([...SCHEMA, ...BLOG_SCHEMA, ...ANALYTICS_SCHEMA].map((s) => env.DB.prepare(s)));
+    await migrate(env.DB);
     schemaReady = true;
   }
   return env.DB;
@@ -63,6 +64,7 @@ const today = (d = new Date()) => new Date(d.getTime() + 9 * 3600e3).toISOString
 const clip = (s, n) => String(s ?? "").slice(0, n);
 
 import { indexNowRun } from './indexnow.js';
+import { ANALYTICS_SCHEMA, migrate, hit, visit, analyticsAdmin } from './analytics.js';
 import { BLOG_SCHEMA, blogRoute, blogAdmin, latestJson, sitemapXml, rssXml } from './blog.js';
 
 export default {
@@ -76,6 +78,7 @@ export default {
       if (p.startsWith("/api/banner/")) return await bannerImage(env, p.slice(12));
       if (p === "/api/contact") return await contact(req, env);
       if (p === "/api/aff") return await affList(req, env);
+      if (p === "/api/hit") return env.DB ? await hit(req, env, await db(env)) : new Response(null, { status: 204 });
       if (p === "/api/blog/latest") { if (env.DB) await db(env); return await latestJson(env); }
       if (p === "/blog" || p.startsWith("/blog/")) {
         if (env.DB) await db(env);
@@ -241,6 +244,10 @@ async function admin(req, env, route) {
   }
   if (route === "banner/image" && req.method === "POST") return uploadImage(req, env);
   if (role !== "admin") throw new HttpError(403, "블로그 작성자 계정은 블로그만 쓸 수 있어요.");
+  if (route === "analytics" || route.startsWith("analytics/")) {
+    const r = await analyticsAdmin(req, env, route, await db(env), json);
+    if (r) return r;
+  }
   if (route === "stats" && req.method === "GET") return stats(req, env);
   if (route === "config" && req.method === "GET") return getConfig(req, env);
   if (route === "config" && req.method === "PUT") return putConfig(req, env);
@@ -535,11 +542,18 @@ async function bannerImage(env, name) {
 async function download(req, env, ctx, slug) {
   const app = SLUG[slug];
   if (!app) return Response.redirect(new URL("/", req.url).toString(), 302);
-  const src = clip(new URL(req.url).searchParams.get("from") || (req.headers.get("referer") ? "site" : "direct"), 20);
+  const u = new URL(req.url);
+  const src = clip(u.searchParams.get("from") || u.searchParams.get("utm_source") || (req.headers.get("referer") ? "site" : "direct"), 20);
   if (env.DB) {
     ctx.waitUntil((async () => {
       const d = await db(env);
-      await d.prepare("INSERT INTO downloads VALUES (?,?,?,?,?)").bind(Date.now(), today(), app, src, req.cf?.country || "").run();
+      const v = await visit(req, env);
+      if (v.bot) return; // 검색봇·점검 도구는 세지 않음
+      let ref = "";
+      try { const r = new URL(req.headers.get("referer") || ""); ref = r.hostname.replace(/^www\./, "") === u.hostname.replace(/^www\./, "") ? r.pathname : r.hostname; } catch { /* 없음 */ }
+      await d.prepare(`INSERT INTO downloads (ts, day, app, src, country, hour, ref, medium, campaign, device, os, browser, vid)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(Date.now(), v.day, app, src, v.country, v.hour, clip(ref, 80),
+        clip(u.searchParams.get("utm_medium"), 40), clip(u.searchParams.get("utm_campaign"), 60), v.device, v.os, v.browser, v.vid).run();
     })().catch((e) => console.error(e)));
   }
   return Response.redirect(RELEASE + `${app}_Setup.exe`, 302);

@@ -86,6 +86,10 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .pvbox kbd{border:1px solid #cfd2cc;border-bottom-width:3px;border-radius:6px;padding:0 6px;font-family:inherit}
 .cnt{float:right;font-weight:400;color:var(--mute)}
 @media(max-width:900px){.editor{grid-template-columns:1fr}}
+table.dt td,table.dt th{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}table.dt td:first-child,table.dt th:first-child{text-align:left}
+.scroll{overflow:auto;max-height:520px}
+.insight{background:#fff;border:1px solid var(--line);border-left:5px solid var(--mint);border-radius:12px;padding:12px 18px;margin:14px 0;font-size:14px;line-height:1.9}
+.hbar{display:inline-block;height:8px;background:var(--mint);border-radius:4px;vertical-align:middle;margin-right:6px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:12px;font-size:14px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 svg text{font-family:inherit}
 @media(max-width:900px){.k4,.k5{grid-template-columns:1fr 1fr}.k2,.banner-card{grid-template-columns:1fr}.r3,.r4{grid-template-columns:1fr 1fr}header nav a{padding:8px 8px}}
@@ -112,6 +116,7 @@ svg text{font-family:inherit}
 <img src="/brand/caretsoft_wordmark.svg" alt="caretsoft">
 <nav>
 <a data-tab="dash" class="on">대시보드</a>
+<a data-tab="ana">분석</a>
 <a data-tab="banners">배너</a>
 <a data-tab="blog">블로그</a>
 <a data-tab="aff">쿠팡 상품</a>
@@ -147,6 +152,41 @@ svg text{font-family:inherit}
 <div id="bannerList"></div>
 <button class="btn g" id="addBanner">＋ 배너 추가</button>
 <div class="bar"><button class="btn p" id="saveBanners">저장</button><span class="sub" style="margin:0">연결 주소는 caretstore.co.kr만 가능 · 클릭은 자동으로 세요</span></div>
+</section>
+
+<!-- 분석 -->
+<section data-page="ana" class="hide">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">분석</h2>
+<span id="anaRange" style="display:flex;gap:6px"></span>
+<span class="muted" id="anaAsof" style="margin-left:auto"></span></div>
+<p class="sub" style="margin-top:6px">방문·다운로드는 쿠키·IP 없이 하루마다 바뀌는 익명 값으로, 설치 사용자는 프로그램의 무작위 설치 번호로 셉니다. 방문 기록은 이번 업데이트부터 쌓여요.</p>
+<div class="grid k5" id="anaKpi"></div>
+<div class="insight" id="anaInsight"></div>
+<div class="card"><h3>일자별 흐름 <span class="muted">방문자 · 다운로드 · 첫 실행</span></h3><div class="legend" id="anaLegend"></div><div id="anaChart"></div></div>
+<div class="card" style="margin-top:14px"><div style="display:flex;align-items:center"><h3 style="margin:0">일자별 표</h3><button class="btn g sm" id="anaCsv" style="margin-left:auto">CSV 내려받기</button></div><div class="scroll" id="anaDaily" style="margin-top:10px"></div></div>
+<div class="grid k2" style="margin-top:14px">
+<div class="card"><h3>프로그램별 전환 (기간 안 다운로드 → 첫 실행 → 다시 씀)</h3><div id="anaFunnel"></div></div>
+<div class="card"><h3>다운로드 시간대</h3><div id="anaHour"></div></div>
+</div>
+<div class="grid k2" style="margin-top:14px">
+<div class="card"><h3>다운로드 유입 (어디서 눌렀나)</h3><div id="anaDlSrc"></div></div>
+<div class="card"><h3>다운로드 기기·OS</h3><div id="anaDlDev"></div><h3 style="margin-top:16px">다운로드 국가</h3><div id="anaDlCountry"></div></div>
+</div>
+<div class="grid k2" style="margin-top:14px">
+<div class="card"><h3>많이 본 페이지</h3><div class="scroll" id="anaPaths"></div></div>
+<div class="card"><h3>들어온 곳 (이전 사이트)</h3><div id="anaRefs"></div><h3 style="margin-top:16px">캠페인 표시 (utm·from)</h3><div id="anaSrc"></div></div>
+</div>
+<div class="grid k2" style="margin-top:14px">
+<div class="card"><h3>방문자 기기·OS·브라우저</h3><div class="scroll" id="anaDev"></div></div>
+<div class="card"><h3>재사용률 (첫 실행 주별)</h3><p class="muted" style="margin:0 0 8px">N일 뒤에도 한 번 이상 다시 켠 비율. 아직 N일이 안 지난 사람은 빼고 계산</p><div id="anaCohort"></div></div>
+</div>
+<div class="card" style="margin-top:14px">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">설치 사용자 (익명 설치 번호별)</h3>
+<select id="anaUApp" style="width:auto;margin-left:auto"><option value="">전체 프로그램</option><option>CaretCapture</option><option>CaretImage</option><option>CaretPDF</option></select>
+<button class="btn g sm" id="anaUCsv">CSV 내려받기</button></div>
+<p class="muted" style="margin:6px 0 10px">설치 번호는 개인과 연결되지 않는 무작위 값이에요(앞 8자리만 표시). 사용일 수 = 프로그램을 켠 날 수, 기능 = 그 기능을 쓴 날 수.</p>
+<div class="scroll" id="anaUsers"></div>
+</div>
 </section>
 
 <!-- 블로그 -->
@@ -305,6 +345,7 @@ function show(tab) {
   if (tab === "inq") loadInq();
   if (tab === "aff") loadAff();
   if (tab === "blog") loadBlog();
+  if (tab === "ana") loadAna();
 }
 
 let ROLE = "admin";
@@ -822,6 +863,93 @@ ${x.kind === "dev" || x.kind === "b2b" ? `<div class="muted" style="margin-top:4
     catch (e) { alert(e.message); }
   });
 }
+
+// --- 분석 ---
+let ANA = null, ANA_DAYS = 30, ANA_USERS = [];
+const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 + "%" : "-");
+const SHORT = (a) => a.replace("Caret", "");
+const EVN = { convert: "사진 변환", save: "PDF 저장", split: "PDF 나누기", compress: "PDF 용량", images: "PDF→이미지", scroll: "스크롤 캡처", ocr: "글자 복사", gif: "GIF 녹화" };
+function csv(name, head, rows) {
+  const s = "\ufeff" + [head, ...rows].map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([s], { type: "text/csv" })); a.download = name; a.click();
+}
+function bars(rows, label, val, total) {
+  const max = Math.max(1, ...rows.map(val));
+  return rows.length ? `<table>${rows.map((r) => `<tr><td>${esc(label(r))}</td><td class="n" style="width:55%"><span class="hbar" style="width:${Math.round((val(r) / max) * 70)}%"></span>${fmt(val(r))}${total ? ` <span class="muted">${pct(val(r), total)}</span>` : ""}</td></tr>`).join("")}</table>` : `<div class="empty">아직 데이터가 없어요.</div>`;
+}
+function group(rows, key, val = (r) => r.n) {
+  const m = {};
+  for (const r of rows) { const k = key(r); m[k] = (m[k] || 0) + val(r); }
+  return Object.entries(m).map(([k, n]) => ({ k, n })).sort((a, b) => b.n - a.n);
+}
+async function loadAna() {
+  $("#anaRange").innerHTML = [7, 30, 90].map((d) => `<button class="btn ${ANA_DAYS === d ? "p" : "g"} sm" data-d="${d}">${d}일</button>`).join("");
+  $$("#anaRange button").forEach((b) => b.onclick = () => { ANA_DAYS = +b.dataset.d; loadAna(); });
+  try { ANA = await api("analytics?days=" + ANA_DAYS); } catch (e) { toast(e.message); return; }
+  const A = ANA, by = (arr, day, app) => arr.filter((r) => r.day === day && (!app || r.app === app)).reduce((s, r) => s + (r.n ?? 0), 0);
+  $("#anaAsof").textContent = `${A.days[0]} ~ ${A.today}`;
+  const tot = (arr, f = () => true, k = "n") => arr.filter(f).reduce((s, r) => s + (r[k] || 0), 0);
+  const uv = tot(A.pv, undefined, "uv"), pv = tot(A.pv, undefined, "pv"), dl = tot(A.dl), inst = tot(A.inst);
+  const back = A.funnel.inst.reduce((s, r) => s + (r.back2 || 0), 0), instF = A.funnel.inst.reduce((s, r) => s + r.inst, 0);
+  $("#anaKpi").innerHTML = [
+    ["방문자 (일별 합)", uv, `페이지뷰 ${fmt(pv)}`],
+    ["다운로드", dl, `방문자 대비 ${pct(dl, uv)}`],
+    ["첫 실행 (설치)", inst, `다운로드 대비 ${pct(inst, dl)}`],
+    ["2일 이상 다시 씀", back, `첫 실행 대비 ${pct(back, instF)}`],
+    ["블로그 조회", tot(A.blog), `쿠팡 클릭 ${fmt(tot(A.aff))} · 배너 클릭 ${fmt(tot(A.clk))}`],
+  ].map(([l, v, s]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${fmt(v)}</div><div class="s">${esc(s)}</div></div>`).join("");
+  // 자동 요약
+  const dlDev = group(A.dlBy, (r) => r.os || "기록 전"), dlSrc = group(A.dlBy, (r) => r.src || "-");
+  const nonWin = A.dlBy.filter((r) => r.os && r.os !== "Windows").reduce((s, r) => s + r.n, 0);
+  const pvMac = A.pvDev.filter((r) => r.os !== "Windows").reduce((s, r) => s + r.uv, 0), pvAll = A.pvDev.reduce((s, r) => s + r.uv, 0);
+  const tips = [];
+  if (dl) tips.push(`다운로드의 ${pct(inst, dl)}가 실제로 프로그램을 켰어요.${inst / dl < 0.5 ? " 절반 아래라면 설치 화면·백신 경고에서 이탈하는지 살펴볼 만해요." : ""}`);
+  if (nonWin) tips.push(`윈도우가 아닌 기기에서 받은 다운로드가 ${fmt(nonWin)}건(${pct(nonWin, dl)})이에요. 설치할 수 없는 기기라 'PC로 보내기' 안내를 강화할 여지가 있어요.`);
+  if (pvAll) tips.push(`방문자 중 윈도우가 아닌 기기 비율은 ${pct(pvMac, pvAll)}예요.`);
+  if (dlSrc.length) tips.push(`다운로드가 가장 많이 나온 곳은 '${dlSrc[0].k}'(${pct(dlSrc[0].n, dl)})예요.`);
+  if (A.pvRefs.length) tips.push(`밖에서 가장 많이 들어온 곳은 ${A.pvRefs[0].ref}(방문자 ${fmt(A.pvRefs[0].uv)})예요.`);
+  $("#anaInsight").innerHTML = tips.length ? tips.map((x) => "· " + esc(x)).join("<br>") : "아직 판단할 만큼 데이터가 쌓이지 않았어요. 며칠 뒤에 다시 보세요.";
+  // 차트
+  const SER = [["방문자", "#4263eb", (d) => tot(A.pv.filter((r) => r.day === d), undefined, "uv")], ["다운로드", "#12b886", (d) => by(A.dl, d)], ["첫 실행", "#f03e3e", (d) => by(A.inst, d)]];
+  $("#anaLegend").innerHTML = SER.map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("");
+  $("#anaChart").innerHTML = lineChart(A.days, SER.map(([name, color, f]) => ({ name, color, values: A.days.map(f) })));
+  // 일자별 표
+  const head = ["날짜", "방문자", "페이지뷰", ...A.apps.map((a) => "다운 " + SHORT(a)), "다운 합", "첫 실행", "활성 사용자", "블로그 조회", "배너 클릭", "쿠팡 클릭", "문의"];
+  const rows = [...A.days].reverse().map((d) => {
+    const p = A.pv.find((r) => r.day === d) || {};
+    return [d, p.uv || 0, p.pv || 0, ...A.apps.map((a) => by(A.dl, d, a)), by(A.dl, d), by(A.inst, d), by(A.dau, d), by(A.blog, d), by(A.clk, d), by(A.aff, d), by(A.inq, d)];
+  });
+  $("#anaDaily").innerHTML = `<table class="dt"><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c, i) => `<td>${i ? (c ? fmt(c) : '<span class="muted">0</span>') : c}</td>`).join("")}</tr>`).join("")}</table>`;
+  $("#anaCsv").onclick = () => csv(`caretsoft_daily_${A.days[0]}_${A.today}.csv`, head, rows);
+  // 전환
+  $("#anaFunnel").innerHTML = `<table class="dt"><tr><th>프로그램</th><th>다운로드</th><th>첫 실행</th><th>2일+ 사용</th><th>5일+ 사용</th></tr>${A.apps.map((a) => {
+    const d = A.funnel.dl.find((r) => r.app === a) || {}, i = A.funnel.inst.find((r) => r.app === a) || {};
+    return `<tr><td>${a}</td><td>${fmt(d.n)}</td><td>${fmt(i.inst)} <span class="muted">${pct(i.inst, d.n)}</span></td><td>${fmt(i.back2)} <span class="muted">${pct(i.back2, i.inst)}</span></td><td>${fmt(i.back5)} <span class="muted">${pct(i.back5, i.inst)}</span></td></tr>`;
+  }).join("")}</table><p class="muted" style="margin:8px 0 0">다운로드와 첫 실행은 같은 사람을 이어서 세지 않아요(설치 파일에 개인 표시 없음). 기간 안 숫자끼리의 비율이에요.</p>`;
+  const hours = Array.from({ length: 24 }, (_, h) => ({ h, n: (A.dlHour.find((r) => r.hour === h) || {}).n || 0 }));
+  $("#anaHour").innerHTML = hours.some((x) => x.n) ? `<div style="display:flex;align-items:flex-end;gap:3px;height:120px">${hours.map((x) => `<div title="${x.h}시 ${x.n}건" style="flex:1;background:var(--mint);border-radius:3px 3px 0 0;height:${Math.max(2, (x.n / Math.max(...hours.map((y) => y.n))) * 110)}px"></div>`).join("")}</div><div class="muted" style="display:flex;justify-content:space-between;font-size:11px"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>23시</span></div>` : `<div class="empty">이번 업데이트 뒤 다운로드부터 쌓여요.</div>`;
+  const SRC = { site: "사이트 (이전 페이지)", direct: "주소 직접 입력·메신저", guide: "사용법 페이지", blog: "블로그", check: "점검용" };
+  $("#anaDlSrc").innerHTML = bars(dlSrc, (r) => SRC[r.k] || r.k, (r) => r.n, dl)
+    + `<h3 style="margin-top:16px">바로 앞 페이지·사이트</h3>` + bars(group(A.dlBy.filter((r) => r.ref), (r) => r.ref).slice(0, 12), (r) => r.k, (r) => r.n);
+  $("#anaDlDev").innerHTML = bars(group(A.dlBy, (r) => (r.os ? `${r.os} · ${r.device}` : "기록 전")).slice(0, 10), (r) => r.k, (r) => r.n, dl);
+  $("#anaDlCountry").innerHTML = bars(group(A.dlBy, (r) => r.country || "?").slice(0, 8), (r) => r.k, (r) => r.n, dl);
+  $("#anaPaths").innerHTML = A.pvPaths.length ? table(["페이지", "페이지뷰", "방문자"], A.pvPaths.map((r) => [r.path, fmt(r.pv), fmt(r.uv)])) : `<div class="empty">방문 기록은 이번 업데이트부터 쌓여요.</div>`;
+  $("#anaRefs").innerHTML = bars(A.pvRefs, (r) => r.ref, (r) => r.uv);
+  $("#anaSrc").innerHTML = A.pvSrc.length ? table(["source", "medium", "campaign", "방문자"], A.pvSrc.map((r) => [r.src, r.medium || "-", r.campaign || "-", fmt(r.uv)])) : `<div class="empty">utm이 붙은 방문이 아직 없어요.</div>`;
+  $("#anaDev").innerHTML = A.pvDev.length ? table(["기기", "OS", "브라우저", "방문자"], A.pvDev.map((r) => [r.device, r.os, r.browser, fmt(r.uv)])) : `<div class="empty">아직 데이터가 없어요.</div>`;
+  const cc = (x) => (x[1] ? `${pct(x[0], x[1])} <span class="muted">(${x[0]}/${x[1]})</span>` : '<span class="muted">-</span>');
+  $("#anaCohort").innerHTML = A.cohorts.length ? `<table class="dt"><tr><th>첫 실행 주</th><th>인원</th><th>1일 뒤</th><th>7일 뒤</th><th>14일 뒤</th><th>30일 뒤</th></tr>${A.cohorts.map((c) => `<tr><td>${c.week} 주</td><td>${fmt(c.size)}</td><td>${cc(c.d1)}</td><td>${cc(c.d7)}</td><td>${cc(c.d14)}</td><td>${cc(c.d30)}</td></tr>`).join("")}</table>` : `<div class="empty">아직 데이터가 없어요.</div>`;
+  loadAnaUsers();
+}
+async function loadAnaUsers() {
+  const app = $("#anaUApp").value;
+  try { ANA_USERS = (await api(`analytics/users?days=${ANA_DAYS}${app ? "&app=" + app : ""}`)).users; } catch (e) { toast(e.message); return; }
+  const evs = (o) => Object.entries(o).map(([k, v]) => `${EVN[k] || k} ${v}`).join(" · ");
+  $("#anaUsers").innerHTML = ANA_USERS.length ? `<table class="dt"><tr><th>설치 번호</th><th>프로그램</th><th>첫 실행</th><th>마지막</th><th>사용일 수</th><th>버전</th><th>Windows</th><th>국가·언어</th><th style="text-align:left">기능 (쓴 날 수)</th></tr>${ANA_USERS.map((u) => `<tr><td><code>${esc(u.id)}</code></td><td>${SHORT(u.app)}</td><td>${u.installed || u.first}</td><td>${u.last}</td><td>${fmt(u.days)}</td><td>${esc(u.ver)}</td><td>${esc(u.os)}</td><td>${esc(u.country)} ${esc(u.lang)}</td><td style="text-align:left">${esc(evs(u.evs)) || '<span class="muted">-</span>'}</td></tr>`).join("")}</table><p class="muted">${fmt(ANA_USERS.length)}명 (최근 사용 순, 최대 1,000명)</p>` : `<div class="empty">이 기간에 프로그램을 켠 사용자가 없어요.</div>`;
+}
+$("#anaUApp").onchange = loadAnaUsers;
+$("#anaUCsv").onclick = () => csv(`caretsoft_users_${ANA_DAYS}d.csv`, ["설치번호", "프로그램", "첫 실행", "마지막", "사용일 수", "버전", "Windows", "국가", "언어", ...Object.keys(EVN).map((k) => EVN[k])],
+  ANA_USERS.map((u) => [u.id, u.app, u.installed || u.first, u.last, u.days, u.ver, u.os, u.country, u.lang, ...Object.keys(EVN).map((k) => u.evs[k] || 0)]));
 
 // --- 블로그 ---
 let BLOG = { items: [], cats: {} }, BEDIT = null, pvTimer = null;

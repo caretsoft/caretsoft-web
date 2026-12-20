@@ -8,3 +8,4 @@
 - 프로그램 버전은 각 `.py`의 `VERSION`, 설치 마법사 GUID는 `apps/installer/apps.json`(바꾸지 않는다).
 - 쿠팡파트너스 상품 카드(`aff.js`, 자리: 페이지의 `<div class="aff" data-slot="…">`)는 관리자 '쿠팡 상품' 탭에서 관리한다. 쿠팡파트너스 계정은 샘 개인 명의. 칼렛스토어가 파는 상품은 넣지 않고, 프로그램 안 배너에는 넣지 않는다.
 - 블로그(caretsoft.co.kr/blog)는 D1 `blog_posts`에 있고 관리자 '블로그' 탭에서 쓴다(`src/blog.js`). 피클은 블로그 작성자 계정(아이디 pickle, 비밀 값 BLOG_KEY)으로 블로그 탭만 쓴다. sitemap.xml·rss.xml은 Worker가 정적 파일에 발행 글을 덧붙여 내보낸다.
+- 분석 데이터(`src/analytics.js`): 방문은 `hit.js`→`/api/hit`→`pageviews`, 다운로드는 `downloads`(유입·기기·시간대·익명 방문자 값), 설치 사용자는 `pings`·`first_seen`(무작위 설치 번호). IP·쿠키는 저장하지 않는다. 새 사이트 페이지에는 `<script src="/hit.js" defer></script>`를 넣는다.

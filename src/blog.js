@@ -167,6 +167,7 @@ ${body}
 서울특별시 영등포구 선유서로25길 28, 10층 1001·1002호 (영등포 디스테이트) · © 2026 caretsoft<br>
 <a href="/terms">이용약관</a> · <a href="/privacy"><b>개인정보처리방침</b></a> · <a href="/licenses">오픈소스 라이선스</a>
 </footer>
+<script src="/hit.js" defer></script>
 </body>
 </html>`;
 }
