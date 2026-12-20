@@ -546,3 +546,273 @@ def disk_usage():
     root = os.environ.get("SystemDrive", "C:") + "\\" if IS_WIN else "/"
     u = shutil.disk_usage(root)
     return {"drive": root, "total": u.total, "free": u.free, "used": u.total - u.free}
+
+
+# ---------------------------------------------------------------------------
+# 광고 없애기
+#   1) 화면 구석에 뜨는 광고 창 찾기·닫기 (누를 때 또는 '기다렸다 잡기' 동안만, 상주 감시 없음)
+#   2) 그 광고를 띄운 프로그램: 끄고, 시작 프로그램·예약 작업에서 다시 안 켜지게
+#   3) 예약 작업 목록 (Microsoft 것 제외) 켜기·끄기
+#   4) Windows 자체 광고·추천 끄기 (HKCU 값만, 되돌리기 가능)
+# ---------------------------------------------------------------------------
+SAFE_PROCS = {"explorer.exe", "shellexperiencehost.exe", "startmenuexperiencehost.exe", "searchhost.exe", "searchapp.exe",
+              "textinputhost.exe", "lockapp.exe", "applicationframehost.exe", "systemsettings.exe", "dwm.exe",
+              "caretcare.exe", "caretcapture.exe", "caretimage.exe", "caretpdf.exe", "caretzip.exe", "python.exe", "pythonw.exe",
+              "taskmgr.exe", "securityhealthsystray.exe", "ctfmon.exe", "widgets.exe", "phoneexperiencehost.exe"}
+SAFE_CLASSES = {"Shell_TrayWnd", "Shell_SecondaryTrayWnd", "NotifyIconOverflowWindow", "Windows.UI.Core.CoreWindow",
+                "Progman", "WorkerW", "tooltips_class32", "TopLevelWindowForOverflowXamlIsland", "XamlExplorerHostIslandWindow"}
+
+
+def ad_windows(signers=True):
+    """화면 아래 구석에 떠 있는 작은 창(광고 팝업)을 찾는다. 반환: [{hwnd,title,cls,pid,exe,name,corner,w,h}]"""
+    if not IS_WIN:
+        return []
+    import ctypes
+    from ctypes import wintypes
+    u32 = ctypes.windll.user32
+    try:
+        import psutil
+    except ImportError:
+        psutil = None
+
+    class RECT(ctypes.Structure):
+        _fields_ = [("l", ctypes.c_long), ("t", ctypes.c_long), ("r", ctypes.c_long), ("b", ctypes.c_long)]
+    work = RECT()
+    u32.SystemParametersInfoW(0x30, 0, ctypes.byref(work), 0)  # SPI_GETWORKAREA (주 모니터)
+    vw = u32.GetSystemMetrics(78) or (work.r - work.l)  # 가상 화면 전체 너비
+    out = []
+    me = os.getpid()
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def cb(hwnd, _):
+        try:
+            if not u32.IsWindowVisible(hwnd) or u32.IsIconic(hwnd):
+                return True
+            rc = RECT()
+            u32.GetWindowRect(hwnd, ctypes.byref(rc))
+            w, h = rc.r - rc.l, rc.b - rc.t
+            if not (120 <= w <= 900 and 60 <= h <= 760):
+                return True
+            near_bottom = rc.b >= work.b - 90 and rc.b <= work.b + 40
+            right = rc.r >= work.r - 90 or (vw and rc.r >= vw - 90)
+            left = rc.l <= work.l + 90
+            if not near_bottom or not (right or left):
+                return True
+            buf = ctypes.create_unicode_buffer(256)
+            u32.GetClassNameW(hwnd, buf, 256)
+            cls = buf.value
+            if cls in SAFE_CLASSES:
+                return True
+            pid = wintypes.DWORD()
+            u32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+            if pid.value == me:
+                return True
+            exe = name = ""
+            if psutil:
+                try:
+                    p = psutil.Process(pid.value)
+                    name, exe = p.name(), p.exe()
+                except (psutil.Error, OSError):
+                    pass
+            if name.lower() in SAFE_PROCS or exe.lower().startswith(os.environ.get("WINDIR", r"C:\Windows").lower()):
+                return True
+            tbuf = ctypes.create_unicode_buffer(256)
+            u32.GetWindowTextW(hwnd, tbuf, 256)
+            ex = u32.GetWindowLongW(hwnd, -20)
+            out.append({"hwnd": int(hwnd), "title": tbuf.value, "cls": cls, "pid": pid.value, "exe": exe,
+                        "name": name or "?", "corner": "오른쪽 아래" if right else "왼쪽 아래", "w": w, "h": h,
+                        "topmost": bool(ex & 0x8)})
+        except Exception:
+            pass
+        return True
+    u32.EnumWindows(cb, 0)
+    if signers:
+        _add_signers(out)
+    return out
+
+
+def close_window(hwnd):
+    if not IS_WIN:
+        return False
+    import ctypes
+    return bool(ctypes.windll.user32.PostMessageW(hwnd, 0x0010, 0, 0))  # WM_CLOSE
+
+
+def scheduled_tasks():
+    """Microsoft 것이 아닌 예약 작업. 반환: [{path,name,state,exe,args,author}]"""
+    code, out, _ = ps(
+        "Get-ScheduledTask | Where-Object { $_.TaskPath -notlike '\\Microsoft\\*' } | ForEach-Object {"
+        " $a=$_.Actions | Select-Object -First 1;"
+        " [pscustomobject]@{path=$_.TaskPath; name=$_.TaskName; state=[string]$_.State; exe=[string]$a.Execute; args=[string]$a.Arguments; author=[string]$_.Author} }"
+        " | ConvertTo-Json -Compress", timeout=40)
+    try:
+        d = json.loads(out.strip().splitlines()[-1]) if out.strip() else []
+    except Exception:
+        return []
+    if isinstance(d, dict):
+        d = [d]
+    rows = []
+    for t in d:
+        exe = os.path.expandvars((t.get("exe") or "").strip('"'))
+        rows.append({"path": t.get("path") or "\\", "name": t.get("name") or "", "state": t.get("state") or "",
+                     "enabled": (t.get("state") or "").lower() != "disabled", "exe": exe, "args": t.get("args") or "",
+                     "author": t.get("author") or ""})
+    _add_signers(rows)
+    return rows
+
+
+def set_task(task, on):
+    """예약 작업 켜기·끄기. 내 계정으로 만든 작업은 바로, 모든 사용자용은 관리자 권한이 필요할 수 있다."""
+    verb = "Enable-ScheduledTask" if on else "Disable-ScheduledTask"
+    p = task["path"].replace("'", "''")
+    n = task["name"].replace("'", "''")
+    code, out, err = ps(f"{verb} -TaskPath '{p}' -TaskName '{n}' -ErrorAction Stop | Out-Null; 'ok'", timeout=30)
+    ok = "ok" in out
+    if ok:
+        task["enabled"] = on
+    return ok
+
+
+def block_ad_source(exe, pid=None):
+    """광고를 띄운 프로그램을 끄고, 같은 실행 파일을 켜는 시작 프로그램·예약 작업을 끈다.
+    반환: {"killed":bool, "startup":[이름], "tasks":[이름], "need_admin":[이름]}"""
+    res = {"killed": False, "startup": [], "tasks": [], "need_admin": []}
+    if not exe:
+        return res
+    low = os.path.normcase(exe)
+    try:
+        import psutil
+        for p in psutil.process_iter(["exe"]):
+            try:
+                if p.info["exe"] and os.path.normcase(p.info["exe"]) == low:
+                    p.terminate()
+                    res["killed"] = True
+            except (psutil.Error, OSError):
+                pass
+    except ImportError:
+        if pid:
+            res["killed"] = end_process([pid])
+    for it in startup_items():
+        if os.path.normcase(it.get("exe", "")) == low and it["enabled"]:
+            if it["can_toggle"] and set_startup(it, False):
+                res["startup"].append(it["name"])
+            elif not it["can_toggle"]:
+                res["need_admin"].append(it["name"])
+    for t in scheduled_tasks():
+        if os.path.normcase(t["exe"]) == low and t["enabled"]:
+            (res["tasks"] if set_task(t, False) else res["need_admin"]).append(t["name"])
+    return res
+
+
+# Windows 자체 광고·추천 (값 이름, 끈 상태 값). 모두 내 계정(HKCU) 설정이라 관리자 권한이 필요 없다.
+CDM = r"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager"
+WIN_ADS = [
+    ("시작 메뉴 추천 앱", CDM, "SubscribedContent-338388Enabled", 0),
+    ("팁과 요령 알림", CDM, "SubscribedContent-338389Enabled", 0),
+    ("업데이트 뒤 '새 기능' 화면", CDM, "SubscribedContent-310093Enabled", 0),
+    ("설정 앱 속 추천", CDM, "SubscribedContent-338393Enabled", 0),
+    ("설정 앱 속 추천 (2)", CDM, "SubscribedContent-353694Enabled", 0),
+    ("설정 앱 속 추천 (3)", CDM, "SubscribedContent-353696Enabled", 0),
+    ("앱 자동 설치 추천", CDM, "SilentInstalledAppsEnabled", 0),
+    ("시작 메뉴 제안", CDM, "SystemPaneSuggestionsEnabled", 0),
+    ("잠금 화면 광고·재미있는 정보", CDM, "RotatingLockScreenOverlayEnabled", 0),
+    ("파일 탐색기 속 광고(동기화 알림)", r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowSyncProviderNotifications", 0),
+    ("시작 메뉴 '추천' 항목 (Windows 11)", r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_IrisRecommendations", 0),
+    ("'설정 마무리' 권유 화면", r"Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement", "ScoobeSystemSettingEnabled", 0),
+    ("맞춤 광고용 광고 ID", r"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled", 0),
+]
+
+
+def win_ads_state():
+    """반환: [{"label","on"}]  on=True면 광고가 켜져 있음(값이 없으면 Windows 기본값=켜짐)"""
+    if not IS_WIN:
+        return [{"label": a[0], "on": True} for a in WIN_ADS]
+    import winreg
+    rows = []
+    for lab, key, name, off in WIN_ADS:
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as k:
+                v, _ = winreg.QueryValueEx(k, name)
+                rows.append({"label": lab, "on": v != off})
+        except OSError:
+            rows.append({"label": lab, "on": True})
+    return rows
+
+
+def set_win_ads(off=True):
+    """끄기 전 값을 저장해 두었다가 되돌리기에 쓴다."""
+    if not IS_WIN:
+        return 0
+    import winreg
+    bk = os.path.join(LOCAL, "caretsoft", "CaretCare", "winads_backup.json")
+    n = 0
+    if off:
+        backup = {}
+        for lab, key, name, val in WIN_ADS:
+            try:
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as k:
+                    backup[key + "|" + name] = winreg.QueryValueEx(k, name)[0]
+            except OSError:
+                backup[key + "|" + name] = None
+            try:
+                with winreg.CreateKey(winreg.HKEY_CURRENT_USER, key) as k:
+                    winreg.SetValueEx(k, name, 0, winreg.REG_DWORD, val)
+                n += 1
+            except OSError:
+                pass
+        if not os.path.exists(bk):
+            os.makedirs(os.path.dirname(bk), exist_ok=True)
+            json.dump(backup, open(bk, "w", encoding="utf-8"))
+    else:
+        try:
+            backup = json.load(open(bk, encoding="utf-8"))
+        except Exception:
+            backup = {}
+        for lab, key, name, val in WIN_ADS:
+            old = backup.get(key + "|" + name, None)
+            try:
+                with winreg.CreateKey(winreg.HKEY_CURRENT_USER, key) as k:
+                    if old is None:
+                        try:
+                            winreg.DeleteValue(k, name)
+                        except OSError:
+                            pass
+                    else:
+                        winreg.SetValueEx(k, name, 0, winreg.REG_DWORD, int(old))
+                n += 1
+            except OSError:
+                pass
+        try:
+            os.remove(bk)
+        except OSError:
+            pass
+    return n
+
+
+def browser_notify_pages():
+    """사이트 '알림 허용'으로 오른쪽 아래에 뜨는 광고를 끄는 브라우저 설정 화면. 반환: [(이름, exe, 주소)]"""
+    if not IS_WIN:
+        return []
+    import winreg
+    out = []
+    for name, exe_name, url in (("크롬", "chrome.exe", "chrome://settings/content/notifications"),
+                                ("엣지", "msedge.exe", "edge://settings/content/notifications"),
+                                ("웨일", "whale.exe", "whale://settings/content/notifications")):
+        for root in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+            try:
+                with winreg.OpenKey(root, r"Software\Microsoft\Windows\CurrentVersion\App Paths" + "\\" + exe_name) as k:
+                    exe = winreg.QueryValueEx(k, "")[0]
+                    if os.path.exists(exe):
+                        out.append((name, exe, url))
+                        break
+            except OSError:
+                continue
+    return out
+
+
+def open_browser_page(exe, url):
+    try:
+        subprocess.Popen([exe, url], creationflags=NO_WINDOW)
+        return True
+    except Exception:
+        return False

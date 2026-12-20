@@ -29,7 +29,7 @@ import caretui as ui
 from caretui import C, FONT, FlatButton
 
 APP = "CaretCare"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 ICON = "banners/caretcare_icon.png"
 HELP_URL = "https://caretsoft.co.kr/care"
 SPEC = ui.AppSpec(APP, VERSION, "PC 보안 점검·최적화", ICON,
@@ -101,6 +101,12 @@ DEMO = {
         {"name": "AhnLab Safe Transaction", "exe": r"C:\Program Files\AhnLab\Safe Transaction\asdsvc.exe", "scope": "machine", "enabled": True, "can_toggle": False, "signed": True, "publisher": "AhnLab, Inc."},
         {"name": "CaretCapture", "exe": r"C:\Users\sam\AppData\Local\caretsoft\CaretCapture\CaretCapture.exe", "scope": "user", "enabled": False, "can_toggle": True, "signed": True, "publisher": "Caretbio Inc."}],
     "disk": {"drive": "C:\\", "total": 512e9, "free": 61e9, "used": 451e9},
+    "ads": [{"hwnd": 1, "title": "오늘의 특가", "cls": "AdWnd", "pid": 4120, "exe": r"C:\Program Files (x86)\FreeTool\ADmodule.exe",
+             "name": "ADmodule.exe", "corner": "오른쪽 아래", "w": 360, "h": 260, "topmost": True, "signed": False, "publisher": ""},
+            {"hwnd": 2, "title": "", "cls": "Chrome_WidgetWin_1", "pid": 5520, "exe": r"C:\Users\sam\AppData\Local\NewsPop\newspop.exe",
+             "name": "newspop.exe", "corner": "오른쪽 아래", "w": 400, "h": 300, "topmost": True, "signed": True, "publisher": "NewsPop Co."}],
+    "tasks": [{"path": "\\", "name": "FreeToolAdUpdate", "state": "Ready", "enabled": True, "exe": r"C:\Program Files (x86)\FreeTool\ADmodule.exe", "args": "/show", "author": "", "signed": False, "publisher": ""},
+              {"path": "\\", "name": "GoogleUpdateTaskMachineUA", "state": "Ready", "enabled": True, "exe": r"C:\Program Files (x86)\Google\Update\GoogleUpdate.exe", "args": "/ua", "author": "", "signed": True, "publisher": "Google LLC"}],
 }
 
 
@@ -109,7 +115,7 @@ DEMO = {
 # ---------------------------------------------------------------------------
 class App:
     PAGES = [("home", "한 번에 점검"), ("sec", "보안"), ("clean", "용량 정리"), ("startup", "시작 프로그램"),
-             ("big", "큰 파일"), ("proc", "실행 중")]
+             ("ad", "광고 없애기"), ("big", "큰 파일"), ("proc", "실행 중")]
 
     def __init__(self, demo=False, page="home"):
         self.root = r = tk.Tk()
@@ -120,7 +126,12 @@ class App:
         self.P = lambda n: max(1, int(round(n * self.k)))
         self.settings = load_settings()
         self.q = queue.Queue()
-        self.data = {"sec": None, "clean": None, "startup": None, "big": None, "proc": None, "disk": None}
+        self.data = {"sec": None, "clean": None, "startup": None, "big": None, "proc": None, "disk": None,
+                     "ads": None, "tasks": None, "winads": None}
+        self.ad_tab = "win"
+        self.ad_watch_until = 0
+        self.ad_seen = set()
+        self.ad_msg = ""
         self.busy = set()
         self.page = tk.StringVar(value=page)
         self.remote = cc.Remote(APP, VERSION, on_change=lambda: self.q.put(("remote", None)),
@@ -503,6 +514,208 @@ class App:
                    font=(FONT, 9)).pack(side="left", padx=(P(6), 0))
         label(bar, "빨간 글씨는 디지털 서명이 없는 프로그램이에요. 모르는 프로그램이면 꺼 두세요.", size=8, fg=C["mute"]).pack(side="right")
 
+    # 광고 없애기
+    AD_TABS = [("win", "Windows 광고"), ("pop", "구석 광고 창"), ("task", "예약 작업"), ("web", "브라우저 알림 광고")]
+
+    def page_ad(self, f):
+        P = self.P
+        self._title(f, "광고 없애기", "화면 구석에 뜨는 광고 창, 광고를 띄우는 예약 작업, Windows 자체 광고·추천, 사이트 알림 광고를 끄는 곳이에요.")
+        seg = tk.Frame(f, bg=C["panel"])
+        seg.pack(fill="x", pady=(P(12), 0))
+        for k, t in self.AD_TABS:
+            on = self.ad_tab == k
+            FlatButton(seg, text=t, command=lambda k=k: (setattr(self, "ad_tab", k), self.show()), font=(FONT, 9, "bold" if on else "normal"),
+                       bg=C["acc"] if on else C["surf"], hover=C["acc_h"] if on else C["surf2"], fg="white" if on else C["sub"],
+                       padx=P(14), pady=P(6)).pack(side="left", padx=(0, P(6)))
+        if self.ad_msg:
+            label(f, self.ad_msg, size=9, fg=GOOD).pack(fill="x", pady=(P(8), 0))
+        getattr(self, "_ad_" + self.ad_tab)(f)
+
+    def _ad_win(self, f):
+        P = self.P
+        st = self.data["winads"]
+        if st is None:
+            st = self.data["winads"] = (E.win_ads_state() if not self.demo else [{"label": a[0], "on": i % 3 != 0} for i, a in enumerate(E.WIN_ADS)])
+        on = sum(1 for x in st if x["on"])
+        label(f, f"Windows가 시작 메뉴·잠금 화면·설정·탐색기에 보여 주는 광고와 추천이에요. 지금 {on}개가 켜져 있어요." if on else
+              "✓ Windows 광고·추천이 모두 꺼져 있어요.", size=10, fg=C["text"] if on else GOOD).pack(fill="x", pady=(P(12), 0))
+        bar = tk.Frame(f, bg=C["panel"])
+        bar.pack(side="bottom", fill="x", pady=(P(10), 0))
+        tv = self._tree(f, [("label", "항목", 360, "w"), ("state", "상태", 140, "center")])
+        for i, x in enumerate(st):
+            tv.insert("", "end", iid=str(i), values=(x["label"], "켜짐 (광고 보임)" if x["on"] else "꺼짐"), tags=("warn" if x["on"] else "off",))
+
+        def apply(off):
+            n = E.set_win_ads(off) if not self.demo else len(st)
+            self.data["winads"] = None
+            self.ad_msg = (f"✓ Windows 광고·추천 {n}개를 껐어요. 일부는 로그아웃하거나 PC를 다시 켜면 적용돼요." if off else "원래대로 되돌렸어요.")
+            cc.ping(APP, VERSION, self.settings.get("telemetry", True), event="ad_win" if off else "ad_win_undo")
+            self.show()
+        FlatButton(bar, text="모두 끄기", command=lambda: apply(True), bg=C["acc"], hover=C["acc_h"], fg="white", font=(FONT, 9, "bold")).pack(side="left")
+        FlatButton(bar, text="되돌리기", command=lambda: apply(False), font=(FONT, 9)).pack(side="left", padx=(P(6), 0))
+        label(bar, "내 계정 설정만 바꿔요. 관리자 권한이 필요 없고 언제든 되돌릴 수 있어요.", size=8, fg=C["mute"]).pack(side="right")
+
+    def _ad_pop(self, f):
+        P = self.P
+        ads = self.data["ads"]
+        watching = time.time() < self.ad_watch_until
+        row = tk.Frame(f, bg=C["panel"])
+        row.pack(fill="x", pady=(P(12), 0))
+        label(row, "알툴즈·무료 프로그램이 오른쪽·왼쪽 아래에 띄우는 광고 창을 찾아요. 광고가 떠 있을 때 [지금 찾기], 언제 뜰지 모르면 [기다렸다 잡기]를 누르세요.",
+              size=9).pack(side="left", fill="x", expand=True)
+        bb = tk.Frame(f, bg=C["panel"])
+        bb.pack(fill="x", pady=(P(8), 0))
+        FlatButton(bb, text="찾는 중…" if "ads" in self.busy else "지금 찾기", command=lambda: self.work("ads", E.ad_windows),
+                   bg=C["acc"], hover=C["acc_h"], fg="white", font=(FONT, 9, "bold")).pack(side="left")
+        FlatButton(bb, text=(f"기다리는 중 · {int((self.ad_watch_until - time.time()) // 60) + 1}분 남음 (멈추기)" if watching else "기다렸다 잡기 (30분)"),
+                   command=self.toggle_ad_watch, font=(FONT, 9)).pack(side="left", padx=(P(6), 0))
+        label(bb, "CaretCare 창이 켜져 있는 동안만 지켜봐요.", size=8, fg=C["mute"]).pack(side="right")
+        if ads is None or isinstance(ads, Exception):
+            label(f, "아직 찾지 않았어요." if ads is None else f"찾지 못했어요: {ads}", size=10).pack(fill="x", pady=(P(20), 0))
+            return
+        if not ads:
+            label(f, "지금 화면 구석에 떠 있는 광고 창이 없어요." + (" 광고가 뜨면 바로 알려 드릴게요." if watching else ""), size=10).pack(fill="x", pady=(P(20), 0))
+            return
+        bar = tk.Frame(f, bg=C["panel"])
+        bar.pack(side="bottom", fill="x", pady=(P(10), 0))
+        tv = self._tree(f, [("name", "프로그램", 150, "w"), ("pub", "만든 곳", 150, "w"), ("where", "위치·크기", 150, "center"), ("title", "창 제목", 130, "w"), ("exe", "파일", 260, "w")])
+        for i, a in enumerate(ads):
+            pub = a.get("publisher") or ("서명 없음" if a.get("signed") is False else "-")
+            tv.insert("", "end", iid=str(i), values=(a["name"], pub, f'{a["corner"]} · {a["w"]}×{a["h"]}', a["title"] or "-", a["exe"]),
+                      tags=("bad" if a.get("signed") is False else "",))
+        if ads:
+            tv.selection_set("0")
+
+        def sel():
+            return [ads[int(i)] for i in tv.selection()]
+
+        def close_only():
+            for a in sel():
+                if not self.demo:
+                    E.close_window(a["hwnd"])
+            self.data["ads"] = [a for a in ads if a not in sel()]
+            self.ad_msg = "창을 닫았어요. 다시 뜨면 [다시 안 뜨게]를 눌러 주세요."
+            self.show()
+
+        def block():
+            s = sel()
+            if not s:
+                return
+            names = ", ".join(sorted({a["name"] for a in s}))
+            if not messagebox.askyesno(APP, f"{names}\\n\\n이 프로그램을 끄고, PC를 켤 때나 예약 작업으로 다시 켜지지 않게 할까요?\\n"
+                                            "프로그램은 지우지 않아요. 그 프로그램의 자동 업데이트가 같이 멈출 수 있어요.\\n"
+                                            "되돌리려면 [시작 프로그램]·[예약 작업]에서 다시 켜면 돼요.", parent=self.root):
+                return
+            msgs = []
+            for exe in sorted({a["exe"] for a in s if a["exe"]}):
+                r = {"killed": True, "startup": [os.path.basename(exe)], "tasks": [], "need_admin": []} if self.demo else E.block_ad_source(exe)
+                part = os.path.basename(exe) + ": " + ("껐어요" if r["killed"] else "이미 꺼져 있어요")
+                if r["startup"] or r["tasks"]:
+                    part += f" · 자동 실행 {len(r['startup']) + len(r['tasks'])}곳 막음"
+                if r["need_admin"]:
+                    part += f" · 관리자 권한이 필요한 {len(r['need_admin'])}곳은 못 막음"
+                msgs.append(part)
+                bl = self.settings.setdefault("blocked", [])
+                if exe not in bl:
+                    bl.append(exe)
+            save_settings(self.settings)
+            self.data["ads"] = [a for a in ads if a not in s]
+            self.data["startup"] = None
+            self.data["tasks"] = None
+            self.ad_msg = "✓ " + " / ".join(msgs)
+            cc.ping(APP, VERSION, self.settings.get("telemetry", True), event="ad_block")
+            self.show()
+        FlatButton(bar, text="다시 안 뜨게", command=block, bg=C["acc"], hover=C["acc_h"], fg="white", font=(FONT, 9, "bold")).pack(side="left")
+        FlatButton(bar, text="창만 닫기", command=close_only, font=(FONT, 9)).pack(side="left", padx=(P(6), 0))
+        FlatButton(bar, text="파일 위치 열기", command=lambda: [ui.reveal(a["exe"]) for a in sel()[:1] if a["exe"]], font=(FONT, 9)).pack(side="left", padx=(P(6), 0))
+        label(bar, "광고가 아닌 창(메신저 알림 등)이면 그냥 두세요.", size=8, fg=C["mute"]).pack(side="right")
+
+    def toggle_ad_watch(self):
+        if time.time() < self.ad_watch_until:
+            self.ad_watch_until = 0
+        else:
+            self.ad_watch_until = time.time() + 30 * 60
+            self.ad_seen = {a["hwnd"] for a in (self.data["ads"] or []) if isinstance(self.data["ads"], list)}
+            self.root.after(2000, self._ad_tick)
+        self.show()
+
+    def _ad_tick(self):
+        if time.time() >= self.ad_watch_until:
+            self.ad_watch_until = 0
+            if self.page.get() == "ad":
+                self.show()
+            return
+
+        if getattr(self, "_ad_running", False):
+            self.root.after(3000, self._ad_tick)
+            return
+        self._ad_running = True
+
+        def run():
+            try:
+                found = E.ad_windows(signers=False) if not self.demo else []
+                new = [a for a in found if a["hwnd"] not in self.ad_seen]
+                if new:
+                    E._add_signers(new)
+                self.q.put(("adwatch", new))
+            finally:
+                self._ad_running = False
+        threading.Thread(target=run, daemon=True).start()
+        self.root.after(3000, self._ad_tick)
+
+    def _ad_task(self, f):
+        P = self.P
+        ts = self.data["tasks"]
+        row = tk.Frame(f, bg=C["panel"])
+        row.pack(fill="x", pady=(P(12), 0))
+        label(row, "정해진 시간마다 프로그램을 켜는 예약 작업이에요(Microsoft 것은 뺐어요). 광고 모듈이 여기에 숨어 있는 경우가 많아요.", size=9).pack(side="left", fill="x", expand=True)
+        FlatButton(row, text="읽는 중…" if "tasks" in self.busy else "다시 읽기", command=lambda: self.work("tasks", E.scheduled_tasks), font=(FONT, 9)).pack(side="right")
+        if ts is None:
+            if "tasks" not in self.busy:
+                self.root.after(10, lambda: self.work("tasks", E.scheduled_tasks))
+            label(f, "읽는 중…", size=10).pack(fill="x", pady=(P(20), 0))
+            return
+        if isinstance(ts, Exception):
+            label(f, f"읽지 못했어요: {ts}", size=10).pack(fill="x", pady=(P(20), 0))
+            return
+        bar = tk.Frame(f, bg=C["panel"])
+        bar.pack(side="bottom", fill="x", pady=(P(10), 0))
+        tv = self._tree(f, [("name", "작업 이름", 210, "w"), ("state", "상태", 70, "center"), ("pub", "만든 곳 (디지털 서명)", 190, "w"), ("exe", "실행하는 파일", 330, "w")])
+        for i, t in enumerate(ts):
+            pub = t.get("publisher") or ("서명 없음 · 확인 필요" if t.get("signed") is False else "-")
+            tag = "bad" if t.get("signed") is False and t["enabled"] else ("off" if not t["enabled"] else "")
+            tv.insert("", "end", iid=str(i), values=(t["name"], "켜짐" if t["enabled"] else "꺼짐", pub, (t["exe"] + " " + t["args"]).strip()), tags=(tag,))
+
+        def toggle(on):
+            fail = 0
+            for i in tv.selection():
+                t = ts[int(i)]
+                if not self.demo and not E.set_task(t, on):
+                    fail += 1
+                elif self.demo:
+                    t["enabled"] = on
+            if fail:
+                messagebox.showinfo(APP, f"{fail}개는 관리자 권한이 필요해요. 작업 스케줄러(시작 → '작업 스케줄러')에서 바꿀 수 있어요.", parent=self.root)
+            self.show()
+        FlatButton(bar, text="고른 작업 끄기", command=lambda: toggle(False), bg=C["acc"], hover=C["acc_h"], fg="white", font=(FONT, 9, "bold")).pack(side="left")
+        FlatButton(bar, text="켜기", command=lambda: toggle(True), font=(FONT, 9)).pack(side="left", padx=(P(6), 0))
+        label(bar, "업데이트 작업(Google·Adobe 등)은 켜 두는 게 안전해요. 모르는 이름·서명 없는 것만 끄세요.", size=8, fg=C["mute"]).pack(side="right")
+
+    def _ad_web(self, f):
+        P = self.P
+        label(f, "인터넷 창을 닫아도 화면 오른쪽 아래에 '당첨·바이러스 감염·특가' 같은 알림이 뜨면, 예전에 어떤 사이트에서 [알림 허용]을 누른 경우예요. "
+                 "아래 버튼으로 브라우저 알림 설정을 열고, 모르는 사이트를 [허용] 목록에서 지우세요.", size=10).pack(fill="x", pady=(P(14), 0))
+        pages = E.browser_notify_pages() if not self.demo else [("크롬", "", ""), ("엣지", "", "")]
+        bar = tk.Frame(f, bg=C["panel"])
+        bar.pack(fill="x", pady=(P(14), 0))
+        for name, exe, url in pages:
+            FlatButton(bar, text=f"{name} 알림 설정 열기", command=lambda e=exe, u=url: (E.open_browser_page(e, u), cc.ping(APP, VERSION, self.settings.get("telemetry", True), event="ad_web")),
+                       bg=C["acc"], hover=C["acc_h"], fg="white", font=(FONT, 9, "bold")).pack(side="left", padx=(0, P(6)))
+        if not pages:
+            label(bar, "크롬·엣지·웨일을 찾지 못했어요. 브라우저 설정 → 개인정보 및 보안 → 사이트 설정 → 알림에서 지우세요.", size=9).pack(side="left")
+        label(f, "열린 화면에서 '사이트에서 알림을 보내도록 허용됨' 목록의 모르는 사이트 옆 ⋮ → [삭제]. 앞으로 묻지 않게 하려면 '사이트에서 알림 전송을 요청할 수 없음'을 고르세요.",
+              size=9, fg=C["mute"]).pack(fill="x", pady=(P(12), 0))
+
     # 큰 파일
     def page_big(self, f):
         P = self.P
@@ -628,6 +841,16 @@ class App:
                     else:
                         self.data[key] = res
                     self.show()
+                elif kind == "adwatch":
+                    new = [a for a in val if a["hwnd"] not in self.ad_seen]
+                    if new:
+                        self.ad_seen |= {a["hwnd"] for a in new}
+                        cur = self.data["ads"] if isinstance(self.data["ads"], list) else []
+                        self.data["ads"] = cur + [a for a in new if a["hwnd"] not in {c["hwnd"] for c in cur}]
+                        self.ad_tab, self.ad_msg = "pop", f"광고 창 {len(new)}개를 찾았어요. [다시 안 뜨게]를 누르면 앞으로 안 떠요."
+                        self.page.set("ad")
+                        ui.bring_to_front(self.root)
+                    self.show() if self.page.get() == "ad" and new else None
                 elif kind == "remote":
                     self.render_topbar()
                     self.banner.show(keep=True)
@@ -665,6 +888,8 @@ def selftest():
         rows, tot = E.heavy_processes(5)
         assert rows and tot["total"] > 0
         assert isinstance(E.recent_installs(), list)
+        assert isinstance(E.ad_windows(), list) and isinstance(E.scheduled_tasks(), list)
+        assert len(E.win_ads_state()) == len(E.WIN_ADS)
         assert ui.app_mark(ICON, 32).size == (32, 32)
         r = tk.Tk()
         r.withdraw()

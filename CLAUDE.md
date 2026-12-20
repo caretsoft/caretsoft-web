@@ -10,4 +10,4 @@
 - 블로그(caretsoft.co.kr/blog)는 D1 `blog_posts`에 있고 관리자 '블로그' 탭에서 쓴다(`src/blog.js`). 피클은 블로그 작성자 계정(아이디 pickle, 비밀 값 BLOG_KEY)으로 블로그 탭만 쓴다. sitemap.xml·rss.xml은 Worker가 정적 파일에 발행 글을 덧붙여 내보낸다.
 - 분석 데이터(`src/analytics.js`): 방문은 `hit.js`→`/api/hit`→`pageviews`, 다운로드는 `downloads`(유입·기기·시간대·익명 방문자 값), 설치 사용자는 `pings`·`first_seen`(무작위 설치 번호). IP·쿠키는 저장하지 않는다. 새 사이트 페이지에는 `<script src="/hit.js" defer></script>`를 넣는다.
 - CaretZip(`apps/caretzip.py`, 엔진 `apps/zipengine.py`)은 7-Zip(7z.exe·7z.dll, LGPL)을 함께 넣는다. 빌드 때 GitHub Actions가 러너의 7-Zip을 `apps/vendor/7z/`로 복사한다(저장소에는 넣지 않음). 오른쪽 클릭 메뉴는 `installer/build.py`의 `context_menu()`가 만든다.
-- CaretCare(`apps/caretcare.py`, 엔진 `apps/careengine.py`)는 자체 백신 엔진 없이 Microsoft Defender 상태를 읽고 검사를 맡긴다. 레지스트리 청소·메모리 부스터는 넣지 않는다. 누를 때만 일하고 상주 감시는 없다. 지우는 건 고른 것만, 사용자 파일은 휴지통으로.
+- CaretCare(`apps/caretcare.py`, 엔진 `apps/careengine.py`)는 자체 백신 엔진 없이 Microsoft Defender 상태를 읽고 검사를 맡긴다. 레지스트리 청소·메모리 부스터는 넣지 않는다. 누를 때만 일하고 상주 감시는 없다(광고 없애기의 '기다렸다 잡기'도 사용자가 누른 뒤 창이 켜져 있는 30분 동안만). 광고 차단은 창 닫기·자동 실행 끄기·예약 작업 끄기·HKCU Windows 광고 값만 쓰고, 다른 프로그램 파일을 지우거나 고치지 않는다. 지우는 건 고른 것만, 사용자 파일은 휴지통으로.
