@@ -43,7 +43,7 @@ let schemaReady = false;
 async function db(env) {
   if (!env.DB) throw new HttpError(503, "데이터베이스(D1)가 아직 연결되지 않았어요.");
   if (!schemaReady) {
-    await env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s)));
+    await env.DB.batch([...SCHEMA, ...BLOG_SCHEMA].map((s) => env.DB.prepare(s)));
     schemaReady = true;
   }
   return env.DB;
@@ -63,6 +63,7 @@ const today = (d = new Date()) => new Date(d.getTime() + 9 * 3600e3).toISOString
 const clip = (s, n) => String(s ?? "").slice(0, n);
 
 import { indexNowRun } from './indexnow.js';
+import { BLOG_SCHEMA, blogRoute, blogAdmin, latestJson, sitemapXml, rssXml } from './blog.js';
 
 export default {
   async fetch(req, env, ctx) {
@@ -75,6 +76,17 @@ export default {
       if (p.startsWith("/api/banner/")) return await bannerImage(env, p.slice(12));
       if (p === "/api/contact") return await contact(req, env);
       if (p === "/api/aff") return await affList(req, env);
+      if (p === "/api/blog/latest") { if (env.DB) await db(env); return await latestJson(env); }
+      if (p === "/blog" || p.startsWith("/blog/")) {
+        if (env.DB) await db(env);
+        const r = await blogRoute(req, env, ctx, p);
+        if (r) return r;
+      }
+      if (p === "/sitemap.xml" || p === "/rss.xml") {
+        if (env.DB) await db(env);
+        const xml = p === "/rss.xml" ? await rssXml(env, url.origin) : await sitemapXml(env, url.origin);
+        return new Response(xml, { headers: { "content-type": p === "/rss.xml" ? "application/rss+xml; charset=utf-8" : "application/xml; charset=utf-8", "cache-control": "public, max-age=600" } });
+      }
       if (p === "/api/aff/click") return await affClick(req, env);
       if (p.startsWith("/download/")) return await download(req, env, ctx, p.slice(10).replace(/\/$/, "").toLowerCase());
       if (p.startsWith("/admin/api/")) return await admin(req, env, p.slice(11));
@@ -194,8 +206,8 @@ async function safeEqual(a, b, key) {
   return r === 0;
 }
 
-async function makeToken(env) {
-  const payload = b64u(enc.encode(JSON.stringify({ sub: adminId(env), exp: Date.now() + SESSION_HOURS * 3600e3 })));
+async function makeToken(env, role = "admin") {
+  const payload = b64u(enc.encode(JSON.stringify({ sub: role === "blog" ? blogId(env) : adminId(env), role, exp: Date.now() + SESSION_HOURS * 3600e3 })));
   return payload + "." + (await hmac(env.ADMIN_KEY, "session:" + payload));
 }
 
@@ -209,14 +221,26 @@ async function checkToken(req, env) {
   }
   const data = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
   if (data.exp < Date.now()) throw new HttpError(401, "로그인 시간이 지났어요. 다시 로그인해 주세요.");
+  return data.role === "blog" ? "blog" : "admin";
 }
 
 const adminId = (env) => env.ADMIN_ID || "idoo21c";
+// 블로그 작성자(피클) 계정: 비밀 값 BLOG_KEY가 있을 때만 로그인 가능. '블로그' 탭과 사진 올리기만 쓸 수 있다.
+const blogId = (env) => env.BLOG_ID || "pickle";
 
 async function admin(req, env, route) {
   if (!env.ADMIN_KEY) throw new HttpError(503, "관리자 비밀번호(ADMIN_KEY)가 아직 설정되지 않았어요.");
   if (route === "login" && req.method === "POST") return login(req, env);
-  await checkToken(req, env);
+  const role = await checkToken(req, env);
+  if (route === "me") return json({ role });
+  if (route === "blog" || route.startsWith("blog/")) {
+    await db(env);
+    const r = await blogAdmin(req, env, route, role, HttpError, json);
+    if (r) return r;
+    throw new HttpError(404, "없는 기능이에요.");
+  }
+  if (route === "banner/image" && req.method === "POST") return uploadImage(req, env);
+  if (role !== "admin") throw new HttpError(403, "블로그 작성자 계정은 블로그만 쓸 수 있어요.");
   if (route === "stats" && req.method === "GET") return stats(req, env);
   if (route === "config" && req.method === "GET") return getConfig(req, env);
   if (route === "config" && req.method === "PUT") return putConfig(req, env);
@@ -244,7 +268,9 @@ async function login(req, env) {
   try { b = await req.json(); } catch { /* 빈 요청 */ }
   const okId = await safeEqual(String(b.id || ""), adminId(env), env.ADMIN_KEY);
   const okPw = await safeEqual(String(b.password || ""), env.ADMIN_KEY, env.ADMIN_KEY);
-  if (!(okId && okPw)) {
+  const blogOk = !!env.BLOG_KEY && env.BLOG_KEY.length >= 12 &&
+    (await safeEqual(String(b.id || ""), blogId(env), env.ADMIN_KEY)) && (await safeEqual(String(b.password || ""), env.BLOG_KEY, env.ADMIN_KEY));
+  if (!(okId && okPw) && !blogOk) {
     await d.batch([
       d.prepare("INSERT INTO login_fail VALUES (?,?)").bind(ip, Date.now()),
       d.prepare("DELETE FROM login_fail WHERE ts<?").bind(Date.now() - 86400e3),
@@ -253,9 +279,10 @@ async function login(req, env) {
   }
   await d.batch([
     d.prepare("DELETE FROM login_fail WHERE ip=?").bind(ip),
-    d.prepare("INSERT INTO audit VALUES (?,?,?)").bind(Date.now(), "login", req.cf?.country || ""),
+    d.prepare("INSERT INTO audit VALUES (?,?,?)").bind(Date.now(), "login", (blogOk && !(okId && okPw) ? "블로그 작성자 · " : "") + (req.cf?.country || "")),
   ]);
-  return json({ token: await makeToken(env), hours: SESSION_HOURS });
+  const role = okId && okPw ? "admin" : "blog";
+  return json({ token: await makeToken(env, role), hours: SESSION_HOURS, role });
 }
 
 function daysBack(n) {

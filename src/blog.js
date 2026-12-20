@@ -1,0 +1,324 @@
+// 칼렛소프트 블로그 (caretsoft.co.kr/blog) — 글은 D1 blog_posts에 있고, 관리자 '블로그' 탭에서 쓴다.
+//  - 공개: /blog/ 목록, /blog/<slug>/ 글, /api/blog/latest (홈 '사용 팁' 카드)
+//  - sitemap.xml · rss.xml 에 발행한 글을 덧붙인다 (IndexNow 크론도 이 사이트맵을 쓴다)
+//  - 마크다운은 여기서 직접 바꾼다. 원고 안의 HTML은 쓸 수 없다(<kbd>만 허용).
+
+export const BLOG_SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS blog_posts (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT UNIQUE, title TEXT, description TEXT,
+     category TEXT, body TEXT, image TEXT, keywords TEXT, status TEXT DEFAULT 'draft', published TEXT, updated_day TEXT,
+     views INTEGER DEFAULT 0, author TEXT, created INTEGER, updated INTEGER)`,
+  `CREATE INDEX IF NOT EXISTS blog_pub ON blog_posts (status, published)`,
+];
+export const CATS = { capture: "캡처", image: "이미지", pdf: "PDF", box: "택배·포장", tip: "업무 팁", news: "칼렛소프트 소식" };
+const SITE = "https://caretsoft.co.kr";
+const APPS = { capture: ["CaretCapture", "무료 화면 캡처"], image: ["CaretImage", "사진 크기·용량 한 번에"], pdf: ["CaretPDF", "내 PC에서 PDF 편집"] };
+const DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+const kst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ---------------------------------------------------------------- 마크다운
+function safeUrl(u) {
+  u = String(u || "").trim();
+  if (/^(https?:\/\/|\/(?!\/)|#)/i.test(u)) return u.replace(/"/g, "%22");
+  return "#";
+}
+function inline(s) {
+  // 코드 조각을 먼저 빼 두고, 나머지를 이스케이프한 뒤 표기를 바꾼다
+  const codes = [];
+  s = s.replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
+  s = esc(s);
+  s = s.replace(/&lt;kbd&gt;(.+?)&lt;\/kbd&gt;/g, "<kbd>$1</kbd>");
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, a, u) => `<img src="${safeUrl(u.replace(/&amp;/g, "&"))}" alt="${a}" loading="lazy">`);
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => {
+    const href = safeUrl(u.replace(/&amp;/g, "&"));
+    const ext = /^https?:\/\//.test(href) && !href.startsWith(SITE);
+    const sp = /coupang\.com|coupa\.ng/.test(href) ? "sponsored noopener" : "noopener";
+    return `<a href="${href.replace(/&/g, "&amp;")}"${ext ? ` target="_blank" rel="${sp}"` : ""}>${t}</a>`;
+  });
+  s = s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>");
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[+i])}</code>`);
+}
+function shortcode(name, arg) {
+  if (name === "download" && APPS[arg]) return `<div class="dl"><div><b>${APPS[arg][0]}</b> · ${APPS[arg][1]}<br><small>윈도우 10·11 · 개인·기업 모두 무료 · 회원가입 없음</small></div><a class="btn" href="/download/${arg}?from=blog">무료 다운로드</a></div>`;
+  if (name === "guide" && APPS[arg]) return `<p class="more"><a href="/${arg}">${APPS[arg][0]} 자세한 사용법 보기 →</a></p>`;
+  if (name === "box") return `<div class="dl"><div><b>CaretBox 택배박스 계산기</b><br><small>상품 크기만 넣으면 딱 맞는 박스를 찾아드려요 · 설치 없음</small></div><a class="btn" href="/box?from=blog">박스 찾기</a></div>`;
+  if (name === "tip" || name === "warn") return `<div class="${name}"><p>${inline(arg)}</p></div>`;
+  return `<p>${esc(`[[${name}${arg ? ":" + arg : ""}]]`)}</p>`;
+}
+export function markdown(src) {
+  const lines = String(src || "").replace(/\r/g, "").split("\n");
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (!l.trim()) { i++; continue; }
+    let m;
+    if ((m = l.match(/^\s*\[\[([a-z]+)(?::(.*))?\]\]\s*$/))) { out.push(shortcode(m[1], (m[2] || "").trim())); i++; continue; }
+    if (l.startsWith("```")) {
+      const buf = []; i++;
+      while (i < lines.length && !lines[i].startsWith("```")) buf.push(lines[i++]);
+      i++; out.push(`<pre><code>${esc(buf.join("\n"))}</code></pre>`); continue;
+    }
+    if ((m = l.match(/^(#{2,4})\s+(.*)$/))) { const n = m[1].length; out.push(`<h${n}>${inline(m[2])}</h${n}>`); i++; continue; }
+    if (/^\s*>/.test(l)) {
+      const buf = [];
+      while (i < lines.length && /^\s*>/.test(lines[i])) buf.push(lines[i++].replace(/^\s*>\s?/, ""));
+      out.push(`<blockquote><p>${buf.map(inline).join("<br>")}</p></blockquote>`); continue;
+    }
+    if (/^\|.*\|\s*$/.test(l) && i + 1 < lines.length && /^\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
+      const row = (x) => x.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const head = row(l); i += 2; const body = [];
+      while (i < lines.length && /^\|.*\|\s*$/.test(lines[i])) body.push(row(lines[i++]));
+      out.push(`<table><thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
+      continue;
+    }
+    if ((m = l.match(/^\s*([-*]|\d+\.)\s+/))) {
+      const ol = /\d/.test(m[1]); const items = [];
+      while (i < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i])) {
+        let it = lines[i++].replace(/^\s*([-*]|\d+\.)\s+/, "");
+        while (i < lines.length && /^\s{2,}\S/.test(lines[i]) && !/^\s*([-*]|\d+\.)\s+/.test(lines[i])) it += " " + lines[i++].trim();
+        items.push(`<li>${inline(it)}</li>`);
+      }
+      out.push(`<${ol ? "ol" : "ul"}>${items.join("")}</${ol ? "ol" : "ul"}>`); continue;
+    }
+    const buf = [];
+    while (i < lines.length && lines[i].trim() && !/^(#{2,4}\s|```|\s*>|\s*([-*]|\d+\.)\s+|\s*\[\[)/.test(lines[i]) && !/^\|.*\|\s*$/.test(lines[i])) buf.push(lines[i++]);
+    out.push(`<p>${buf.map(inline).join("<br>")}</p>`);
+  }
+  let html = out.join("\n");
+  if (/coupang\.com|coupa\.ng/.test(html)) html = `<p class="disc">${DISCLOSURE}</p>\n` + html;
+  return html;
+}
+
+// ---------------------------------------------------------------- 화면
+const CSS = `:root{--ink:#121417;--sub:#3f454e;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#12b886;--mint-d:#0c8f68;--mint-l:#dff7ee;--warn:#fff4d6}
+*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.85}
+a{color:var(--mint-d)}
+header{position:sticky;top:0;z-index:5;background:rgba(246,247,245,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .in{max-width:1100px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
+header nav a{color:var(--sub);text-decoration:none;font-size:15px;margin-left:20px}
+header nav a.cta{background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;font-weight:700}
+main{max-width:760px;margin:0 auto;padding:44px 24px 100px}
+.crumb{font-size:14px;color:var(--mute)}.crumb a{color:var(--mute);text-decoration:none}
+h1{font-size:36px;line-height:1.3;margin:10px 0 0;letter-spacing:-1px;font-weight:900}
+.meta{color:var(--mute);font-size:14px;margin-top:12px}
+.lead{font-size:19px;color:var(--sub);margin:16px 0 0}
+article h2{font-size:26px;letter-spacing:-.5px;margin:56px 0 8px;line-height:1.35;font-weight:900}
+article h3{font-size:20px;margin:32px 0 6px}
+article img{max-width:100%;border-radius:14px;display:block;box-shadow:0 14px 34px rgba(18,20,23,.12);margin:18px 0}
+article ol,article ul{padding-left:1.3em}article li{margin:6px 0}
+.dl{margin:26px 0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.dl small{color:var(--mute);font-size:14px}
+.btn{display:inline-flex;background:var(--mint);color:#fff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:12px}.btn:hover{background:var(--mint-d)}
+.tip,.warn{border-radius:14px;padding:14px 20px;margin:18px 0;font-size:16px}.tip{background:var(--mint-l)}.warn{background:var(--warn)}
+.tip p,.warn p{margin:0}
+.more a{font-weight:700;text-decoration:none}
+.disc{font-size:13px;color:var(--mute);background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:16px;margin:16px 0}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}th{background:#fafbf9;font-size:14px;color:var(--mute);font-weight:500}
+kbd{background:#fff;border:1px solid #cfd2cc;border-bottom-width:3px;border-radius:7px;padding:1px 8px;font-family:inherit;font-size:.9em}
+code{background:#eef0ec;border-radius:6px;padding:1px 6px;font-size:.9em}
+.list{display:grid;gap:16px;margin-top:30px}
+.card{display:block;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;color:var(--ink);text-decoration:none}
+.card:hover{border-color:var(--mint)}.card small{color:var(--mint-d);font-weight:700}.card h2{font-size:21px;margin:6px 0 4px;line-height:1.4}.card p{margin:0;color:var(--sub);font-size:15px}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.cats a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px;color:var(--sub);text-decoration:none}
+.cats a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:16px;padding:40px;text-align:center;color:var(--mute)}
+.related{margin-top:60px;border-top:1px solid var(--line);padding-top:24px}.related b{font-size:15px}
+.house{margin-top:40px;font-size:15px;color:var(--sub)}
+footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font-size:13px;color:var(--mute);line-height:1.8}
+@media(max-width:700px){h1{font-size:28px}article h2{font-size:22px}header nav a:not(.cta){display:none}}
+.views{color:var(--mute)}
+.pager{display:flex;justify-content:space-between;margin-top:26px}
+blockquote{margin:18px 0;padding:10px 18px;border-left:4px solid var(--mint);background:#fff;border-radius:0 12px 12px 0;color:var(--sub)}
+pre{background:#1b1d23;color:#e9ecef;border-radius:12px;padding:14px 16px;overflow:auto;font-size:14px;line-height:1.6}pre code{background:none;padding:0;color:inherit}`;
+function page({ title, desc, url, body, image, type = "website", ld }) {
+  return `<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta property="og:type" content="${type}">
+<meta property="og:site_name" content="칼렛소프트 caretsoft">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="${esc(image || SITE + "/og_main.jpg")}">
+<meta property="og:url" content="${url}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsoft_180.png">
+<link rel="canonical" href="${url}">
+<link rel="alternate" type="application/rss+xml" title="caretsoft" href="${SITE}/rss.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : ""}
+<style>${CSS}</style>
+</head>
+<body>
+<header><div class="in">
+<a href="/"><img src="/brand/caretsoft_wordmark.svg" alt="칼렛소프트 caretsoft" height="40"></a>
+<nav><a href="/">프로그램</a><a href="/blog/">블로그</a><a href="/box">박스 계산기</a><a class="cta" href="/capture#download">무료 다운로드</a></nav>
+</div></header>
+${body}
+<footer>
+<img src="/brand/caretsoft_wordmark.svg" alt="caretsoft" height="24"><br>
+㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com<br>
+서울특별시 영등포구 선유서로25길 28, 10층 1001·1002호 (영등포 디스테이트) · © 2026 caretsoft<br>
+<a href="/terms">이용약관</a> · <a href="/privacy"><b>개인정보처리방침</b></a> · <a href="/licenses">오픈소스 라이선스</a>
+</footer>
+</body>
+</html>`;
+}
+const fullImg = (u) => (u && u.startsWith("/") ? SITE + u : u);
+const korDate = (d) => { const [y, m, dd] = String(d).split("-"); return `${y}년 ${+m}월 ${+dd}일`; };
+const html = (s, status = 200, extra = {}) => new Response(s, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", ...extra } });
+
+async function published(env, extra = "", ...args) {
+  return (await env.DB.prepare(`SELECT * FROM blog_posts WHERE status='published' AND published<=? ${extra} ORDER BY published DESC, id DESC`).bind(kst(), ...args).all()).results;
+}
+
+export async function blogRoute(req, env, ctx, path) {
+  if (path === "/blog") return Response.redirect(new URL("/blog/", req.url).toString(), 301);
+  if (path === "/blog/") return blogIndex(req, env);
+  const m = path.match(/^\/blog\/([a-z0-9-]{1,80})(\/?)$/);
+  if (!m) return null;
+  if (!m[2]) return Response.redirect(new URL(`/blog/${m[1]}/`, req.url).toString(), 301);
+  return blogPost(req, env, ctx, m[1]);
+}
+
+async function blogIndex(req, env) {
+  const c = new URL(req.url).searchParams.get("c");
+  const all = env.DB ? await published(env) : [];
+  const posts = CATS[c] ? all.filter((p) => p.category === c) : all;
+  const cats = Object.entries(CATS).filter(([k]) => all.some((p) => p.category === k))
+    .map(([k, v]) => `<a href="/blog/?c=${k}"${c === k ? ' class="on"' : ""}>${v}</a>`).join("");
+  const cards = posts.map((p) => `<a class="card" href="/blog/${p.slug}/"><small>${CATS[p.category] || ""} · ${p.published.replace(/-/g, ".")}</small><h2>${esc(p.title)}</h2><p>${esc(p.description)}</p></a>`).join("")
+    || `<div class="empty">첫 글을 준비하고 있어요. 그동안 <a href="/capture">캡처</a> · <a href="/image">이미지</a> · <a href="/pdf">PDF</a> 사용법을 먼저 보세요.</div>`;
+  const body = `<main><h1>칼렛소프트 블로그</h1><p class="lead">캡처, 사진, PDF, 택배 포장까지. PC 업무를 빨리 끝내는 방법을 씁니다.</p>
+<div class="cats"><a href="/blog/"${CATS[c] ? "" : ' class="on"'}>전체</a>${cats}</div><div class="list">${cards}</div></main>`;
+  return html(page({ title: "칼렛소프트 블로그 — PC 업무 꿀팁과 무료 프로그램 사용법",
+    desc: "캡처, 사진 용량 줄이기, PDF 합치기, 택배박스 고르기까지. 칼렛소프트가 PC 업무를 빨리 끝내는 방법을 알려드려요.",
+    url: `${SITE}/blog/${CATS[c] ? "?c=" + c : ""}`, body }));
+}
+
+async function blogPost(req, env, ctx, slug) {
+  const preview = new URL(req.url).searchParams.get("preview");
+  const p = env.DB && (await env.DB.prepare("SELECT * FROM blog_posts WHERE slug=?").bind(slug).first());
+  const live = p && p.status === "published" && p.published <= kst();
+  if (!p || (!live && !(preview && preview === (await previewKey(env, p))))) {
+    const nf = await env.ASSETS.fetch(new Request(new URL("/404.html", req.url)));
+    return new Response(nf.body, { status: 404, headers: nf.headers });
+  }
+  if (live) ctx.waitUntil(env.DB.prepare("UPDATE blog_posts SET views=views+1 WHERE id=?").bind(p.id).run().catch(() => null));
+  const url = `${SITE}/blog/${p.slug}/`;
+  const others = live ? (await published(env, "AND id!=?", p.id)) : [];
+  const rel = [...others.filter((q) => q.category === p.category), ...others.filter((q) => q.category !== p.category)].slice(0, 3);
+  const ld = { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.description,
+    datePublished: p.published, dateModified: p.updated_day || p.published, image: fullImg(p.image) || SITE + "/og_main.jpg", url, inLanguage: "ko",
+    keywords: p.keywords || undefined, author: { "@type": "Organization", name: "칼렛소프트 caretsoft" },
+    publisher: { "@type": "Organization", name: "caretsoft (㈜칼렛바이오)", url: SITE } };
+  const body = `<main>${live ? "" : '<div class="warn"><p><b>미리보기</b> · 아직 발행되지 않은 글이에요. 이 주소는 다른 사람과 나누지 마세요.</p></div>'}
+<div class="crumb"><a href="/blog/">블로그</a> · <a href="/blog/?c=${p.category}">${CATS[p.category] || ""}</a></div>
+<h1>${esc(p.title)}</h1><div class="meta">${korDate(p.published || kst())} · 칼렛소프트</div>
+<p class="lead">${esc(p.description)}</p><article>${markdown(p.body)}</article>
+${rel.length ? `<div class="related"><b>함께 보면 좋은 글</b><ul>${rel.map((q) => `<li><a href="/blog/${q.slug}/">${esc(q.title)}</a></li>`).join("")}</ul></div>` : ""}
+<p class="house">칼렛소프트는 친환경 포장 플랫폼 <a href="https://www.caretstore.co.kr/?utm_source=caretsoft&amp;utm_medium=blog" rel="noopener" target="_blank">칼렛스토어</a>를 운영하는 ㈜칼렛바이오가 만드는 무료 프로그램입니다.</p></main>`;
+  const res = html(page({ title: `${p.title} | 칼렛소프트 블로그`, desc: p.description, url, body, image: fullImg(p.image), type: "article", ld: live ? ld : null }),
+    200, live ? {} : { "cache-control": "no-store", "x-robots-tag": "noindex" });
+  return res;
+}
+
+export async function previewKey(env, p) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.ADMIN_KEY || "x"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const s = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(`preview:${p.id}:${p.created}`));
+  return [...new Uint8Array(s)].slice(0, 9).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export async function latestJson(env) {
+  const rows = env.DB ? (await published(env)).slice(0, 3) : [];
+  return new Response(JSON.stringify({ items: rows.map((p) => ({ slug: p.slug, title: p.title, description: p.description, category: CATS[p.category] || "" })) }),
+    { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300" } });
+}
+
+// 정적 sitemap.xml · rss.xml 에 발행한 글을 덧붙인다
+export async function sitemapXml(env, origin) {
+  const base = await (await env.ASSETS.fetch(new Request(origin + "/sitemap.xml"))).text();
+  const posts = env.DB ? await published(env).catch(() => []) : [];
+  const last = posts.reduce((a, p) => ((p.updated_day || p.published) > a ? p.updated_day || p.published : a), "2026-12-20");
+  const rows = [`  <url><loc>${SITE}/blog/</loc><lastmod>${last}</lastmod></url>`,
+    ...posts.map((p) => `  <url><loc>${SITE}/blog/${p.slug}/</loc><lastmod>${p.updated_day || p.published}</lastmod></url>`)];
+  return base.replace("</urlset>", rows.join("\n") + "\n</urlset>");
+}
+const rfc822 = (d) => new Date(d + "T09:00:00+09:00").toUTCString().replace("GMT", "+0000");
+export async function rssXml(env, origin) {
+  let base = await (await env.ASSETS.fetch(new Request(origin + "/rss.xml"))).text();
+  const posts = env.DB ? (await published(env).catch(() => [])).slice(0, 30) : [];
+  if (!posts.length) return base;
+  const items = posts.map((p) => `<item><title>${esc(p.title)}</title><link>${SITE}/blog/${p.slug}/</link><guid isPermaLink="true">${SITE}/blog/${p.slug}/</guid><description>${esc(p.description)}</description><pubDate>${rfc822(p.published)}</pubDate></item>`).join("\n");
+  base = base.replace(/(<atom:link[^>]*\/>\n?)/, `$1${items}\n`);
+  return base.replace(/<lastBuildDate>.*?<\/lastBuildDate>/, `<lastBuildDate>${rfc822(posts[0].published)}</lastBuildDate>`);
+}
+
+// ---------------------------------------------------------------- 관리자
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export async function blogAdmin(req, env, route, role, HttpError, json) {
+  const d = env.DB;
+  const url = new URL(req.url);
+  if (route === "blog" && req.method === "GET") {
+    const items = (await d.prepare("SELECT id, slug, title, description, category, status, published, updated_day, views, author, updated FROM blog_posts ORDER BY COALESCE(published,'9999') DESC, id DESC").all()).results;
+    return json({ items, cats: CATS, today: kst() });
+  }
+  if (route === "blog/post" && req.method === "GET") {
+    const p = await d.prepare("SELECT * FROM blog_posts WHERE id=?").bind(Number(url.searchParams.get("id"))).first();
+    if (!p) throw new HttpError(404, "글을 찾지 못했어요.");
+    return json({ post: p, previewUrl: `/blog/${p.slug}/?preview=${await previewKey(env, p)}` });
+  }
+  if (route === "blog/preview" && req.method === "POST") {
+    const b = await req.json().catch(() => ({}));
+    return json({ html: markdown(b.body) });
+  }
+  if (route === "blog" && req.method === "POST") {
+    const b = await req.json().catch(() => ({}));
+    const title = String(b.title || "").trim().slice(0, 60), description = String(b.description || "").trim().slice(0, 160);
+    const slug = String(b.slug || "").trim().toLowerCase(), category = String(b.category || "");
+    const status = b.status === "published" ? "published" : "draft";
+    if (!title) throw new HttpError(400, "제목을 적어 주세요.");
+    if (!SLUG_RE.test(slug) || slug.length > 80) throw new HttpError(400, "주소(slug)는 영어 소문자·숫자·하이픈만 써요. 예: pdf-merge-free");
+    if (!CATS[category]) throw new HttpError(400, "분류를 골라 주세요.");
+    if (status === "published" && description.length < 20) throw new HttpError(400, "발행하려면 요약(검색 결과에 보이는 설명)을 20자 이상 적어 주세요.");
+    const body = String(b.body || "").slice(0, 60000);
+    const image = String(b.image || "").trim();
+    if (image && !/^(\/api\/banner\/[a-z0-9-]{1,60}\.(png|jpg|webp)|https:\/\/caretsoft\.co\.kr\/[^\s"'<>]+)$/.test(image)) throw new HttpError(400, "대표 이미지는 여기서 올린 사진만 쓸 수 있어요.");
+    let published = /^\d{4}-\d{2}-\d{2}$/.test(String(b.published || "")) ? b.published : null;
+    if (status === "published" && !published) published = kst();
+    const keywords = String(b.keywords || "").slice(0, 200);
+    const dup = await d.prepare("SELECT id FROM blog_posts WHERE slug=? AND id!=?").bind(slug, Number(b.id) || 0).first();
+    if (dup) throw new HttpError(400, "같은 주소(slug)의 글이 이미 있어요.");
+    const now = Date.now();
+    let id = Number(b.id) || 0;
+    if (id) {
+      const old = await d.prepare("SELECT status, published, slug FROM blog_posts WHERE id=?").bind(id).first();
+      if (!old) throw new HttpError(404, "글을 찾지 못했어요.");
+      if (old.status === "published" && old.slug !== slug && old.published <= kst()) throw new HttpError(400, "이미 발행한 글의 주소는 바꿀 수 없어요 (검색 링크가 깨져요).");
+      const updatedDay = old.status === "published" && status === "published" && old.published < kst() ? kst() : null;
+      await d.prepare(`UPDATE blog_posts SET slug=?, title=?, description=?, category=?, body=?, image=?, keywords=?, status=?, published=?,
+        updated_day=COALESCE(?, updated_day), updated=? WHERE id=?`).bind(slug, title, description, category, body, image, keywords, status, published, updatedDay, now, id).run();
+    } else {
+      const r = await d.prepare(`INSERT INTO blog_posts (slug, title, description, category, body, image, keywords, status, published, author, created, updated)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).bind(slug, title, description, category, body, image, keywords, status, published, role, now, now).run();
+      id = r.meta.last_row_id;
+    }
+    await d.prepare("INSERT INTO audit VALUES (?,?,?)").bind(now, "blog", `${role === "blog" ? "피클" : "관리자"} · ${status === "published" ? "발행" : "임시저장"}: ${title}`).run();
+    return json({ ok: true, id });
+  }
+  if (route === "blog" && req.method === "DELETE") {
+    const id = Number(url.searchParams.get("id"));
+    const p = await d.prepare("SELECT title FROM blog_posts WHERE id=?").bind(id).first();
+    if (!p) throw new HttpError(404, "글을 찾지 못했어요.");
+    await d.batch([d.prepare("DELETE FROM blog_posts WHERE id=?").bind(id),
+      d.prepare("INSERT INTO audit VALUES (?,?,?)").bind(Date.now(), "blog", `${role === "blog" ? "피클" : "관리자"} · 삭제: ${p.title}`)]);
+    return json({ ok: true });
+  }
+  return null;
+}

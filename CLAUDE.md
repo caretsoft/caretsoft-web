@@ -7,3 +7,4 @@
 - `apps/`는 프로그램 소스다(사이트에 공개되지 않음). 여기를 고친 PR은 GitHub Actions가 Windows 설치 파일을 빌드·자체 점검하고, main에 합쳐지면 릴리스를 발행한다. 다운로드 주소는 `caretsoft.co.kr/download/<앱>`(Worker가 최신 릴리스로 연결·집계).
 - 프로그램 버전은 각 `.py`의 `VERSION`, 설치 마법사 GUID는 `apps/installer/apps.json`(바꾸지 않는다).
 - 쿠팡파트너스 상품 카드(`aff.js`, 자리: 페이지의 `<div class="aff" data-slot="…">`)는 관리자 '쿠팡 상품' 탭에서 관리한다. 쿠팡파트너스 계정은 샘 개인 명의. 칼렛스토어가 파는 상품은 넣지 않고, 프로그램 안 배너에는 넣지 않는다.
+- 블로그(caretsoft.co.kr/blog)는 D1 `blog_posts`에 있고 관리자 '블로그' 탭에서 쓴다(`src/blog.js`). 피클은 블로그 작성자 계정(아이디 pickle, 비밀 값 BLOG_KEY)으로 블로그 탭만 쓴다. sitemap.xml·rss.xml은 Worker가 정적 파일에 발행 글을 덧붙여 내보낸다.
