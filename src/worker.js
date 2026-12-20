@@ -652,7 +652,7 @@ Do not add logos, prices, discounts, numbers, people or any words other than the
 //  - 자리(slot)별로 최대 3개, 켜짐 + 기간 안의 것만 보인다. 링크는 쿠팡파트너스 주소만.
 //  - 카드 링크는 쿠팡 링크 그대로(중간 경유 없음). 클릭은 /api/aff/click 으로 따로 센다.
 // ---------------------------------------------------------------------------
-const AFF_SLOTS = { capture: "캡처 사용법", image: "이미지 사용법", pdf: "PDF 사용법", zip: "압축 사용법", care: "PC 점검 사용법", box: "박스 계산기", home: "홈", phone: "휴대폰 점검", blog: "블로그 (목록·모든 글)" };
+const AFF_SLOTS = { capture: "캡처 사용법", image: "이미지 사용법", pdf: "PDF 사용법", zip: "압축 사용법", care: "PC 점검 사용법", box: "박스 계산기", home: "홈", phone: "휴대폰 점검", calm: "칼렛멍 (끝 화면)", blog: "블로그 (목록·모든 글)" };
 const AFF_PER_SLOT = 3;
 const AFF_URL = /^https:\/\/(link\.coupang\.com|coupa\.ng)\/[A-Za-z0-9/_\-?=&.%]+$/;
 const AFF_IMG = /^(\/api\/banner\/[a-z0-9-]{1,60}\.(png|jpg|webp)|https:\/\/[a-z0-9.-]*coupangcdn\.com\/[^\s"'<>]+)$/;
