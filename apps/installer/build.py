@@ -50,6 +50,35 @@ def version_file(app, ver):
     return path
 
 
+# 탐색기 오른쪽 클릭 메뉴 (압축 프로그램용): 압축파일엔 '풀기', 모든 파일·폴더엔 '압축하기'
+ARCHIVE_EXTS = [".zip", ".7z", ".rar", ".tar", ".gz", ".tgz", ".bz2", ".xz", ".cab", ".iso", ".zipx", ".001"]
+
+
+def context_menu(app):
+    exe = "{app}\\" + app["name"] + ".exe"
+    n = app["name"]
+    lines = []
+
+    def verb(base, key, text, args):
+        sub = f"Software\\Classes\\{base}\\shell\\{n}.{key}"
+        flags = "Tasks: contextmenu; Flags: uninsdeletekey"
+        lines.append(f'Root: HKCU; Subkey: "{sub}"; ValueType: string; ValueName: "MUIVerb"; ValueData: "{text}"; {flags}')
+        lines.append(f'Root: HKCU; Subkey: "{sub}"; ValueType: string; ValueName: "Icon"; ValueData: "{exe}"; {flags}')
+        lines.append(f'Root: HKCU; Subkey: "{sub}\\command"; ValueType: string; ValueName: ""; '
+                     f'ValueData: """{exe}"" {args} ""%1"""; {flags}')
+    for ext in ARCHIVE_EXTS:
+        base = f"SystemFileAssociations\\{ext}"
+        verb(base, "smart", f"{n}로 풀기 (알아서)", "--extract-smart")
+        verb(base, "here", f"{n}: 여기에 풀기", "--extract-here")
+        verb(base, "open", f"{n}로 열기", "--open")
+    verb("*", "compress", f"{n}로 압축하기", "--compress")
+    verb("Directory", "compress", f"{n}로 압축하기", "--compress")
+    path = os.path.join(WORK, f"{n}_context.iss")
+    os.makedirs(WORK, exist_ok=True)
+    open(path, "w", encoding="utf-8-sig").write("\n".join(lines) + "\n")
+    return path
+
+
 def iscc():
     for p in (os.path.join(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"), "Inno Setup 6", "ISCC.exe"),
               os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "Inno Setup 6", "ISCC.exe"),
@@ -86,7 +115,8 @@ def main():
              "--paths", APPS_DIR,
              "--version-file", version_file(app, ver),
              "--distpath", DIST, "--workpath", os.path.join(WORK, name), "--specpath", os.path.join(WORK, name),
-             *app.get("pyinstaller", []), os.path.join(APPS_DIR, app["script"])], cwd=APPS_DIR)
+             *[a.replace("{APPS}", APPS_DIR).replace("{SEP}", os.pathsep) for a in app.get("pyinstaller", [])],
+             os.path.join(APPS_DIR, app["script"])], cwd=APPS_DIR)
         exe = os.path.join(DIST, name, f"{name}.exe")
         if not os.path.exists(exe):
             sys.exit(f"{exe}가 만들어지지 않았어요")
@@ -94,7 +124,8 @@ def main():
              f"/DAppName={name}", f"/DAppVer={ver}", f"/DAppGuid={app['guid']}", f"/DAppDesc={app['desc']}",
              f"/DIcon={os.path.join(APPS_DIR, app['icon'])}", f"/DSendTo={'1' if app['sendto'] else '0'}",
              f"/DAutoStart={'1' if app['autostart'] else '0'}", f"/DDistDir={os.path.join(DIST, name)}",
-             f"/DOutDir={OUT}", os.path.join(HERE, "app.iss")])
+             f"/DOutDir={OUT}", *([f"/DCtxFile={context_menu(app)}"] if app.get("contextmenu") else []),
+             os.path.join(HERE, "app.iss")])
         setup = os.path.join(OUT, f"{name}_Setup.exe")
         data = open(setup, "rb").read()
         mb = len(data) / 1024 / 1024

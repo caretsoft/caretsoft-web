@@ -42,6 +42,15 @@ jobs:
           $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ }
           if (-not $iscc) { choco install innosetup -y --no-progress }
 
+      - name: 7-Zip 엔진 준비 (CaretZip에 함께 넣음, LGPL)
+        shell: pwsh
+        run: |
+          $src = "$env:ProgramFiles\7-Zip"
+          if (-not (Test-Path "$src\7z.dll")) { choco install 7zip -y --no-progress }
+          New-Item -ItemType Directory -Force apps\vendor\7z | Out-Null
+          Copy-Item "$src\7z.exe", "$src\7z.dll", "$src\License.txt" apps\vendor\7z\
+          & apps\vendor\7z\7z.exe i | Select-Object -First 3
+
       - name: exe·설치 파일 만들기
         working-directory: apps
         shell: pwsh
@@ -55,7 +64,7 @@ jobs:
           $log = Join-Path $env:TEMP "caretsoft_selftest.txt"
           Remove-Item $log -ErrorAction SilentlyContinue
           $fail = 0
-          foreach ($a in @("CaretCapture", "CaretImage", "CaretPDF")) {
+          foreach ($a in @("CaretCapture", "CaretImage", "CaretPDF", "CaretZip")) {
             $p = Start-Process -FilePath "dist\$a\$a.exe" -ArgumentList "--selftest" -PassThru -Wait
             Write-Host "$a 종료 코드 $($p.ExitCode)"
             if ($p.ExitCode -ne 0) { $fail = 1 }
@@ -78,5 +87,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = "apps-" + (Get-Date).ToUniversalTime().AddHours(9).ToString("yyyyMMdd-HHmm")
-          gh release create $tag out/CaretCapture_Setup.exe out/CaretImage_Setup.exe out/CaretPDF_Setup.exe `
+          gh release create $tag out/CaretCapture_Setup.exe out/CaretImage_Setup.exe out/CaretPDF_Setup.exe out/CaretZip_Setup.exe `
             --title "caretsoft 프로그램 ($tag)" --notes-file out/notes.md --latest

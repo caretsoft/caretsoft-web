@@ -77,7 +77,7 @@ export async function hit(req, env, d) {
 }
 
 // ---------------------------------------------------------------- 관리자
-const APPS = ["CaretCapture", "CaretImage", "CaretPDF"];
+const APPS = ["CaretCapture", "CaretImage", "CaretPDF", "CaretZip"];
 function daysBack(n) {
   const out = [], now = Date.now();
   for (let i = n - 1; i >= 0; i--) out.push(new Date(now + 9 * 3600e3 - i * 86400e3).toISOString().slice(0, 10));

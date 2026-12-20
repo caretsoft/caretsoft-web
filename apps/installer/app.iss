@@ -1,6 +1,6 @@
 ; caretsoft 공용 설치 마법사 (Inno Setup 6)
 ; package.py가 /D 값으로 프로그램마다 넣어 준다:
-;   AppName, AppVer, AppGuid, AppDesc, Icon, SendTo(1/0), AutoStart(1/0), DistDir, OutDir
+;   AppName, AppVer, AppGuid, AppDesc, Icon, SendTo(1/0), AutoStart(1/0), DistDir, OutDir, (선택) CtxFile
 
 #ifndef AppName
   #error "AppName이 없어요. package.py로 실행하세요."
@@ -50,6 +50,9 @@ Name: "desktopicon"; Description: "바탕화면에 바로가기 만들기"; Grou
 #if SendTo == "1"
 Name: "sendto"; Description: "파일 오른쪽 클릭 → [보내기]에 {#AppName} 넣기"; GroupDescription: "바로가기:"
 #endif
+#ifdef CtxFile
+Name: "contextmenu"; Description: "파일 오른쪽 클릭 메뉴에 '풀기·압축하기' 넣기"; GroupDescription: "바로가기:"
+#endif
 #if AutoStart == "1"
 Name: "autostart"; Description: "Windows를 켤 때 자동으로 실행 (작업 표시줄 오른쪽에서 대기)"; GroupDescription: "실행:"; Flags: unchecked
 #endif
@@ -73,6 +76,10 @@ Name: "{usersendto}\{#AppName}"; Filename: "{app}\{#AppName}.exe"; Tasks: sendto
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\caretsoft.{#AppName}"; Flags: deletekey
 #if AutoStart == "1"
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#AppName}"; ValueData: """{app}\{#AppName}.exe"" --tray"; Tasks: autostart; Flags: uninsdeletevalue
+#endif
+
+#ifdef CtxFile
+#include CtxFile
 #endif
 
 [Run]
