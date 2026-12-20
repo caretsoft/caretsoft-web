@@ -460,7 +460,8 @@ ${bannerState(b)}
 <div class="row r2"><div><label>제목</label><input type="text" maxlength="80" data-f="title" value="${esc(b.title)}"></div>
 <div><label>부제</label><input type="text" maxlength="120" data-f="sub" value="${esc(b.sub)}"></div></div>
 <div><label>이미지 주소 (720×144 권장, 비우면 글자 배너)</label><input type="url" data-f="image" value="${esc(b.image)}"></div>
-<div><label>누르면 갈 주소 (칼렛스토어)</label><input type="url" data-f="target" value="${esc(b.target)}"></div>
+<div class="row r2"><div><label>자리</label><select data-f="slot"><option value="main"${b.slot !== "side" ? " selected" : ""}>기본 자리 (칼렛스토어)</option><option value="side"${b.slot === "side" ? " selected" : ""}>옆 자리 (마이마이미)</option></select></div>
+<div><label>누르면 갈 주소 (caretstore.co.kr 또는 mymyme.app)</label><input type="url" data-f="target" value="${esc(b.target)}"></div></div>
 <div class="row r2"><div><label>시작일</label><input type="date" data-f="start" value="${esc(b.start)}"></div><div><label>종료일</label><input type="date" data-f="end" value="${esc(b.end)}"></div></div>
 <div><label>보여줄 프로그램</label>${appChk(b, "*", "전체")}${APPS.map((a) => appChk(b, a, a.replace("Caret", ""))).join("")}</div>
 </div>
@@ -471,6 +472,7 @@ ${b._panel ? designPanel(b) : ""}
     card.querySelectorAll("[data-f]").forEach((el) => el.addEventListener(el.type === "checkbox" ? "change" : "input", () => {
       const f = el.dataset.f;
       CFG.banners[i][f] = el.type === "checkbox" ? el.checked : el.value;
+      if (f === "slot" && el.value === "side" && /caretstore\.co\.kr/.test(CFG.banners[i].target || "")) CFG.banners[i].target = "https://mymyme.app/";
       if (f === "image" || f === "enabled" || f === "start" || f === "end") renderBanners();
     }));
     card.querySelectorAll("[data-app]").forEach((el) => el.addEventListener("change", () => {

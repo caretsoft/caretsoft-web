@@ -29,7 +29,7 @@ import caretui as ui
 from caretui import C, FONT, FlatButton
 
 APP = "CaretCare"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 ICON = "banners/caretcare_icon.png"
 HELP_URL = "https://caretsoft.co.kr/care"
 SPEC = ui.AppSpec(APP, VERSION, "PC 보안 점검·최적화", ICON,
@@ -207,6 +207,8 @@ class App:
         foot.grid(row=3, column=0, sticky="ew", padx=P(20), pady=(P(10), P(12)))
         self.banner = ui.BannerBox(foot, self.remote, height=P(76))
         self.banner.pack(side="left", anchor="w")
+        self.banner2 = ui.BannerBox(foot, self.remote, height=P(76), slot="side", min_parent=P(820))
+        self.banner2.pack(side="left", anchor="w", padx=(P(12), 0))
 
     def render_topbar(self):
         for w in self.topbar.winfo_children():
@@ -854,6 +856,7 @@ class App:
                 elif kind == "remote":
                     self.render_topbar()
                     self.banner.show(keep=True)
+                    self.banner2.show(keep=True)
         except queue.Empty:
             pass
         self.root.after(100, self.poll)

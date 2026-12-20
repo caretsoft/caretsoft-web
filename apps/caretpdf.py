@@ -26,7 +26,7 @@ import pdfengine as E
 from caretui import C, FONT, FlatButton
 
 APP = "CaretPDF"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 ICON = "banners/caretpdf_icon.png"
 HELP_URL = "https://caretsoft.co.kr/pdf"
 QUOTE_URL = ("https://www.caretstore.co.kr/customizing/customizing-products/new/?first=M0001&code=M0004"
@@ -191,6 +191,8 @@ class App:
         foot.grid(row=3, column=0, sticky="ew", padx=P(20), pady=(P(10), P(12)))
         self.banner = ui.BannerBox(foot, self.remote, height=P(76))
         self.banner.pack(side="left", anchor="w")
+        self.banner2 = ui.BannerBox(foot, self.remote, height=P(76), slot="side", min_parent=P(820))
+        self.banner2.pack(side="left", anchor="w", padx=(P(12), 0))
 
     def render_topbar(self):
         for w in self.topbar.winfo_children():

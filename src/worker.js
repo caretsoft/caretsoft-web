@@ -174,7 +174,7 @@ async function go(req, env, ctx, id) {
   const { cfg } = await currentConfig(req, env);
   const b = (cfg.banners || []).find((x) => x.id === id);
   const target = b && (b.target || b.url);
-  if (!target || !/^https:\/\/([a-z0-9-]+\.)*caretstore\.co\.kr\//.test(target)) {
+  if (!target || !BANNER_TARGET.test(target)) {
     return Response.redirect("https://www.caretstore.co.kr/", 302);
   }
   const src = new URL(req.url);
@@ -332,6 +332,8 @@ async function getConfig(req, env) {
   return json(c);
 }
 
+// 프로그램 배너가 연결할 수 있는 곳: 칼렛스토어(기본 자리), 마이마이미(옆 자리)
+const BANNER_TARGET = /^https:\/\/(([a-z0-9-]+\.)*caretstore\.co\.kr|(www\.)?mymyme\.app)\//;
 const URL_RE = /^(https:\/\/|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/)[^\s"'<>]+$/; // 로컬 개발 서버 주소 허용
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const VER_RE = /^\d+(\.\d+){0,3}$/;
@@ -348,7 +350,7 @@ function validate(cfg) {
     ids.add(id);
     if (!clip(b.title, 80).trim()) errs.push(`${at}: 제목을 적어 주세요.`);
     const target = clip(b.target || b.url, 600).trim();
-    if (!/^https:\/\/([a-z0-9-]+\.)*caretstore\.co\.kr\//.test(target)) errs.push(`${at}: 연결 주소는 caretstore.co.kr 주소만 쓸 수 있어요.`);
+    if (!BANNER_TARGET.test(target)) errs.push(`${at}: 연결 주소는 caretstore.co.kr 또는 mymyme.app 주소만 쓸 수 있어요.`);
     if (b.image && !URL_RE.test(b.image)) errs.push(`${at}: 이미지 주소가 https로 시작하지 않아요.`);
     if (b.start && !DATE_RE.test(b.start)) errs.push(`${at}: 시작일 형식은 2026-12-16처럼 적어 주세요.`);
     if (b.end && !DATE_RE.test(b.end)) errs.push(`${at}: 종료일 형식은 2027-03-31처럼 적어 주세요.`);
@@ -356,7 +358,7 @@ function validate(cfg) {
     const apps = Array.isArray(b.apps) && b.apps.length ? b.apps.filter((a) => a === "*" || APPS.includes(a)) : ["*"];
     return {
       id, title: clip(b.title, 80).trim(), sub: clip(b.sub, 120).trim(), image: clip(b.image, 600).trim(),
-      url: target, target, start: b.start || "", end: b.end || "", apps: apps.length ? apps : ["*"],
+      url: target, target, slot: b.slot === "side" ? "side" : "main", start: b.start || "", end: b.end || "", apps: apps.length ? apps : ["*"],
       weight: Math.max(1, Math.min(10, Number(b.weight) || 1)), enabled: b.enabled !== false,
       design: cleanDesign(b.design),
     };
