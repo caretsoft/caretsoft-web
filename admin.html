@@ -35,7 +35,7 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 header .in{max-width:1180px;margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;gap:26px}
 header img{height:28px}
 header nav{display:flex;gap:4px}
-header nav a{padding:8px 14px;border-radius:9px;color:var(--sub);text-decoration:none;font-weight:500;cursor:pointer}
+header nav a{padding:8px 14px;border-radius:9px;color:var(--sub);text-decoration:none;font-weight:500;cursor:pointer;white-space:nowrap;flex:none}
 header nav a.on{background:var(--mint-l);color:var(--mint-d)}
 header .right{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(--mute);font-size:13px}
 main{max-width:1180px;margin:0 auto;padding:26px 24px 80px}
@@ -93,6 +93,36 @@ table.dt td,table.dt th{text-align:right;white-space:nowrap;font-variant-numeric
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:12px;font-size:14px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 svg text{font-family:inherit}
 @media(max-width:900px){.k4,.k5{grid-template-columns:1fr 1fr}.k2,.banner-card{grid-template-columns:1fr}.r3,.r4{grid-template-columns:1fr 1fr}header nav a{padding:8px 8px}}
+
+/* 휴대폰 */
+@media(max-width:760px){
+header .in{height:auto;padding:10px 14px 0;flex-wrap:wrap;gap:8px 12px}
+header img{height:24px}
+header .right{font-size:12px}
+header .right #who{display:none}
+header nav{order:3;width:calc(100% + 28px);margin:0 -14px;padding:2px 14px 10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:2px}
+header nav::-webkit-scrollbar{display:none}
+header nav a{padding:7px 12px;font-size:14px}
+main{padding:18px 14px 70px}
+h2{font-size:20px}
+.sub{font-size:13px}
+.grid{gap:10px}
+.k4,.k5{grid-template-columns:1fr 1fr}
+.card{padding:14px 14px;border-radius:14px;overflow-x:auto}
+.kpi .v{font-size:26px}
+.kpi .s{font-size:12px;line-height:1.5}
+.r2,.r3,.r4{grid-template-columns:1fr}
+table{font-size:13px}
+th,td{padding:7px 5px}
+.editor textarea{min-height:360px}
+.bar{flex-wrap:wrap}
+.legend{flex-wrap:wrap}
+.chk{margin-right:10px}
+.variant{grid-template-columns:1fr}
+.card h3{flex-wrap:wrap;row-gap:8px}
+.card h3 .btn.sm{font-size:12px;padding:5px 10px}
+.card h3 .muted,.card h3 > span{white-space:nowrap}
+}
 </style>
 </head>
 <body>
@@ -338,6 +368,7 @@ $("#logout").onclick = logout;
 $$("header nav a").forEach((a) => a.onclick = () => show(a.dataset.tab));
 function show(tab) {
   $$("header nav a").forEach((a) => a.classList.toggle("on", a.dataset.tab === tab));
+  const onTab = $(`header nav a[data-tab="${tab}"]`); if (onTab && onTab.scrollIntoView) onTab.scrollIntoView({ block: "nearest", inline: "center" });
   $$("main section").forEach((s) => s.classList.toggle("hide", s.dataset.page !== tab));
   if (tab === "dash") loadStats();
   if (tab === "banners" || tab === "versions") loadConfig();
