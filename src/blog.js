@@ -9,9 +9,9 @@ export const BLOG_SCHEMA = [
      views INTEGER DEFAULT 0, author TEXT, created INTEGER, updated INTEGER)`,
   `CREATE INDEX IF NOT EXISTS blog_pub ON blog_posts (status, published)`,
 ];
-export const CATS = { capture: "캡처", image: "이미지", pdf: "PDF", box: "택배·포장", tip: "업무 팁", news: "칼렛소프트 소식" };
+export const CATS = { capture: "캡처", image: "이미지", pdf: "PDF", zip: "압축", care: "PC·휴대폰 점검", box: "택배·포장", tip: "업무 팁", news: "칼렛소프트 소식" };
 const SITE = "https://caretsoft.co.kr";
-const APPS = { capture: ["CaretCapture", "무료 화면 캡처"], image: ["CaretImage", "사진 크기·용량 한 번에"], pdf: ["CaretPDF", "내 PC에서 PDF 편집"] };
+const APPS = { capture: ["CaretCapture", "무료 화면 캡처"], image: ["CaretImage", "사진 크기·용량 한 번에"], pdf: ["CaretPDF", "내 PC에서 PDF 편집"], zip: ["CaretZip", "압축 풀기·압축하기, 한글 깨짐 해결"], care: ["CaretCare", "PC 보안 점검·용량 정리"] };
 const DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
 const kst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -41,6 +41,7 @@ function inline(s) {
 function shortcode(name, arg) {
   if (name === "download" && APPS[arg]) return `<div class="dl"><div><b>${APPS[arg][0]}</b> · ${APPS[arg][1]}<br><small>윈도우 10·11 · 개인·기업 모두 무료 · 회원가입 없음</small></div><a class="btn" href="/download/${arg}?from=blog">무료 다운로드</a></div>`;
   if (name === "guide" && APPS[arg]) return `<p class="more"><a href="/${arg}">${APPS[arg][0]} 자세한 사용법 보기 →</a></p>`;
+  if (name === "phone") return `<div class="dl"><div><b>휴대폰 점검 체크리스트</b><br><small>안드로이드·아이폰 · 설치 없이 10분 · 무료</small></div><a class="btn" href="/phone?from=blog">점검 시작</a></div>`;
   if (name === "box") return `<div class="dl"><div><b>CaretBox 택배박스 계산기</b><br><small>상품 크기만 넣으면 딱 맞는 박스를 찾아드려요 · 설치 없음</small></div><a class="btn" href="/box?from=blog">박스 찾기</a></div>`;
   if (name === "tip" || name === "warn") return `<div class="${name}"><p>${inline(arg)}</p></div>`;
   return `<p>${esc(`[[${name}${arg ? ":" + arg : ""}]]`)}</p>`;
