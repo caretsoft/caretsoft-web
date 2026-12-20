@@ -27,7 +27,7 @@ import zipengine as Z
 from caretui import C, FONT, FlatButton
 
 APP = "CaretZip"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 ICON = "banners/caretzip_icon.png"
 HELP_URL = "https://caretsoft.co.kr/zip"
 SPEC = ui.AppSpec(APP, VERSION, "압축 풀기·압축하기", ICON, sendto=True,
@@ -702,6 +702,13 @@ class App:
                  bg=C["bg"], fg=C["mute"], font=(FONT, 8)).pack(anchor="w")
         tk.Label(f, text="제거: Windows 설정 → 앱 → 설치된 앱 → CaretZip → 제거", bg=C["bg"], fg=C["mute"],
                  font=(FONT, 8)).pack(anchor="w")
+        drow = tk.Frame(f, bg=C["bg"])
+        drow.pack(fill="x", pady=(14, 0))
+        is_def = default_handler(".zip")
+        tk.Label(drow, text=("✔ ZIP 파일을 CaretZip으로 열고 있어요" if is_def else "압축 파일을 두 번 누르면 CaretZip으로 열리게 하기"),
+                 bg=C["bg"], fg=C["sub"], font=(FONT, 9)).pack(side="left")
+        if not is_def:
+            FlatButton(drow, text="기본 압축 프로그램으로 설정", command=open_default_apps, font=(FONT, 9)).pack(side="right")
         row = tk.Frame(f, bg=C["bg"])
         row.pack(fill="x", pady=(16, 0))
         lk = tk.Label(row, text="caretsoft.co.kr  ·  cs@caretbio.com", bg=C["bg"], fg=C["acc"], font=(FONT, 9), cursor="hand2")
@@ -850,6 +857,33 @@ def quick_extract(path, mode):
     threading.Thread(target=work, daemon=True).start()
     root.after(80, poll)
     root.mainloop()
+
+
+def default_handler(ext=".zip"):
+    """Windows가 이 확장자를 CaretZip으로 여는지 (사용자 선택 기준)."""
+    if sys.platform != "win32":
+        return False
+    try:
+        import winreg
+        k = winreg.OpenKey(winreg.HKEY_CURRENT_USER, rf"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\{ext}\UserChoice")
+        return str(winreg.QueryValueEx(k, "ProgId")[0]).startswith("CaretZip")
+    except OSError:
+        return False
+
+
+def open_default_apps():
+    """Windows는 프로그램이 기본 앱을 몰래 바꾸지 못하게 막아 두었다. 설정 화면을 열어 사용자가 고르게 한다."""
+    if sys.platform != "win32":
+        return
+    for uri in ("ms-settings:defaultapps?registeredAppUser=CaretZip", "ms-settings:defaultapps"):
+        try:
+            os.startfile(uri)
+            break
+        except OSError:
+            continue
+    messagebox.showinfo(APP, "Windows 설정이 열려요.\n\nWindows 11: CaretZip 화면에서 .zip · .7z · .rar 등을 눌러 CaretZip을 고르세요.\n"
+                             "Windows 10: '파일 형식별 기본 앱 선택'에서 .zip 등을 CaretZip으로 바꾸세요.\n\n"
+                             "또는 압축 파일을 오른쪽 클릭 → 연결 프로그램 → 다른 앱 선택 → CaretZip → '항상'을 눌러도 돼요.")
 
 
 def selftest():

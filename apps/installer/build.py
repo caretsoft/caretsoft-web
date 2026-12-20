@@ -73,6 +73,43 @@ def context_menu(app):
         verb(base, "open", f"{n}로 열기", "--open")
     verb("*", "compress", f"{n}로 압축하기", "--compress")
     verb("Directory", "compress", f"{n}로 압축하기", "--compress")
+
+    # '연결 프로그램'과 Windows '기본 앱' 목록에 나오게 등록한다.
+    # Windows 10·11은 프로그램이 몰래 기본 앱을 바꾸지 못하게 막아 두었으므로(UserChoice 보호),
+    # 등록만 하고 설치 끝에 '기본 앱' 설정 화면을 열어 사용자가 고르게 한다.
+    # 단, 아무 프로그램도 연결되지 않은 확장자는 바로 CaretZip으로 연다(NoHandler 검사).
+    pid = f"{n}.Archive"
+    cap = f"Software\\caretsoft\\{n}\\Capabilities"
+    a = "Flags: uninsdeletekey"
+    lines.append(f'Root: HKCU; Subkey: "Software\\Classes\\{pid}"; ValueType: string; ValueName: ""; ValueData: "압축 파일 ({n})"; {a}')
+    lines.append(f'Root: HKCU; Subkey: "Software\\Classes\\{pid}\\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{exe},0"; {a}')
+    lines.append(f'Root: HKCU; Subkey: "Software\\Classes\\{pid}\\shell\\open\\command"; ValueType: string; ValueName: ""; ValueData: """{exe}"" ""%1"""; {a}')
+    app_key = f"Software\\Classes\\Applications\\{n}.exe"
+    lines.append(f'Root: HKCU; Subkey: "{app_key}"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "{n}"; {a}')
+    lines.append(f'Root: HKCU; Subkey: "{app_key}\\shell\\open\\command"; ValueType: string; ValueName: ""; ValueData: """{exe}"" ""%1"""; {a}')
+    lines.append(f'Root: HKCU; Subkey: "{cap}"; ValueType: string; ValueName: "ApplicationName"; ValueData: "{n}"; {a}')
+    lines.append(f'Root: HKCU; Subkey: "{cap}"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "무료 압축 프로그램 (한글 깨짐 자동 해결)"; {a}')
+    lines.append(f'Root: HKCU; Subkey: "Software\\caretsoft\\{n}"; Flags: uninsdeletekeyifempty')
+    lines.append(f'Root: HKCU; Subkey: "Software\\RegisteredApplications"; ValueType: string; ValueName: "{n}"; ValueData: "{cap}"; Flags: uninsdeletevalue')
+    for ext in ARCHIVE_EXTS:
+        lines.append(f'Root: HKCU; Subkey: "Software\\Classes\\{ext}\\OpenWithProgids"; ValueType: string; ValueName: "{pid}"; ValueData: ""; Flags: uninsdeletevalue')
+        lines.append(f'Root: HKCU; Subkey: "{app_key}\\SupportedTypes"; ValueType: string; ValueName: "{ext}"; ValueData: ""; {a}')
+        lines.append(f'Root: HKCU; Subkey: "{cap}\\FileAssociations"; ValueType: string; ValueName: "{ext}"; ValueData: "{pid}"; {a}')
+        lines.append(f'Root: HKCU; Subkey: "Software\\Classes\\{ext}"; ValueType: string; ValueName: ""; ValueData: "{pid}"; Check: NoHandler(\'{ext}\'); Flags: uninsdeletevalue')
+    lines.append("")
+    lines.append("[Code]")
+    lines.append("function NoHandler(Ext: String): Boolean;")
+    lines.append("var V: String;")
+    lines.append("begin")
+    lines.append("  Result := not (RegQueryStringValue(HKCR, Ext, '', V) and (V <> ''));")
+    lines.append("  if Result then Result := not RegKeyExists(HKCU, 'Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\' + Ext + '\\UserChoice');")
+    lines.append("end;")
+    lines.append("")
+    lines.append("[Registry]")
+    run_lines = [f'Filename: "ms-settings:defaultapps?registeredAppUser={n}"; Description: "{n}를 기본 압축 프로그램으로 설정하기 (Windows 설정이 열려요)"; Flags: shellexec postinstall nowait skipifsilent']
+    rpath = os.path.join(WORK, f"{n}_run.iss")
+    os.makedirs(WORK, exist_ok=True)
+    open(rpath, "w", encoding="utf-8-sig").write("\n".join(run_lines) + "\n")
     path = os.path.join(WORK, f"{n}_context.iss")
     os.makedirs(WORK, exist_ok=True)
     open(path, "w", encoding="utf-8-sig").write("\n".join(lines) + "\n")
@@ -124,7 +161,7 @@ def main():
              f"/DAppName={name}", f"/DAppVer={ver}", f"/DAppGuid={app['guid']}", f"/DAppDesc={app['desc']}",
              f"/DIcon={os.path.join(APPS_DIR, app['icon'])}", f"/DSendTo={'1' if app['sendto'] else '0'}",
              f"/DAutoStart={'1' if app['autostart'] else '0'}", f"/DDistDir={os.path.join(DIST, name)}",
-             f"/DOutDir={OUT}", *([f"/DCtxFile={context_menu(app)}"] if app.get("contextmenu") else []),
+             f"/DOutDir={OUT}", *([f"/DCtxFile={context_menu(app)}", f"/DRunFile={os.path.join(WORK, name + '_run.iss')}"] if app.get("contextmenu") else []),
              os.path.join(HERE, "app.iss")])
         setup = os.path.join(OUT, f"{name}_Setup.exe")
         data = open(setup, "rb").read()
