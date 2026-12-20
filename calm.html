@@ -100,7 +100,7 @@ button{font-family:inherit;cursor:pointer}
 <button class="scene" data-scene="waves">🌊 파도</button>
 <button class="scene" data-scene="space">🌌 우주의 고요함</button>
 </div>
-<p class="note">설치 없이 휴대폰·PC에서 바로 돼요. 소리는 이 페이지가 직접 만들어 내고, 음악은 저작권이 풀린 녹음만 써요. <a href="#" id="credOpen">음원 출처</a><br>이어폰을 끼면 더 좋아요. 화면을 누르면 조작 버튼이 나와요.</p>
+<p class="note">설치 없이 휴대폰·PC에서 바로 돼요. 장면은 실제 사진, 소리는 이 페이지가 직접 만들어 내고, 음악은 저작권이 풀린 녹음만 써요. <a href="#" id="credOpen">사진·음원 출처</a><br>이어폰을 끼면 더 좋아요. 화면을 누르면 조작 버튼이 나와요.</p>
 </div>
 
 <div id="top" class="hide"><a href="/calm" id="home">← 처음으로</a><div><button id="fs">전체 화면</button></div></div>
@@ -130,7 +130,9 @@ button{font-family:inherit;cursor:pointer}
 </div>
 
 <div id="credits" class="hide">
-<h3>음원 출처</h3>
+<h3>사진·음원 출처</h3>
+<p>장면 사진은 Unsplash의 무료 사진이에요(Unsplash 라이선스: 상업적 사용 가능, 출처 표시 의무 없음). 사진을 불러오지 못하면 그림으로 바꿔 보여 줘요.</p>
+<ul id="photoList"></ul>
 <p>자연 소리(장작불·파도·싱잉볼·목탁·우주 배경음)는 이 페이지가 브라우저에서 직접 합성해요. 녹음 파일을 쓰지 않아요.</p>
 <p>음악은 위키미디어 공용(Wikimedia Commons)에 올라온 저작권이 풀린 녹음을 그 서버에서 바로 재생해요.</p>
 <ul id="credList"></ul>
@@ -444,6 +446,9 @@ button{font-family:inherit;cursor:pointer}
       g.fillStyle = "#e9dcc4"; g.fillRect(x - 7, y - 20, 14, 46);
       g.fillStyle = "rgba(255,210,120," + (0.8 * f) + ")"; g.beginPath(); g.ellipse(x, y - 30, 5 * f, 11 * f, 0, 0, 6.283); g.fill();
     });
+    drawMoktakText();
+  }
+  function drawMoktakText() {
     var now = performance.now();
     if (now > sNext) {
       var l = SUTRA[sIdx % SUTRA.length];
@@ -454,11 +459,85 @@ button{font-family:inherit;cursor:pointer}
       sIdx++;
     }
   }
+
+  // ---------------- 실제 사진 (Unsplash 무료 라이선스: 상업적 사용 가능, 출처 표시 의무 없음 — 그래도 출처 화면에 밝힘) ----------------
+  var U = "https://images.unsplash.com/";
+  var PHOTOS = {
+    fire: { id: "photo-1470549584009-d347338fc0ff", page: "https://unsplash.com/photos/photography-of-burning-camp-fire-rLm4Wq96h_0", what: "장작불" },
+    bowl: { id: "photo-1593811167562-9cef47bfc4d7", page: "https://unsplash.com/photos/person-holding-singing-bowl-with-incense-VsI_74zRzAo", what: "싱잉볼" },
+    moktak: { id: "photo-1786592873275-22dc406a13ee", page: "https://unsplash.com/photos/statue-and-glowing-lanterns-at-temple-hM2ogJTzJy4", what: "산사의 등 (DOKYUNG KIM)" },
+    waves: { id: "photo-1593923416234-c99746aff9c8", page: "https://unsplash.com/photos/full-moon-over-the-ocean-LIM3_XTo_5w", what: "달 뜬 밤바다" },
+    space: { id: "photo-1538370965046-79c0d6907d47", page: "https://unsplash.com/photos/milky-way-galaxy-wallpaper-fUnfEz3VLv4", what: "은하수" }
+  };
+  var IMG = {};
+  function loadPhoto(k) {
+    if (IMG[k]) return;
+    var im = new Image(), w = Math.min(2400, Math.round(Math.max(innerWidth, innerHeight) * Math.min(devicePixelRatio || 1, 2)));
+    im.crossOrigin = "anonymous"; im.decoding = "async";
+    im.onload = function () { im.ok = true; };
+    im.src = U + PHOTOS[k].id + "?auto=format&fit=crop&q=72&w=" + w;
+    IMG[k] = im;
+  }
+  function drawPhoto(im, t, zoomSpeed) {
+    var z = 1.06 + 0.06 * Math.sin(t * (zoomSpeed || 0.02));
+    var r = Math.max(W / im.naturalWidth, H / im.naturalHeight) * z, iw = im.naturalWidth * r, ih = im.naturalHeight * r;
+    g.drawImage(im, (W - iw) / 2 + Math.sin(t * 0.013) * 12, (H - ih) / 2 + Math.cos(t * 0.011) * 8, iw, ih);
+  }
+  function shade(a) { g.fillStyle = "rgba(4,4,6," + a + ")"; g.fillRect(0, 0, W, H); }
+  var OVER = {
+    fire: function (t, im) {
+      drawPhoto(im, t, 0.015);
+      var fl = 0.5 + 0.5 * Math.sin(t * 7.3) * Math.sin(t * 3.1 + 1);
+      shade(0.18 + 0.1 * (1 - fl));
+      var gr = g.createRadialGradient(W / 2, H * 0.62, 0, W / 2, H * 0.62, Math.max(W, H) * 0.6);
+      gr.addColorStop(0, "rgba(255,140,40," + (0.08 + 0.1 * fl) + ")"); gr.addColorStop(1, "rgba(255,140,40,0)");
+      g.globalCompositeOperation = "lighter"; g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      if (Math.random() < 0.35) embers.push({ x: W / 2 + rnd(-0.18, 0.18) * W, y: H * 0.7, vx: rnd(-0.5, 0.5), vy: -rnd(1.2, 2.6), life: 1 });
+      for (var j = embers.length - 1; j >= 0; j--) {
+        var e = embers[j]; e.x += e.vx + Math.sin(t * 3 + j) * 0.4; e.y += e.vy; e.life -= 0.005;
+        if (e.life <= 0) { embers.splice(j, 1); continue; }
+        g.fillStyle = "rgba(255,190,110," + e.life + ")"; g.fillRect(e.x, e.y, 2, 2);
+      }
+      g.globalCompositeOperation = "source-over";
+    },
+    waves: function (t, im) {
+      drawPhoto(im, t, 0.02);
+      var swell = (Math.sin(t * 0.085 * 6.283) + 1) / 2;
+      shade(0.22 + 0.08 * (1 - swell));
+      for (var r = 0; r < 26; r++) { g.fillStyle = "rgba(255,244,214," + (0.05 * (0.5 + 0.5 * Math.sin(t * 1.7 + r * 1.3))) + ")"; g.fillRect(rnd(0.3, 0.7) * W, H * (0.62 + r * 0.012), rnd(20, 70), 1.5); }
+    },
+    space: function (t, im) {
+      drawPhoto(im, t, 0.01);
+      shade(0.12);
+      for (var i = 0; i < 120; i++) { var s0 = stars[i], b = (0.5 + 0.5 * Math.sin(t * (0.6 + s0.z) + s0.tw)) * s0.z; g.fillStyle = "rgba(230,236,255," + b * 0.8 + ")"; g.fillRect(s0.x * W, s0.y * H, 1.4, 1.4); }
+      if (!shoot && Math.random() < 0.002) shoot = { x: rnd(0, W), y: rnd(0, H * 0.5), vx: rnd(4, 7), vy: rnd(1.5, 3), life: 1 };
+      if (shoot) { g.strokeStyle = "rgba(255,255,255," + shoot.life * 0.8 + ")"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(shoot.x, shoot.y); g.lineTo(shoot.x - shoot.vx * 14, shoot.y - shoot.vy * 14); g.stroke(); shoot.x += shoot.vx; shoot.y += shoot.vy; shoot.life -= 0.02; if (shoot.life <= 0) shoot = null; }
+    },
+    bowl: function (t, im) {
+      drawPhoto(im, t, 0.015);
+      shade(0.5);
+      var cx = W / 2, cy = H * 0.5, s = Math.min(W, H) / 700, now = performance.now();
+      for (var i = ripples.length - 1; i >= 0; i--) {
+        var age = (now - ripples[i].t) / 1000; if (age > 12) { ripples.splice(i, 1); continue; }
+        for (var k = 0; k < 3; k++) { var rr0 = (age * 45 + k * 60) * s; g.strokeStyle = "rgba(255,220,160," + Math.max(0, 0.4 - age * 0.033 - k * 0.1) + ")"; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, rr0, 0, 6.283); g.stroke(); }
+      }
+      var ph = ((now - breathStart) / 1000) % 10, k2 = ph < 4 ? ph / 4 : 1 - (ph - 4) / 6, ease = 0.5 - 0.5 * Math.cos(k2 * Math.PI), rr = (70 + 90 * ease) * s;
+      var gl = g.createRadialGradient(cx, cy, 0, cx, cy, rr * 1.8); gl.addColorStop(0, "rgba(255,214,150,.18)"); gl.addColorStop(1, "rgba(255,214,150,0)");
+      g.fillStyle = gl; g.fillRect(0, 0, W, H); g.strokeStyle = "rgba(255,230,190,.7)"; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, rr, 0, 6.283); g.stroke();
+      $("gBig").textContent = ph < 4 ? "들이쉬고" : "내쉬고"; $("gSmall").textContent = ph < 4 ? "코로 천천히, 넷까지" : "입으로 길게, 여섯까지";
+    },
+    moktak: function (t, im) {
+      drawPhoto(im, t, 0.012);
+      var fl = 0.5 + 0.5 * Math.sin(t * 9) * Math.sin(t * 4.3);
+      shade(0.55 - 0.05 * fl);
+      drawMoktakText();
+    }
+  };
   var DRAW = { fire: drawFire, waves: drawWaves, space: drawSpace, bowl: drawBowl, moktak: drawMoktak };
   var raf = 0;
   function loop(now) {
     var t = (now - t0) / 1000;
-    if (st.scene) DRAW[st.scene](t);
+    if (st.scene) { var im = IMG[st.scene]; if (im && im.ok) OVER[st.scene](t, im); else DRAW[st.scene](t); }
     if (st.timerEnd) {
       var left = st.timerEnd - Date.now();
       if (left <= 0) finish();
@@ -480,12 +559,13 @@ button{font-family:inherit;cursor:pointer}
     setScene(scene);
     playTrack();
     keepAwake(); poke();
+    setTimeout(function () { Object.keys(PHOTOS).forEach(loadPhoto); }, 4000);
     try { history.replaceState(null, "", "/calm#" + scene); } catch (e) {}
     hit("start_" + scene);
   }
   function setScene(scene) {
     stopSound(); if (master) master.gain.value = 1;
-    st.scene = scene; init(); ripples = []; sIdx = 0; sNext = 0;
+    st.scene = scene; init(); ripples = []; sIdx = 0; sNext = 0; loadPhoto(scene);
     $("nowScene").textContent = SCENES[scene];
     $("guide").classList.toggle("hide", scene !== "bowl");
     $("sutra").classList.toggle("hide", scene !== "moktak");
@@ -531,6 +611,7 @@ button{font-family:inherit;cursor:pointer}
   ["pointermove", "pointerdown", "keydown"].forEach(function (ev) { addEventListener(ev, function () { if (st.started) poke(); }); });
   // 음원 출처
   $("credList").innerHTML = Object.keys(T).map(function (k) { var t = T[k]; return '<li>' + t.title + " · 연주 " + t.by + " · " + t.lic + ' · <a href="' + t.page + '" target="_blank" rel="noopener">출처</a></li>'; }).join("");
+  $("photoList").innerHTML = Object.keys(PHOTOS).map(function (k) { return "<li>" + SCENES[k] + " · " + PHOTOS[k].what + ' · <a href="' + PHOTOS[k].page + '" target="_blank" rel="noopener">Unsplash</a></li>'; }).join("");
   $("credOpen").onclick = function (e) { e.preventDefault(); $("credits").classList.remove("hide"); };
   $("credClose").onclick = function () { $("credits").classList.add("hide"); };
   function hit(ev) { try { navigator.sendBeacon && navigator.sendBeacon("/api/hit", JSON.stringify({ p: "/calm/" + ev, q: "", r: "" })); } catch (e) {} }
