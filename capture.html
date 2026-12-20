@@ -27,6 +27,7 @@
 {"@type":"Question","name":"단축키를 바꿀 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. 홈 화면 오른쪽 위 [단축키 바꾸기]에서 모든 단축키를 원하는 키로 바꾸거나 끌 수 있어요."}}]}]}
 </script>
 <script src="os.js"></script>
+<script src="aff.js" defer></script>
 <style>
 :root{--ink:#121417;--sub:#3f454e;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#12b886;--mint-d:#0c8f68;--mint-l:#dff7ee;--warn:#fff4d6}
 *{box-sizing:border-box}
@@ -87,7 +88,7 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 <body>
 <header><div class="in">
 <a href="/"><img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="40"></a>
-<nav><a href="/">프로그램</a><a href="box.html">박스 계산기</a><a href="contact">문의</a><a class="cta" href="#download">무료 다운로드</a></nav>
+<nav><a href="/">프로그램</a><a href="/blog/">블로그</a><a href="box.html">박스 계산기</a><a href="contact">문의</a><a class="cta" href="#download">무료 다운로드</a></nav>
 </div></header>
 
 <div class="layout">
@@ -238,6 +239,7 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 <figure class="narrow"><img src="img/cap_settings.webp" alt="단축키 설정 화면" loading="lazy"><figcaption>안 쓰는 기능은 [끄기], 처음 상태로 돌리려면 [기본값으로].</figcaption></figure>
 <div class="tip"><b>겹치면 알려드려요</b>같은 키를 두 기능에 넣으면 저장할 때 알려줘요. 다른 프로그램이 이미 쓰는 키라면 홈 화면 아래에 "등록 실패"로 표시돼요. 그때는 다른 조합을 골라 주세요.</div>
 
+<div class="aff" data-slot="capture"></div>
 <h2 id="faq"><span class="no">10</span>자주 묻는 질문</h2>
 <details><summary>회사에서 써도 정말 무료인가요?</summary><p>네. 개인, 회사, 공공기관 모두 무료이고 사용 기간이나 기능 제한도 없어요. caretsoft는 친환경 포장재 회사 ㈜칼렛바이오가 운영하고, 프로그램 홈 화면의 작은 배너로 칼렛스토어를 알리는 방식으로 운영해요.</p></details>
 <details><summary>캡처한 이미지가 인터넷으로 전송되나요?</summary><p>아니요. 캡처, 편집, 글자 인식은 모두 내 PC 안에서만 처리돼요. 설정에서 켜 둔 경우에만 설치 수와 버전 같은 익명 통계를 하루 한 번 보내고, 이것도 설정에서 끌 수 있어요.</p></details>
@@ -260,5 +262,6 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 서울특별시 영등포구 선유서로25길 28, 10층 1001·1002호 (영등포 디스테이트) · © 2026 caretsoft<br>
 <a href="terms">이용약관</a> · <a href="privacy"><b>개인정보처리방침</b></a> · <a href="licenses">오픈소스 라이선스</a>
 </footer>
+<script src="/hit.js" defer></script>
 </body>
 </html>

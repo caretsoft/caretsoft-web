@@ -30,6 +30,10 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS inquiries (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, kind TEXT, name TEXT, company TEXT,
      email TEXT, phone TEXT, budget TEXT, due TEXT, platform TEXT, body TEXT, lang TEXT, country TEXT, status TEXT, memo TEXT)`,
   `CREATE TABLE IF NOT EXISTS contact_rate (ip TEXT, ts INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS aff_items (id INTEGER PRIMARY KEY AUTOINCREMENT, slot TEXT, title TEXT, reason TEXT, url TEXT,
+     img TEXT, sort INTEGER DEFAULT 0, enabled INTEGER DEFAULT 1, start TEXT, end TEXT, created INTEGER, updated INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS aff_clicks (ts INTEGER, day TEXT, item INTEGER, slot TEXT, country TEXT)`,
+  `CREATE INDEX IF NOT EXISTS aff_clicks_day ON aff_clicks (day)`,
 ];
 const RELEASE = "https://github.com/caretsoft/caretsoft-web/releases/latest/download/";
 const SLUG = { caretcapture: "CaretCapture", capture: "CaretCapture", caretimage: "CaretImage", image: "CaretImage",
@@ -39,7 +43,8 @@ let schemaReady = false;
 async function db(env) {
   if (!env.DB) throw new HttpError(503, "데이터베이스(D1)가 아직 연결되지 않았어요.");
   if (!schemaReady) {
-    await env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s)));
+    await env.DB.batch([...SCHEMA, ...BLOG_SCHEMA, ...ANALYTICS_SCHEMA].map((s) => env.DB.prepare(s)));
+    await migrate(env.DB);
     schemaReady = true;
   }
   return env.DB;
@@ -59,6 +64,8 @@ const today = (d = new Date()) => new Date(d.getTime() + 9 * 3600e3).toISOString
 const clip = (s, n) => String(s ?? "").slice(0, n);
 
 import { indexNowRun } from './indexnow.js';
+import { ANALYTICS_SCHEMA, migrate, hit, visit, analyticsAdmin } from './analytics.js';
+import { BLOG_SCHEMA, blogRoute, blogAdmin, latestJson, sitemapXml, rssXml } from './blog.js';
 
 export default {
   async fetch(req, env, ctx) {
@@ -70,6 +77,20 @@ export default {
       if (p.startsWith("/api/go/")) return await go(req, env, ctx, decodeURIComponent(p.slice(8)));
       if (p.startsWith("/api/banner/")) return await bannerImage(env, p.slice(12));
       if (p === "/api/contact") return await contact(req, env);
+      if (p === "/api/aff") return await affList(req, env);
+      if (p === "/api/hit") return env.DB ? await hit(req, env, await db(env)) : new Response(null, { status: 204 });
+      if (p === "/api/blog/latest") { if (env.DB) await db(env); return await latestJson(env); }
+      if (p === "/blog" || p.startsWith("/blog/")) {
+        if (env.DB) await db(env);
+        const r = await blogRoute(req, env, ctx, p);
+        if (r) return r;
+      }
+      if (p === "/sitemap.xml" || p === "/rss.xml") {
+        if (env.DB) await db(env);
+        const xml = p === "/rss.xml" ? await rssXml(env, url.origin) : await sitemapXml(env, url.origin);
+        return new Response(xml, { headers: { "content-type": p === "/rss.xml" ? "application/rss+xml; charset=utf-8" : "application/xml; charset=utf-8", "cache-control": "public, max-age=600" } });
+      }
+      if (p === "/api/aff/click") return await affClick(req, env);
       if (p.startsWith("/download/")) return await download(req, env, ctx, p.slice(10).replace(/\/$/, "").toLowerCase());
       if (p.startsWith("/admin/api/")) return await admin(req, env, p.slice(11));
       if (p === "/admin" || p === "/admin/") {
@@ -188,8 +209,8 @@ async function safeEqual(a, b, key) {
   return r === 0;
 }
 
-async function makeToken(env) {
-  const payload = b64u(enc.encode(JSON.stringify({ sub: adminId(env), exp: Date.now() + SESSION_HOURS * 3600e3 })));
+async function makeToken(env, role = "admin") {
+  const payload = b64u(enc.encode(JSON.stringify({ sub: role === "blog" ? blogId(env) : adminId(env), role, exp: Date.now() + SESSION_HOURS * 3600e3 })));
   return payload + "." + (await hmac(env.ADMIN_KEY, "session:" + payload));
 }
 
@@ -203,14 +224,30 @@ async function checkToken(req, env) {
   }
   const data = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
   if (data.exp < Date.now()) throw new HttpError(401, "로그인 시간이 지났어요. 다시 로그인해 주세요.");
+  return data.role === "blog" ? "blog" : "admin";
 }
 
 const adminId = (env) => env.ADMIN_ID || "idoo21c";
+// 블로그 작성자(피클) 계정: 비밀 값 BLOG_KEY가 있을 때만 로그인 가능. '블로그' 탭과 사진 올리기만 쓸 수 있다.
+const blogId = (env) => env.BLOG_ID || "pickle";
 
 async function admin(req, env, route) {
   if (!env.ADMIN_KEY) throw new HttpError(503, "관리자 비밀번호(ADMIN_KEY)가 아직 설정되지 않았어요.");
   if (route === "login" && req.method === "POST") return login(req, env);
-  await checkToken(req, env);
+  const role = await checkToken(req, env);
+  if (route === "me") return json({ role });
+  if (route === "blog" || route.startsWith("blog/")) {
+    await db(env);
+    const r = await blogAdmin(req, env, route, role, HttpError, json);
+    if (r) return r;
+    throw new HttpError(404, "없는 기능이에요.");
+  }
+  if (route === "banner/image" && req.method === "POST") return uploadImage(req, env);
+  if (role !== "admin") throw new HttpError(403, "블로그 작성자 계정은 블로그만 쓸 수 있어요.");
+  if (route === "analytics" || route.startsWith("analytics/")) {
+    const r = await analyticsAdmin(req, env, route, await db(env), json);
+    if (r) return r;
+  }
   if (route === "stats" && req.method === "GET") return stats(req, env);
   if (route === "config" && req.method === "GET") return getConfig(req, env);
   if (route === "config" && req.method === "PUT") return putConfig(req, env);
@@ -222,6 +259,9 @@ async function admin(req, env, route) {
   if (route === "banner/nanobanana" && req.method === "POST") return nanoBanana(req, env);
   if (route === "inquiries" && req.method === "GET") return listInquiries(env);
   if (route === "inquiries" && req.method === "PUT") return updateInquiry(req, env);
+  if (route === "aff" && req.method === "GET") return affAdminList(env);
+  if (route === "aff" && req.method === "POST") return affSave(req, env);
+  if (route === "aff" && req.method === "DELETE") return affDelete(req, env);
   throw new HttpError(404, "없는 기능이에요.");
 }
 
@@ -235,7 +275,9 @@ async function login(req, env) {
   try { b = await req.json(); } catch { /* 빈 요청 */ }
   const okId = await safeEqual(String(b.id || ""), adminId(env), env.ADMIN_KEY);
   const okPw = await safeEqual(String(b.password || ""), env.ADMIN_KEY, env.ADMIN_KEY);
-  if (!(okId && okPw)) {
+  const blogOk = !!env.BLOG_KEY && env.BLOG_KEY.length >= 12 &&
+    (await safeEqual(String(b.id || ""), blogId(env), env.ADMIN_KEY)) && (await safeEqual(String(b.password || ""), env.BLOG_KEY, env.ADMIN_KEY));
+  if (!(okId && okPw) && !blogOk) {
     await d.batch([
       d.prepare("INSERT INTO login_fail VALUES (?,?)").bind(ip, Date.now()),
       d.prepare("DELETE FROM login_fail WHERE ts<?").bind(Date.now() - 86400e3),
@@ -244,9 +286,10 @@ async function login(req, env) {
   }
   await d.batch([
     d.prepare("DELETE FROM login_fail WHERE ip=?").bind(ip),
-    d.prepare("INSERT INTO audit VALUES (?,?,?)").bind(Date.now(), "login", req.cf?.country || ""),
+    d.prepare("INSERT INTO audit VALUES (?,?,?)").bind(Date.now(), "login", (blogOk && !(okId && okPw) ? "블로그 작성자 · " : "") + (req.cf?.country || "")),
   ]);
-  return json({ token: await makeToken(env), hours: SESSION_HOURS });
+  const role = okId && okPw ? "admin" : "blog";
+  return json({ token: await makeToken(env, role), hours: SESSION_HOURS, role });
 }
 
 function daysBack(n) {
@@ -278,8 +321,9 @@ async function stats(req, env) {
     q("SELECT day, app, COUNT(*) n FROM downloads WHERE day>=? GROUP BY day, app", from),
   ]);
   const inqNew = await d.prepare("SELECT COUNT(*) n FROM inquiries WHERE status='new'").first("n");
+  const aff7 = await d.prepare("SELECT COUNT(*) n FROM aff_clicks WHERE day>=?").bind(d7).first("n");
   return json({ days, dau, installs, versions, events, oses, clicks, clickDay, totals, wau, dl7, dlTotal, dlDay,
-    inqNew, apps: APPS, today: today() });
+    inqNew, aff7, apps: APPS, today: today() });
 }
 
 async function getConfig(req, env) {
@@ -498,11 +542,18 @@ async function bannerImage(env, name) {
 async function download(req, env, ctx, slug) {
   const app = SLUG[slug];
   if (!app) return Response.redirect(new URL("/", req.url).toString(), 302);
-  const src = clip(new URL(req.url).searchParams.get("from") || (req.headers.get("referer") ? "site" : "direct"), 20);
+  const u = new URL(req.url);
+  const src = clip(u.searchParams.get("from") || u.searchParams.get("utm_source") || (req.headers.get("referer") ? "site" : "direct"), 20);
   if (env.DB) {
     ctx.waitUntil((async () => {
       const d = await db(env);
-      await d.prepare("INSERT INTO downloads VALUES (?,?,?,?,?)").bind(Date.now(), today(), app, src, req.cf?.country || "").run();
+      const v = await visit(req, env);
+      if (v.bot) return; // 검색봇·점검 도구는 세지 않음
+      let ref = "";
+      try { const r = new URL(req.headers.get("referer") || ""); ref = r.hostname.replace(/^www\./, "") === u.hostname.replace(/^www\./, "") ? r.pathname : r.hostname; } catch { /* 없음 */ }
+      await d.prepare(`INSERT INTO downloads (ts, day, app, src, country, hour, ref, medium, campaign, device, os, browser, vid)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(Date.now(), v.day, app, src, v.country, v.hour, clip(ref, 80),
+        clip(u.searchParams.get("utm_medium"), 40), clip(u.searchParams.get("utm_campaign"), 60), v.device, v.os, v.browser, v.vid).run();
     })().catch((e) => console.error(e)));
   }
   return Response.redirect(RELEASE + `${app}_Setup.exe`, 302);
@@ -593,4 +644,87 @@ Do not add logos, prices, discounts, numbers, people or any words other than the
   const d = await db(env);
   await d.prepare("INSERT INTO audit VALUES (?,?,?)").bind(Date.now(), "nanobanana", `${model} · ${v.headline}`).run();
   return json({ image: `data:${data.mimeType || data.mime_type || "image/png"};base64,${data.data}`, model });
+}
+
+// ---------------------------------------------------------------------------
+// 쿠팡파트너스 제휴 상품 (사이트 '함께 쓰면 좋은 제품' 카드)
+//  - 자리(slot)별로 최대 3개, 켜짐 + 기간 안의 것만 보인다. 링크는 쿠팡파트너스 주소만.
+//  - 카드 링크는 쿠팡 링크 그대로(중간 경유 없음). 클릭은 /api/aff/click 으로 따로 센다.
+// ---------------------------------------------------------------------------
+const AFF_SLOTS = { capture: "캡처 사용법", image: "이미지 사용법", pdf: "PDF 사용법", box: "박스 계산기", home: "홈" };
+const AFF_PER_SLOT = 3;
+const AFF_URL = /^https:\/\/(link\.coupang\.com|coupa\.ng)\/[A-Za-z0-9/_\-?=&.%]+$/;
+const AFF_IMG = /^(\/api\/banner\/[a-z0-9-]{1,60}\.(png|jpg|webp)|https:\/\/[a-z0-9.-]*coupangcdn\.com\/[^\s"'<>]+)$/;
+
+async function affList(req, env) {
+  const slot = new URL(req.url).searchParams.get("slot");
+  if (!AFF_SLOTS[slot] || !env.DB) return json({ items: [] });
+  const t = today();
+  const r = await (await db(env)).prepare(`SELECT id, title, reason, url, img FROM aff_items WHERE slot=? AND enabled=1
+    AND (start IS NULL OR start='' OR start<=?) AND (end IS NULL OR end='' OR end>=?) ORDER BY sort, id LIMIT ?`)
+    .bind(slot, t, t, AFF_PER_SLOT).all();
+  return json({ items: r.results }, 200, { "cache-control": "public, max-age=120" });
+}
+
+async function affClick(req, env) {
+  if (req.method !== "POST") throw new HttpError(405, "POST만 받아요.");
+  let b = {};
+  try { b = JSON.parse(await req.text()); } catch { /* sendBeacon 본문 */ }
+  const id = Number(b.id);
+  if (!Number.isInteger(id) || id < 1) return json({ ok: false });
+  const d = await db(env);
+  const it = await d.prepare("SELECT slot FROM aff_items WHERE id=?").bind(id).first();
+  if (it) await d.prepare("INSERT INTO aff_clicks VALUES (?,?,?,?,?)").bind(Date.now(), today(), id, it.slot, clip(req.cf?.country, 4)).run();
+  return json({ ok: true });
+}
+
+async function affAdminList(env) {
+  const d = await db(env);
+  const d7 = daysBack(7)[0];
+  const [items, c7, call] = await Promise.all([
+    d.prepare("SELECT * FROM aff_items ORDER BY slot, sort, id").all().then((r) => r.results),
+    d.prepare("SELECT item, COUNT(*) n FROM aff_clicks WHERE day>=? GROUP BY item").bind(d7).all().then((r) => r.results),
+    d.prepare("SELECT item, COUNT(*) n FROM aff_clicks GROUP BY item").all().then((r) => r.results),
+  ]);
+  const m7 = Object.fromEntries(c7.map((r) => [r.item, r.n])), ma = Object.fromEntries(call.map((r) => [r.item, r.n]));
+  for (const it of items) { it.c7 = m7[it.id] || 0; it.call = ma[it.id] || 0; }
+  return json({ items, slots: AFF_SLOTS, perSlot: AFF_PER_SLOT, today: today() });
+}
+
+async function affSave(req, env) {
+  const b = await req.json().catch(() => ({}));
+  const slot = String(b.slot || "");
+  if (!AFF_SLOTS[slot]) throw new HttpError(400, "노출 자리를 골라 주세요.");
+  const title = clip(String(b.title || "").trim(), 40), reason = clip(String(b.reason || "").trim(), 60);
+  const url = String(b.url || "").trim(), img = String(b.img || "").trim();
+  if (!title) throw new HttpError(400, "상품 이름을 적어 주세요.");
+  if (!AFF_URL.test(url)) throw new HttpError(400, "쿠팡파트너스 링크(https://link.coupang.com/… 또는 https://coupa.ng/…)만 넣을 수 있어요.");
+  if (!AFF_IMG.test(img)) throw new HttpError(400, "상품 사진을 올리거나 쿠팡 이미지 주소(…coupangcdn.com)를 넣어 주세요.");
+  const date = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(String(s || "")) ? s : "");
+  const start = date(b.start), end = date(b.end);
+  if (start && end && end < start) throw new HttpError(400, "끝나는 날이 시작일보다 빨라요.");
+  const sort = Math.max(0, Math.min(99, Number(b.sort) || 0)), enabled = b.enabled === false ? 0 : 1;
+  const d = await db(env);
+  const now = Date.now();
+  if (b.id) {
+    await d.prepare("UPDATE aff_items SET slot=?, title=?, reason=?, url=?, img=?, sort=?, enabled=?, start=?, end=?, updated=? WHERE id=?")
+      .bind(slot, title, reason, url, img, sort, enabled, start, end, now, Number(b.id)).run();
+  } else {
+    await d.prepare("INSERT INTO aff_items (slot, title, reason, url, img, sort, enabled, start, end, created, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
+      .bind(slot, title, reason, url, img, sort, enabled, start, end, now, now).run();
+  }
+  await d.prepare("INSERT INTO audit VALUES (?,?,?)").bind(now, "aff", `${b.id ? "수정" : "추가"}: ${AFF_SLOTS[slot]} · ${title}`).run();
+  return json({ ok: true });
+}
+
+async function affDelete(req, env) {
+  const id = Number(new URL(req.url).searchParams.get("id"));
+  if (!id) throw new HttpError(400, "지울 상품을 찾지 못했어요.");
+  const d = await db(env);
+  const it = await d.prepare("SELECT title FROM aff_items WHERE id=?").bind(id).first();
+  await d.batch([
+    d.prepare("DELETE FROM aff_items WHERE id=?").bind(id),
+    d.prepare("INSERT INTO audit VALUES (?,?,?)").bind(Date.now(), "aff", `삭제: ${it?.title || id}`),
+  ]);
+  return json({ ok: true });
 }
