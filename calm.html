@@ -470,17 +470,35 @@ button{font-family:inherit;cursor:pointer}
     space: { id: "photo-1538370965046-79c0d6907d47", page: "https://unsplash.com/photos/milky-way-galaxy-wallpaper-fUnfEz3VLv4", what: "은하수" }
   };
   var IMG = {};
+  // 뮤즈가 만든 영상·사진: /calm/media/manifest.json 에 적힌 것만 쓴다 (없으면 Unsplash 사진 → 그림)
+  // 예: {"fire":{"video":"fire.mp4","video_v":"fire-v.mp4","photo":"fire.jpg","credit":"뮤즈 제작"}}
+  var MEDIA = {}, VID = {};
+  fetch("/calm/media/manifest.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (m) { MEDIA = m || {}; if (st.scene) loadPhoto(st.scene); }).catch(function () {});
+  function loadVideo(k) {
+    var m = MEDIA[k]; if (!m || !(m.video || m.video_v) || VID[k]) return;
+    var portrait = innerHeight > innerWidth * 1.1, src = (portrait && m.video_v) || m.video || m.video_v;
+    var v = document.createElement("video"); v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.crossOrigin = "anonymous";
+    v.src = "/calm/media/" + src; v.addEventListener("playing", function () { v.ok = true; }); v.play().catch(function () {});
+    VID[k] = v;
+  }
   function loadPhoto(k) {
+    loadVideo(k);
+    if (MEDIA[k] && MEDIA[k].photo && (!IMG[k] || IMG[k]._unsplash)) {
+      var mi = new Image(); mi.decoding = "async"; mi.onload = function () { mi.ok = true; IMG[k] = mi; }; mi.src = "/calm/media/" + MEDIA[k].photo;
+      if (IMG[k]) return;
+    }
     if (IMG[k]) return;
     var im = new Image(), w = Math.min(2400, Math.round(Math.max(innerWidth, innerHeight) * Math.min(devicePixelRatio || 1, 2)));
     im.crossOrigin = "anonymous"; im.decoding = "async";
     im.onload = function () { im.ok = true; };
     im.src = U + PHOTOS[k].id + "?auto=format&fit=crop&q=72&w=" + w;
+    im._unsplash = true;
     IMG[k] = im;
   }
   function drawPhoto(im, t, zoomSpeed) {
-    var z = 1.06 + 0.06 * Math.sin(t * (zoomSpeed || 0.02));
-    var r = Math.max(W / im.naturalWidth, H / im.naturalHeight) * z, iw = im.naturalWidth * r, ih = im.naturalHeight * r;
+    var nw = im.videoWidth || im.naturalWidth, nh = im.videoHeight || im.naturalHeight;
+    var z = im.videoWidth ? 1.02 : 1.06 + 0.06 * Math.sin(t * (zoomSpeed || 0.02));
+    var r = Math.max(W / nw, H / nh) * z, iw = nw * r, ih = nh * r;
     g.drawImage(im, (W - iw) / 2 + Math.sin(t * 0.013) * 12, (H - ih) / 2 + Math.cos(t * 0.011) * 8, iw, ih);
   }
   function shade(a) { g.fillStyle = "rgba(4,4,6," + a + ")"; g.fillRect(0, 0, W, H); }
@@ -537,7 +555,7 @@ button{font-family:inherit;cursor:pointer}
   var raf = 0;
   function loop(now) {
     var t = (now - t0) / 1000;
-    if (st.scene) { var im = IMG[st.scene]; if (im && im.ok) OVER[st.scene](t, im); else DRAW[st.scene](t); }
+    if (st.scene) { var vd = VID[st.scene], im = IMG[st.scene]; if (vd && vd.ok) OVER[st.scene](t, vd); else if (im && im.ok) OVER[st.scene](t, im); else DRAW[st.scene](t); }
     if (st.timerEnd) {
       var left = st.timerEnd - Date.now();
       if (left <= 0) finish();
@@ -565,7 +583,9 @@ button{font-family:inherit;cursor:pointer}
   }
   function setScene(scene) {
     stopSound(); if (master) master.gain.value = 1;
+    Object.keys(VID).forEach(function (k) { if (k !== scene) try { VID[k].pause(); } catch (e) {} });
     st.scene = scene; init(); ripples = []; sIdx = 0; sNext = 0; loadPhoto(scene);
+    if (VID[scene]) VID[scene].play().catch(function () {});
     $("nowScene").textContent = SCENES[scene];
     $("guide").classList.toggle("hide", scene !== "bowl");
     $("sutra").classList.toggle("hide", scene !== "moktak");
