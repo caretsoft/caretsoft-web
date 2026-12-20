@@ -159,7 +159,7 @@ class Remote:
             with self._lock:
                 self.cfg = data
             _write_json(self.cache_path, data)
-            for b in self.banners():
+            for b in self.banners() + self.banners("side"):
                 self.banner_image(b)  # 미리 받아 두기
             if self.on_change:
                 self.on_change()
@@ -168,11 +168,14 @@ class Remote:
             return False
 
     # --- 배너 ---
-    def banners(self):
+    def banners(self, slot="main"):
+        """slot: "main"(칼렛스토어 등 기본 자리) · "side"(옆 자리, 마이마이미). 원격 배너에 slot이 없으면 main."""
         today = datetime.date.today().isoformat()
         out = []
         for b in (self.cfg.get("banners") or []):
             if not isinstance(b, dict) or not b.get("url") or not b.get("title"):
+                continue
+            if (b.get("slot") or "main") != slot or b.get("enabled") is False:
                 continue
             apps = b.get("apps") or ["*"]
             if "*" not in apps and self.app not in apps:
@@ -182,10 +185,10 @@ class Remote:
             if b.get("end") and today > b["end"]:
                 continue
             out.append(b)
-        return out or list(self.builtin)
+        return out or [b for b in self.builtin if (b.get("slot") or "main") == slot]
 
-    def pick_banner(self, exclude=None):
-        bs = self.banners()
+    def pick_banner(self, exclude=None, slot="main"):
+        bs = self.banners(slot)
         if exclude and len(bs) > 1:
             bs = [b for b in bs if b.get("id") != exclude] or bs
         if not bs:

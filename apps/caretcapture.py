@@ -39,7 +39,7 @@ except Exception:  # pragma: no cover
 
 APP = "CaretCapture"
 BRAND = "caretsoft"
-VERSION = "3.0.0"
+VERSION = "3.0.1"
 IS_WIN = sys.platform == "win32"
 HOME_URL = "https://caretsoft.co.kr"
 
@@ -1813,6 +1813,10 @@ BUILTIN_BANNERS = [
     {"id": "stepfornetzero", "title": "탄소중립을 위한 발자국, 스텝포넷제로",
      "sub": "오늘의 포장 하나로 친환경 한걸음", "image": "banners/stepfornetzero.png",
      "url": "https://www.caretstore.co.kr/search/?garo=&sero=&high=&erange=&search=%EC%8A%A4%ED%85%9D%ED%8F%AC%EB%84%B7%EC%A0%9C%EB%A1%9C", "weight": 1},
+
+    {"id": "mymyme", "slot": "side", "title": "나를 알아가는 지도, 마이마이미",
+     "sub": "사주 × 성향 무료 테스트 · 손금 · 관상 · 신년운세", "image": "banners/mymyme.png",
+     "url": "https://mymyme.app/", "weight": 1},
 ]
 
 
@@ -2363,7 +2367,10 @@ class App:
             return
         for w in box.winfo_children():
             w.destroy()
-        b = self.remote.pick_banner(exclude=(self.banner or {}).get("id") if rotate else None)
+        # 홈 화면이 좁아 한 자리에서 기본 배너 → 기본 배너 → 옆 자리(마이마이미) 순으로 돌린다
+        self._bturn = (getattr(self, "_bturn", -1) + 1) if rotate or getattr(self, "_bturn", None) is None else self._bturn
+        slot = "side" if self._bturn % 3 == 2 else "main"
+        b = self.remote.pick_banner(exclude=(self.banner or {}).get("id") if rotate else None, slot=slot) or self.remote.pick_banner()
         self.banner = b
         if not b:
             return

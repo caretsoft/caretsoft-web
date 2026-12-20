@@ -47,6 +47,10 @@ BUILTIN_BANNERS = [
     {"id": "stepfornetzero", "title": "탄소중립을 위한 발자국, 스텝포넷제로",
      "sub": "오늘의 포장 하나로 친환경 한걸음", "image": "banners/stepfornetzero.png",
      "url": "https://www.caretstore.co.kr/search/?garo=&sero=&high=&erange=&search=%EC%8A%A4%ED%85%9D%ED%8F%AC%EB%84%B7%EC%A0%9C%EB%A1%9C", "weight": 1},
+
+    {"id": "mymyme", "slot": "side", "title": "나를 알아가는 지도, 마이마이미",
+     "sub": "사주 × 성향 무료 테스트 · 손금 · 관상 · 신년운세", "image": "banners/mymyme.png",
+     "url": "https://mymyme.app/", "weight": 1},
 ]
 
 if IS_WIN:
@@ -173,9 +177,10 @@ def app_mark(png, size, fallback_color=None):
 class BannerBox(tk.Frame):
     """칼렛 하우스 배너. 원격 설정(apps.json)의 배너를 쓰고, 없으면 기본 배너. 20초마다 바뀜."""
 
-    def __init__(self, master, remote, height=None, **kw):
+    def __init__(self, master, remote, height=None, slot="main", min_parent=0, **kw):
         super().__init__(master, bg=kw.pop("bg", C["bg"]), **kw)
         self.remote, self.cur, self._job, self._img, self.height = remote, None, None, None, height
+        self.slot, self.min_parent = slot, min_parent  # min_parent: 창이 이보다 좁으면 이 자리는 숨김
         master.bind("<Configure>", self._on_size, add="+")
         self._last_w = 0
         self.after(50, self.show)
@@ -190,8 +195,11 @@ class BannerBox(tk.Frame):
             return
         for w in self.winfo_children():
             w.destroy()
+        if self.min_parent and (self.master.winfo_width() or 0) < self.min_parent:
+            self._schedule()
+            return
         if not keep or not self.cur:
-            self.cur = self.remote.pick_banner(exclude=(self.cur or {}).get("id") if rotate else None)
+            self.cur = self.remote.pick_banner(exclude=(self.cur or {}).get("id") if rotate else None, slot=self.slot)
         b = self.cur
         if not b:
             return
