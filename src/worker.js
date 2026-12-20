@@ -30,6 +30,10 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS inquiries (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, kind TEXT, name TEXT, company TEXT,
      email TEXT, phone TEXT, budget TEXT, due TEXT, platform TEXT, body TEXT, lang TEXT, country TEXT, status TEXT, memo TEXT)`,
   `CREATE TABLE IF NOT EXISTS contact_rate (ip TEXT, ts INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS aff_items (id INTEGER PRIMARY KEY AUTOINCREMENT, slot TEXT, title TEXT, reason TEXT, url TEXT,
+     img TEXT, sort INTEGER DEFAULT 0, enabled INTEGER DEFAULT 1, start TEXT, end TEXT, created INTEGER, updated INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS aff_clicks (ts INTEGER, day TEXT, item INTEGER, slot TEXT, country TEXT)`,
+  `CREATE INDEX IF NOT EXISTS aff_clicks_day ON aff_clicks (day)`,
 ];
 const RELEASE = "https://github.com/caretsoft/caretsoft-web/releases/latest/download/";
 const SLUG = { caretcapture: "CaretCapture", capture: "CaretCapture", caretimage: "CaretImage", image: "CaretImage",
@@ -70,6 +74,8 @@ export default {
       if (p.startsWith("/api/go/")) return await go(req, env, ctx, decodeURIComponent(p.slice(8)));
       if (p.startsWith("/api/banner/")) return await bannerImage(env, p.slice(12));
       if (p === "/api/contact") return await contact(req, env);
+      if (p === "/api/aff") return await affList(req, env);
+      if (p === "/api/aff/click") return await affClick(req, env);
       if (p.startsWith("/download/")) return await download(req, env, ctx, p.slice(10).replace(/\/$/, "").toLowerCase());
       if (p.startsWith("/admin/api/")) return await admin(req, env, p.slice(11));
       if (p === "/admin" || p === "/admin/") {
@@ -222,6 +228,9 @@ async function admin(req, env, route) {
   if (route === "banner/nanobanana" && req.method === "POST") return nanoBanana(req, env);
   if (route === "inquiries" && req.method === "GET") return listInquiries(env);
   if (route === "inquiries" && req.method === "PUT") return updateInquiry(req, env);
+  if (route === "aff" && req.method === "GET") return affAdminList(env);
+  if (route === "aff" && req.method === "POST") return affSave(req, env);
+  if (route === "aff" && req.method === "DELETE") return affDelete(req, env);
   throw new HttpError(404, "없는 기능이에요.");
 }
 
@@ -278,8 +287,9 @@ async function stats(req, env) {
     q("SELECT day, app, COUNT(*) n FROM downloads WHERE day>=? GROUP BY day, app", from),
   ]);
   const inqNew = await d.prepare("SELECT COUNT(*) n FROM inquiries WHERE status='new'").first("n");
+  const aff7 = await d.prepare("SELECT COUNT(*) n FROM aff_clicks WHERE day>=?").bind(d7).first("n");
   return json({ days, dau, installs, versions, events, oses, clicks, clickDay, totals, wau, dl7, dlTotal, dlDay,
-    inqNew, apps: APPS, today: today() });
+    inqNew, aff7, apps: APPS, today: today() });
 }
 
 async function getConfig(req, env) {
@@ -593,4 +603,87 @@ Do not add logos, prices, discounts, numbers, people or any words other than the
   const d = await db(env);
   await d.prepare("INSERT INTO audit VALUES (?,?,?)").bind(Date.now(), "nanobanana", `${model} · ${v.headline}`).run();
   return json({ image: `data:${data.mimeType || data.mime_type || "image/png"};base64,${data.data}`, model });
+}
+
+// ---------------------------------------------------------------------------
+// 쿠팡파트너스 제휴 상품 (사이트 '함께 쓰면 좋은 제품' 카드)
+//  - 자리(slot)별로 최대 3개, 켜짐 + 기간 안의 것만 보인다. 링크는 쿠팡파트너스 주소만.
+//  - 카드 링크는 쿠팡 링크 그대로(중간 경유 없음). 클릭은 /api/aff/click 으로 따로 센다.
+// ---------------------------------------------------------------------------
+const AFF_SLOTS = { capture: "캡처 사용법", image: "이미지 사용법", pdf: "PDF 사용법", box: "박스 계산기", home: "홈" };
+const AFF_PER_SLOT = 3;
+const AFF_URL = /^https:\/\/(link\.coupang\.com|coupa\.ng)\/[A-Za-z0-9/_\-?=&.%]+$/;
+const AFF_IMG = /^(\/api\/banner\/[a-z0-9-]{1,60}\.(png|jpg|webp)|https:\/\/[a-z0-9.-]*coupangcdn\.com\/[^\s"'<>]+)$/;
+
+async function affList(req, env) {
+  const slot = new URL(req.url).searchParams.get("slot");
+  if (!AFF_SLOTS[slot] || !env.DB) return json({ items: [] });
+  const t = today();
+  const r = await (await db(env)).prepare(`SELECT id, title, reason, url, img FROM aff_items WHERE slot=? AND enabled=1
+    AND (start IS NULL OR start='' OR start<=?) AND (end IS NULL OR end='' OR end>=?) ORDER BY sort, id LIMIT ?`)
+    .bind(slot, t, t, AFF_PER_SLOT).all();
+  return json({ items: r.results }, 200, { "cache-control": "public, max-age=120" });
+}
+
+async function affClick(req, env) {
+  if (req.method !== "POST") throw new HttpError(405, "POST만 받아요.");
+  let b = {};
+  try { b = JSON.parse(await req.text()); } catch { /* sendBeacon 본문 */ }
+  const id = Number(b.id);
+  if (!Number.isInteger(id) || id < 1) return json({ ok: false });
+  const d = await db(env);
+  const it = await d.prepare("SELECT slot FROM aff_items WHERE id=?").bind(id).first();
+  if (it) await d.prepare("INSERT INTO aff_clicks VALUES (?,?,?,?,?)").bind(Date.now(), today(), id, it.slot, clip(req.cf?.country, 4)).run();
+  return json({ ok: true });
+}
+
+async function affAdminList(env) {
+  const d = await db(env);
+  const d7 = daysBack(7)[0];
+  const [items, c7, call] = await Promise.all([
+    d.prepare("SELECT * FROM aff_items ORDER BY slot, sort, id").all().then((r) => r.results),
+    d.prepare("SELECT item, COUNT(*) n FROM aff_clicks WHERE day>=? GROUP BY item").bind(d7).all().then((r) => r.results),
+    d.prepare("SELECT item, COUNT(*) n FROM aff_clicks GROUP BY item").all().then((r) => r.results),
+  ]);
+  const m7 = Object.fromEntries(c7.map((r) => [r.item, r.n])), ma = Object.fromEntries(call.map((r) => [r.item, r.n]));
+  for (const it of items) { it.c7 = m7[it.id] || 0; it.call = ma[it.id] || 0; }
+  return json({ items, slots: AFF_SLOTS, perSlot: AFF_PER_SLOT, today: today() });
+}
+
+async function affSave(req, env) {
+  const b = await req.json().catch(() => ({}));
+  const slot = String(b.slot || "");
+  if (!AFF_SLOTS[slot]) throw new HttpError(400, "노출 자리를 골라 주세요.");
+  const title = clip(String(b.title || "").trim(), 40), reason = clip(String(b.reason || "").trim(), 60);
+  const url = String(b.url || "").trim(), img = String(b.img || "").trim();
+  if (!title) throw new HttpError(400, "상품 이름을 적어 주세요.");
+  if (!AFF_URL.test(url)) throw new HttpError(400, "쿠팡파트너스 링크(https://link.coupang.com/… 또는 https://coupa.ng/…)만 넣을 수 있어요.");
+  if (!AFF_IMG.test(img)) throw new HttpError(400, "상품 사진을 올리거나 쿠팡 이미지 주소(…coupangcdn.com)를 넣어 주세요.");
+  const date = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(String(s || "")) ? s : "");
+  const start = date(b.start), end = date(b.end);
+  if (start && end && end < start) throw new HttpError(400, "끝나는 날이 시작일보다 빨라요.");
+  const sort = Math.max(0, Math.min(99, Number(b.sort) || 0)), enabled = b.enabled === false ? 0 : 1;
+  const d = await db(env);
+  const now = Date.now();
+  if (b.id) {
+    await d.prepare("UPDATE aff_items SET slot=?, title=?, reason=?, url=?, img=?, sort=?, enabled=?, start=?, end=?, updated=? WHERE id=?")
+      .bind(slot, title, reason, url, img, sort, enabled, start, end, now, Number(b.id)).run();
+  } else {
+    await d.prepare("INSERT INTO aff_items (slot, title, reason, url, img, sort, enabled, start, end, created, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
+      .bind(slot, title, reason, url, img, sort, enabled, start, end, now, now).run();
+  }
+  await d.prepare("INSERT INTO audit VALUES (?,?,?)").bind(now, "aff", `${b.id ? "수정" : "추가"}: ${AFF_SLOTS[slot]} · ${title}`).run();
+  return json({ ok: true });
+}
+
+async function affDelete(req, env) {
+  const id = Number(new URL(req.url).searchParams.get("id"));
+  if (!id) throw new HttpError(400, "지울 상품을 찾지 못했어요.");
+  const d = await db(env);
+  const it = await d.prepare("SELECT title FROM aff_items WHERE id=?").bind(id).first();
+  await d.batch([
+    d.prepare("DELETE FROM aff_items WHERE id=?").bind(id),
+    d.prepare("INSERT INTO audit VALUES (?,?,?)").bind(Date.now(), "aff", `삭제: ${it?.title || id}`),
+  ]);
+  return json({ ok: true });
 }

@@ -103,6 +103,7 @@ svg text{font-family:inherit}
 <nav>
 <a data-tab="dash" class="on">대시보드</a>
 <a data-tab="banners">배너</a>
+<a data-tab="aff">쿠팡 상품</a>
 <a data-tab="versions">버전 · 공지</a>
 <a data-tab="inq">문의 <span class="pill on hide" id="inqBadge"></span></a>
 <a data-tab="log">기록</a>
@@ -135,6 +136,37 @@ svg text{font-family:inherit}
 <div id="bannerList"></div>
 <button class="btn g" id="addBanner">＋ 배너 추가</button>
 <div class="bar"><button class="btn p" id="saveBanners">저장</button><span class="sub" style="margin:0">연결 주소는 caretstore.co.kr만 가능 · 클릭은 자동으로 세요</span></div>
+</section>
+
+<!-- 쿠팡파트너스 -->
+<section data-page="aff" class="hide">
+<h2>쿠팡 상품 (쿠팡파트너스)</h2>
+<p class="sub">사이트의 '함께 쓰면 좋은 제품' 카드예요. 자리마다 켜진 상품 중 순서가 앞선 <b>3개</b>까지 보여요. 하나도 없으면 그 자리는 통째로 숨어요. 저장하면 2분 안에 사이트에 반영돼요.</p>
+<div class="note">링크는 쿠팡파트너스에서 만든 <b>link.coupang.com</b> 또는 <b>coupa.ng</b> 주소만 받아요. 대가성 문구는 카드 위에 자동으로 붙어요. 칼렛스토어가 파는 상품(박스·테이프·완충재·택배봉투)은 넣지 마세요.</div>
+<div id="affList"></div>
+<div class="card" id="affForm" style="margin-top:14px">
+<h3 id="affFormTitle">상품 추가</h3>
+<div class="row r4">
+<div><label>노출 자리</label><select id="aSlot"></select></div>
+<div style="grid-column:span 2"><label>상품 이름 (40자, 카드 제목)</label><input type="text" id="aTitle" maxlength="40" placeholder="예: 27인치 모니터암 싱글"></div>
+<div><label>순서 (작을수록 앞)</label><input type="number" id="aSort" min="0" max="99" value="0"></div>
+</div>
+<div class="row r2">
+<div><label>추천 이유 한 줄 (60자, 사실만)</label><input type="text" id="aReason" maxlength="60" placeholder="예: 캡처하며 보던 화면을 옆 모니터에 띄워 두세요"></div>
+<div><label>쿠팡파트너스 링크</label><input type="url" id="aUrl" placeholder="https://link.coupang.com/a/…"></div>
+</div>
+<div class="row r3" style="align-items:end">
+<div><label>상품 사진 (파일 올리기 또는 쿠팡 이미지 주소)</label><input type="url" id="aImg" placeholder="https://…coupangcdn.com/… 또는 파일 선택"></div>
+<div><label>&nbsp;</label><label class="btn g" style="margin:0;cursor:pointer">사진 파일 고르기<input type="file" id="aFile" accept="image/png,image/jpeg,image/webp" class="hide"></label></div>
+<div style="display:flex;gap:10px;align-items:center"><img id="aPrev" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:8px;background:#f4f5f3;border:1px solid var(--line)"><span class="muted">카드에는 정사각형으로 보여요</span></div>
+</div>
+<div class="row r3">
+<div><label>시작일 (선택)</label><input type="date" id="aStart"></div>
+<div><label>끝나는 날 (선택, 지나면 자동으로 내려가요)</label><input type="date" id="aEnd"></div>
+<div><label>&nbsp;</label><span class="chk"><input type="checkbox" id="aOn" checked> 켜기</span></div>
+</div>
+<div class="dtools"><button class="btn p" id="aSave">저장</button><button class="btn g hide" id="aCancel">새로 추가로 돌아가기</button></div>
+</div>
 </section>
 
 <!-- 버전 · 공지 -->
@@ -214,6 +246,7 @@ function show(tab) {
   if (tab === "banners" || tab === "versions") loadConfig();
   if (tab === "log") loadLog();
   if (tab === "inq") loadInq();
+  if (tab === "aff") loadAff();
 }
 
 async function start() {
@@ -241,7 +274,7 @@ async function loadStats() {
     ["오늘 사용자", todayDau, perApp(s.dau.filter((r) => r.day === s.today))],
     ["최근 7일 사용자", wau, perApp(s.wau)],
     ["누적 설치 (처음 실행)", total, `최근 7일 새로 ${fmt(new7)}`],
-    ["배너 클릭 (7일)", clicks7, wau ? `사용자 100명당 ${(clicks7 / wau * 100).toFixed(1)}회` : "아직 사용자 없음"],
+    ["배너 클릭 (7일)", clicks7, `쿠팡 상품 클릭 ${fmt(s.aff7 || 0)}` + (wau ? ` · 사용자 100명당 배너 ${(clicks7 / wau * 100).toFixed(1)}회` : "")],
   ].map(([l, v, sub]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${fmt(v)}</div><div class="s">${esc(sub)}</div></div>`).join("");
   $("#legend").innerHTML = APPS.map((a) => `<span><i style="background:${COLORS[a]}"></i>${a}</span>`).join("");
   $("#chart").innerHTML = lineChart(s.days, APPS.map((a) => ({ name: a, color: HEX[a], values: s.days.map((d) => (s.dau.find((r) => r.day === d && r.app === a) || {}).n || 0) })));
@@ -728,11 +761,76 @@ ${x.kind === "dev" || x.kind === "b2b" ? `<div class="muted" style="margin-top:4
   });
 }
 
+// --- 쿠팡 상품 ---
+let AFF = { items: [], slots: {} }, AFF_EDIT = null;
+async function loadAff() {
+  try { AFF = await api("aff"); } catch (e) { toast(e.message); return; }
+  $("#aSlot").innerHTML = Object.entries(AFF.slots).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+  renderAff(); if (!AFF_EDIT) resetAffForm();
+}
+function affLive(x) {
+  if (!x.enabled) return ["꺼짐", "off"];
+  if (x.start && x.start > AFF.today) return [`${x.start.slice(5).replace("-", "/")}부터`, ""];
+  if (x.end && x.end < AFF.today) return ["기간 끝남", "off"];
+  return ["노출 중", "on"];
+}
+function renderAff() {
+  const by = {};
+  for (const x of AFF.items) (by[x.slot] = by[x.slot] || []).push(x);
+  $("#affList").innerHTML = Object.entries(AFF.slots).map(([k, v]) => {
+    const list = by[k] || []; let shown = 0;
+    return `<div class="card" style="margin-bottom:12px"><h3>${v} <span class="muted">· ${list.length}개 등록</span></h3>` + (list.length ? `<table><tr><th></th><th>상품</th><th>상태</th><th>클릭 7일 / 전체</th><th style="text-align:right"></th></tr>` +
+      list.map((x) => { const [s, c] = affLive(x); const vis = c === "on" && shown++ < AFF.perSlot;
+        return `<tr><td style="width:56px"><img src="${esc(x.img)}" alt="" style="width:48px;height:48px;object-fit:contain;border-radius:6px;background:#f4f5f3"></td>
+<td><b>${esc(x.title)}</b><div class="muted">${esc(x.reason || "")}</div><a class="muted" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url)}</a></td>
+<td><span class="pill ${c}">${s}</span>${c === "on" && !vis ? '<div class="muted">자리 꽉 참(3개)</div>' : ""}<div class="muted">순서 ${x.sort}${x.end ? " · ~" + x.end.slice(5) : ""}</div></td>
+<td class="n">${fmt(x.c7)} / ${fmt(x.call)}</td>
+<td style="text-align:right;white-space:nowrap"><button class="btn g sm" data-edit="${x.id}">고치기</button> <button class="btn g sm" data-tog="${x.id}">${x.enabled ? "끄기" : "켜기"}</button> <button class="btn r sm" data-del="${x.id}">삭제</button></td></tr>`; }).join("") + `</table>` : `<div class="empty">등록된 상품이 없어 이 자리는 사이트에 보이지 않아요.</div>`) + `</div>`;
+  }).join("");
+  $$("#affList [data-edit]").forEach((b) => b.onclick = () => editAff(AFF.items.find((x) => x.id === +b.dataset.edit)));
+  $$("#affList [data-tog]").forEach((b) => b.onclick = async () => { const x = AFF.items.find((y) => y.id === +b.dataset.tog);
+    try { await api("aff", { method: "POST", body: JSON.stringify({ ...x, enabled: !x.enabled }) }); toast(x.enabled ? "껐어요." : "켰어요."); loadAff(); } catch (e) { alert(e.message); } });
+  $$("#affList [data-del]").forEach((b) => b.onclick = async () => { const x = AFF.items.find((y) => y.id === +b.dataset.del);
+    if (!confirm(`'${x.title}'을(를) 지울까요? 클릭 기록은 남아요.`)) return;
+    try { await api("aff?id=" + x.id, { method: "DELETE" }); toast("지웠어요."); if (AFF_EDIT === x.id) resetAffForm(); loadAff(); } catch (e) { alert(e.message); } });
+}
+function setAffPrev() { const v = $("#aImg").value.trim(); $("#aPrev").src = v || ""; $("#aPrev").style.visibility = v ? "visible" : "hidden"; }
+function resetAffForm() {
+  AFF_EDIT = null; $("#affFormTitle").textContent = "상품 추가"; $("#aCancel").classList.add("hide");
+  ["aTitle", "aReason", "aUrl", "aImg", "aStart", "aEnd"].forEach((id) => $("#" + id).value = ""); $("#aSort").value = 0; $("#aOn").checked = true; setAffPrev();
+}
+function editAff(x) {
+  AFF_EDIT = x.id; $("#affFormTitle").textContent = "상품 고치기"; $("#aCancel").classList.remove("hide");
+  $("#aSlot").value = x.slot; $("#aTitle").value = x.title; $("#aReason").value = x.reason || ""; $("#aUrl").value = x.url; $("#aImg").value = x.img;
+  $("#aSort").value = x.sort; $("#aStart").value = x.start || ""; $("#aEnd").value = x.end || ""; $("#aOn").checked = !!x.enabled; setAffPrev();
+  $("#affForm").scrollIntoView({ behavior: "smooth" });
+}
+$("#aImg").oninput = setAffPrev;
+$("#aCancel").onclick = resetAffForm;
+$("#aFile").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const src = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); });
+    const data = await fitImage(src, 600, 600, 200 * 1024, false);
+    const d = await api("banner/image", { method: "POST", body: JSON.stringify({ id: "aff", data }) });
+    $("#aImg").value = "/api/banner/" + d.name; setAffPrev(); toast("사진을 올렸어요.");
+  } catch (err) { alert(err.message); }
+  e.target.value = "";
+};
+$("#aSave").onclick = async () => {
+  const body = { id: AFF_EDIT, slot: $("#aSlot").value, title: $("#aTitle").value, reason: $("#aReason").value, url: $("#aUrl").value.trim(),
+    img: $("#aImg").value.trim(), sort: +$("#aSort").value, start: $("#aStart").value, end: $("#aEnd").value, enabled: $("#aOn").checked };
+  $("#aSave").disabled = true;
+  try { await api("aff", { method: "POST", body: JSON.stringify(body) }); toast("저장했어요. 2분 안에 사이트에 반영돼요."); resetAffForm(); loadAff(); }
+  catch (e) { alert(e.message); }
+  $("#aSave").disabled = false;
+};
+
 // --- 기록 ---
 async function loadLog() {
   try {
     const d = await api("audit");
-    const A = { login: "로그인", config: "설정 저장", reset: "되돌리기", design: "AI 배너 만들기", nanobanana: "나노바나나 배너" };
+    const A = { aff: "쿠팡 상품", login: "로그인", config: "설정 저장", reset: "되돌리기", design: "AI 배너 만들기", nanobanana: "나노바나나 배너" };
     $("#logList").innerHTML = d.items.length ? table(["시각", "내용", ""], d.items.map((r) => [new Date(r.ts).toLocaleString("ko-KR"), A[r.action] || r.action, r.detail || ""])) : `<div class="empty">기록이 없어요.</div>`;
   } catch (e) { toast(e.message); }
 }

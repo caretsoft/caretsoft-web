@@ -22,6 +22,7 @@
 {"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "CaretPDF", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "publisher": {"@type": "Organization", "name": "caretsoft (㈜칼렛바이오)", "url": "https://caretsoft.co.kr"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "회사에서 써도 정말 무료인가요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 개인, 회사, 공공기관 모두 무료이고 쪽수나 파일 수 제한도 없어요."}}, {"@type": "Question", "name": "계약서가 인터넷에 올라가나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 모든 처리는 내 PC 안에서만 해요. PDF 사이트처럼 파일을 서버에 올리지 않아요."}}, {"@type": "Question", "name": "원본 PDF가 바뀌나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 결과는 항상 새 파일로 저장되고, 원본과 같은 이름에는 저장할 수 없게 막혀 있어요."}}, {"@type": "Question", "name": "일러스트레이터(AI) 파일이 안 열려요.", "acceptedAnswer": {"@type": "Answer", "text": "일러스트레이터에서 저장할 때 'PDF 호환 파일 만들기'를 켜고 다시 저장한 뒤 넣어 주세요. 이 옵션이 꺼진 파일은 일러스트레이터 없이는 열 수 없어요."}}]}]}
 </script>
 <script src="os.js"></script>
+<script src="aff.js" defer></script>
 <style>
 :root{--ink:#121417;--sub:#3f454e;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#12b886;--mint-d:#0c8f68;--mint-l:#dff7ee;--warn:#fff4d6}
 *{box-sizing:border-box}
@@ -204,6 +205,7 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 <div class="tip"><b>모든 쪽에 같은 자리로</b>'모든 쪽에 같은 자리로 넣기'를 켜면 간인처럼 모든 쪽에 한 번에 넣을 수 있어요.</div>
 <div class="tip"><b>도장 이미지 만들기</b>흰 종이에 도장을 찍고 휴대폰으로 찍은 뒤, 배경 지우기 앱이나 사이트로 배경을 투명하게 만들어 PNG로 저장하면 돼요.</div>
 
+<div class="aff" data-slot="pdf"></div>
 <h2 id="faq"><span class="no">9</span>자주 묻는 질문</h2>
 <details><summary>회사에서 써도 정말 무료인가요?</summary><p>네. 개인, 회사, 공공기관 모두 무료이고 쪽수나 파일 수 제한도 없어요.</p></details>
 <details><summary>계약서가 인터넷에 올라가나요?</summary><p>아니요. 모든 처리는 내 PC 안에서만 해요. PDF 사이트처럼 파일을 서버에 올리지 않아요.</p></details>
