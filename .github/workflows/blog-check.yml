@@ -1,0 +1,31 @@
+name: 블로그 점검
+on:
+  pull_request:
+    paths: ["blog/**", "scripts/build_blog.py", "rss.xml", "sitemap.xml", "index.html"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install markdown
+      - name: 빌드 결과가 커밋돼 있는지
+        run: |
+          python3 scripts/build_blog.py
+          if ! git diff --quiet; then
+            echo "::error::빌드 결과가 커밋과 달라요. python3 scripts/build_blog.py 를 돌리고 다시 커밋해 주세요."
+            git status --short; exit 1
+          fi
+      - name: 피클 PR은 블로그 경로만
+        if: startsWith(github.head_ref, 'pickle/')
+        run: |
+          bad=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -vE '^(blog/|rss\.xml$|sitemap\.xml$|index\.html$)' || true)
+          if [ -n "$bad" ]; then echo "::error::블로그 밖 파일을 고쳤어요:"; echo "$bad"; exit 1; fi
+      - name: 그림 용량 (한 장 300KB 이하)
+        run: |
+          big=$(find blog/img -type f -size +300k 2>/dev/null || true)
+          if [ -n "$big" ]; then echo "::error::300KB 넘는 그림:"; echo "$big"; exit 1; fi

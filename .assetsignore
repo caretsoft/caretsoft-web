@@ -12,3 +12,6 @@ src
 package.json
 package-lock.json
 apps
+scripts
+docs
+blog/posts
