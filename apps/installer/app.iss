@@ -37,6 +37,9 @@ WizardStyle=modern
 WizardSizePercent=100
 CloseApplications=force
 RestartApplications=no
+#ifdef CtxFile
+ChangesAssociations=yes
+#endif
 ShowLanguageDialog=no
 
 [Languages]
@@ -83,6 +86,9 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 #endif
 
 [Run]
+#ifdef RunFile
+#include RunFile
+#endif
 Filename: "{app}\{#AppName}.exe"; Description: "{#AppName} 바로 실행"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
