@@ -250,11 +250,11 @@ svg text{font-family:inherit}
 </div>
 <div class="row r2">
 <div><label>추천 이유 한 줄 (60자, 사실만)</label><input type="text" id="aReason" maxlength="60" placeholder="예: 캡처하며 보던 화면을 옆 모니터에 띄워 두세요"></div>
-<div><label>쿠팡파트너스 링크</label><input type="url" id="aUrl" placeholder="https://link.coupang.com/a/…"></div>
+<div><label>쿠팡파트너스 링크 <span class="muted" id="aLook"></span></label><input type="url" id="aUrl" placeholder="https://link.coupang.com/a/… 붙여 넣으면 이름·사진을 자동으로 채워요"></div>
 </div>
 <div class="row r3" style="align-items:end">
-<div><label>상품 사진 (파일 올리기 또는 쿠팡 이미지 주소)</label><input type="url" id="aImg" placeholder="https://…coupangcdn.com/… 또는 파일 선택"></div>
-<div><label>&nbsp;</label><label class="btn g" style="margin:0;cursor:pointer">사진 파일 고르기<input type="file" id="aFile" accept="image/png,image/jpeg,image/webp" class="hide"></label></div>
+<div><label>상품 사진 (비워 두면 저장할 때 자동으로 만들어요)</label><input type="url" id="aImg" placeholder="https://…coupangcdn.com/… 또는 파일 선택"></div>
+<div><label>&nbsp;</label><button class="btn g" id="aGen" type="button">자동 이미지 만들기</button> <label class="btn g" style="margin:0;cursor:pointer">사진 파일 고르기<input type="file" id="aFile" accept="image/png,image/jpeg,image/webp" class="hide"></label></div>
 <div style="display:flex;gap:10px;align-items:center"><img id="aPrev" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:8px;background:#f4f5f3;border:1px solid var(--line)"><span class="muted">카드에는 정사각형으로 보여요</span></div>
 </div>
 <div class="row r3">
@@ -1093,7 +1093,50 @@ $("#aFile").onchange = async (e) => {
   } catch (err) { alert(err.message); }
   e.target.value = "";
 };
+// 링크를 넣으면 쿠팡에서 상품 이름·사진을 가져오고, 못 가져오면 카드 이미지를 만든다
+const AFF_ICON = [[/모니터암|거치대|받침/, "🦾"], [/모니터|디스플레이/, "🖥️"], [/웹캠|카메라/, "📷"], [/ssd|외장|하드|usb|메모리/i, "💾"], [/조명|led|라이트/i, "💡"],
+  [/부스|배경지|촬영/, "📸"], [/스캐너/, "📠"], [/프린터|복합기/, "🖨️"], [/서명|펜|태블릿/, "✍️"], [/저울/, "⚖️"], [/라벨|송장/, "🏷️"], [/커터|칼|가위/, "✂️"],
+  [/마우스/, "🖱️"], [/키보드/, "⌨️"], [/파쇄/, "🗂️"], [/줄자/, "📏"], [/작업대|책상/, "🪑"]];
+const AFF_TINT = { capture: ["#dff7ee", "#12b886"], image: ["#e5ebff", "#4263eb"], pdf: ["#ffe3e3", "#f03e3e"], box: ["#fff3d6", "#f59f00"], home: ["#eef0ec", "#3f454e"] };
+async function makeAffImage(title, slot) {
+  const S = 600, cv = document.createElement("canvas"); cv.width = cv.height = S; const c = cv.getContext("2d");
+  const [bg, fg] = AFF_TINT[slot] || AFF_TINT.home;
+  await document.fonts.load('900 40px "Noto Sans KR"', title || "가").catch(() => {});
+  const g = c.createLinearGradient(0, 0, S, S); g.addColorStop(0, "#ffffff"); g.addColorStop(1, bg); c.fillStyle = g; c.fillRect(0, 0, S, S);
+  c.fillStyle = fg; c.globalAlpha = 0.12; c.beginPath(); c.arc(S * 0.5, S * 0.36, 150, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
+  const icon = (AFF_ICON.find(([re]) => re.test(title)) || [0, "🛒"])[1];
+  c.font = '150px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(icon, S / 2, S * 0.36);
+  c.fillStyle = "#121417"; c.font = '900 40px "Noto Sans KR", sans-serif';
+  const words = String(title || "추천 상품").split(/\s+/), lines = []; let line = "";
+  for (const w of words) { const tryL = line ? line + " " + w : w; if (c.measureText(tryL).width > S - 90 && line) { lines.push(line); line = w; } else line = tryL; }
+  lines.push(line); const shown = lines.slice(0, 2); if (lines.length > 2) shown[1] = shown[1].replace(/.{0,2}$/, "…");
+  shown.forEach((l, i) => c.fillText(l, S / 2, S * 0.68 + i * 52));
+  c.font = '700 22px "Noto Sans KR", sans-serif'; const tag = "함께 쓰면 좋은 제품"; const tw = c.measureText(tag).width + 36;
+  c.fillStyle = fg; c.beginPath(); c.roundRect((S - tw) / 2, S - 82, tw, 40, 20); c.fill(); c.fillStyle = "#fff"; c.fillText(tag, S / 2, S - 62);
+  const data = cv.toDataURL("image/png");
+  return "/api/banner/" + (await api("banner/image", { method: "POST", body: JSON.stringify({ id: "aff", data }) })).name;
+}
+async function lookupAff() {
+  const url = $("#aUrl").value.trim(); if (!/^https:\/\/(link\.coupang\.com|coupa\.ng)\//.test(url)) return;
+  $("#aLook").textContent = "· 상품 정보 가져오는 중…";
+  try {
+    const d = await api("aff/lookup", { method: "POST", body: JSON.stringify({ url }) });
+    if (d.title && !$("#aTitle").value.trim()) $("#aTitle").value = d.title.slice(0, 40);
+    if (d.img) { $("#aImg").value = d.img; setAffPrev(); $("#aLook").textContent = "· 쿠팡 상품 사진을 가져왔어요"; }
+    else if ($("#aTitle").value.trim()) { $("#aImg").value = await makeAffImage($("#aTitle").value.trim(), $("#aSlot").value); setAffPrev(); $("#aLook").textContent = "· 쿠팡에서 사진을 못 가져와 카드 이미지를 만들었어요"; }
+    else $("#aLook").textContent = "· 상품 이름을 적으면 저장할 때 이미지를 만들어요";
+  } catch (e) { $("#aLook").textContent = "· " + e.message; }
+}
+$("#aUrl").addEventListener("change", lookupAff);
+$("#aUrl").addEventListener("paste", () => setTimeout(lookupAff, 50));
+$("#aGen").onclick = async () => {
+  if (!$("#aTitle").value.trim()) { toast("상품 이름을 먼저 적어 주세요."); return; }
+  try { $("#aImg").value = await makeAffImage($("#aTitle").value.trim(), $("#aSlot").value); setAffPrev(); toast("카드 이미지를 만들었어요."); } catch (e) { alert(e.message); }
+};
 $("#aSave").onclick = async () => {
+  if (!$("#aImg").value.trim() && $("#aTitle").value.trim()) {
+    try { $("#aImg").value = await makeAffImage($("#aTitle").value.trim(), $("#aSlot").value); setAffPrev(); } catch (e) { alert(e.message); return; }
+  }
   const body = { id: AFF_EDIT, slot: $("#aSlot").value, title: $("#aTitle").value, reason: $("#aReason").value, url: $("#aUrl").value.trim(),
     img: $("#aImg").value.trim(), sort: +$("#aSort").value, start: $("#aStart").value, end: $("#aEnd").value, enabled: $("#aOn").checked };
   $("#aSave").disabled = true;

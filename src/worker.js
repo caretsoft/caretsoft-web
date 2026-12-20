@@ -261,6 +261,7 @@ async function admin(req, env, route) {
   if (route === "inquiries" && req.method === "PUT") return updateInquiry(req, env);
   if (route === "aff" && req.method === "GET") return affAdminList(env);
   if (route === "aff" && req.method === "POST") return affSave(req, env);
+  if (route === "aff/lookup" && req.method === "POST") return affLookup(req, env);
   if (route === "aff" && req.method === "DELETE") return affDelete(req, env);
   throw new HttpError(404, "없는 기능이에요.");
 }
@@ -689,6 +690,39 @@ async function affAdminList(env) {
   const m7 = Object.fromEntries(c7.map((r) => [r.item, r.n])), ma = Object.fromEntries(call.map((r) => [r.item, r.n]));
   for (const it of items) { it.c7 = m7[it.id] || 0; it.call = ma[it.id] || 0; }
   return json({ items, slots: AFF_SLOTS, perSlot: AFF_PER_SLOT, today: today() });
+}
+
+// 쿠팡파트너스 링크 → 상품 이름·사진 자동으로 가져오기 (쿠팡이 막으면 found:false, 관리자 화면이 카드 이미지를 만든다)
+async function affLookup(req, env) {
+  const b = await req.json().catch(() => ({}));
+  const url = String(b.url || "").trim();
+  if (!AFF_URL.test(url)) throw new HttpError(400, "쿠팡파트너스 링크(https://link.coupang.com/… 또는 https://coupa.ng/…)를 먼저 넣어 주세요.");
+  const headers = {
+    "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+    "accept": "text/html,application/xhtml+xml", "accept-language": "ko-KR,ko;q=0.9",
+  };
+  let cur = url, productUrl = "", html = "";
+  try {
+    for (let i = 0; i < 6; i++) {
+      const r = await fetch(cur, { headers, redirect: "manual", signal: AbortSignal.timeout(6000) });
+      const loc = r.headers.get("location");
+      if (r.status >= 300 && r.status < 400 && loc) { cur = new URL(loc, cur).toString(); continue; }
+      if (/coupang\.com\/vp\/products\//.test(cur)) productUrl = cur;
+      if (r.ok) html = (await r.text()).slice(0, 400000);
+      break;
+    }
+  } catch { /* 시간 초과·차단 */ }
+  if (!productUrl && /coupang\.com\/vp\/products\//.test(cur)) productUrl = cur;
+  const meta = (k) => {
+    const m = html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${k}["'][^>]*content=["']([^"']+)`, "i"))
+      || html.match(new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["']${k}["']`, "i"));
+    return m ? m[1].replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim() : "";
+  };
+  let title = meta("og:title").replace(/\s*[-|]\s*쿠팡!?\s*$/, "");
+  let img = meta("og:image");
+  if (img.startsWith("//")) img = "https:" + img;
+  if (!AFF_IMG.test(img)) img = "";
+  return json({ found: !!(title || img), title: clip(title, 80), img, productUrl: productUrl ? productUrl.split("?")[0] : "" });
 }
 
 async function affSave(req, env) {
