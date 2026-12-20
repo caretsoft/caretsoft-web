@@ -61,6 +61,7 @@ h1{font-size:38px;line-height:1.25;margin:14px 0 0;letter-spacing:-1px;font-weig
 .path{font-weight:700;background:var(--bg);border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.7}
 .path span{white-space:nowrap}
 .item .body p{margin:10px 0 0;font-size:15px;color:var(--sub)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.acts a{background:var(--mint-l);color:var(--mint-d);font-weight:700;font-size:14px;padding:9px 14px;border-radius:10px;text-decoration:none}
 .item .body .mark{display:inline-block;margin-top:12px;border:0;background:var(--ink);color:#fff;font:700 14px 'Noto Sans KR',sans-serif;padding:9px 14px;border-radius:10px;cursor:pointer}
 .item.done .body .mark{background:#e7e9e4;color:var(--sub)}
 .result{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:34px;text-align:center}
@@ -93,7 +94,7 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 <span class="kicker">앱 설치 없이 · 무료</span>
 <h1>휴대폰 점검,<br>10분이면 끝</h1>
 <p class="lead">보안·개인정보·용량을 하나씩 확인하는 체크리스트예요. 항목을 누르면 내 휴대폰 어디서 바꾸는지 알려드려요.</p>
-<div class="note">이 페이지는 휴대폰 속을 들여다보지 않아요. 휴대폰은 보안상 웹페이지나 다른 앱이 설정을 읽을 수 없게 막혀 있어서, 직접 확인하는 게 가장 정확하고 안전해요. 체크한 기록은 이 휴대폰 브라우저에만 남아요.</div>
+<div class="note">휴대폰은 보안상 웹페이지가 설정을 읽거나 대신 바꿀 수 없게 막혀 있어요. 그래서 설정 위치를 짚어 드리고, 기기 찾기·2단계 인증·보안 진단처럼 웹에서 바로 할 수 있는 건 <b>바로 가기</b> 버튼을 달았어요. 체크한 기록은 이 휴대폰 브라우저에만 남아요.</div>
 
 <div class="os" role="tablist">
 <button type="button" data-os="a">안드로이드 (갤럭시 등)</button>
@@ -112,7 +113,7 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 
 <div class="sos">
 <b>이상한 문자 링크를 이미 눌렀다면</b>
-택배·청첩장·부고·과태료 문자 속 링크로 앱을 깔았다면 바로 비행기 모드를 켜고, 그 앱을 지운 뒤 은행 앱과 계정 비밀번호를 바꾸세요. 혼자 판단하기 어려우면 국번 없이 <b style="display:inline;font-size:inherit">118</b>(한국인터넷진흥원 상담센터)에 전화해 도움을 받으세요.
+택배·청첩장·부고·과태료 문자 속 링크로 앱을 깔았다면 바로 비행기 모드를 켜고, 그 앱을 지운 뒤 은행 앱과 계정 비밀번호를 바꾸세요. 혼자 판단하기 어려우면 국번 없이 <a href="tel:118"><b style="display:inline;font-size:inherit">118</b></a>(한국인터넷진흥원 상담센터)에 전화해 도움을 받으세요. 잃어버렸다면 <a href="https://www.google.com/android/find" target="_blank" rel="noopener">구글 기기 찾기</a> · <a href="https://www.icloud.com/find" target="_blank" rel="noopener">iCloud 찾기</a>에서 바로 잠글 수 있어요.
 </div>
 
 <div class="pc">
@@ -176,6 +177,16 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
       "메시지 앱 › 오른쪽 위 ⋮ › 설정 › 스팸 및 차단 번호", "'스팸 보호'를 켜 두면 의심 문자를 걸러 줘요. 통신사 스팸 차단 서비스도 무료예요.",
       "설정 › 앱 › 메시지 › 알 수 없는 발신자 걸러내기", "모르는 번호 문자는 따로 모아져서, 실수로 링크를 누를 일이 줄어요.", 6]
   ];
+
+  // 바로 하기 버튼 (웹에서 실제로 열 수 있는 곳만): id → {a:[[이름,주소]], i:[[이름,주소]]}
+  var ACT = {
+    protect: { a: [["Google 보안 진단 열기", "https://myaccount.google.com/security-checkup"]] },
+    twofa: { a: [["2단계 인증 켜러 가기", "https://myaccount.google.com/signinoptions/twosv"]], i: [["Apple 계정 보안 열기", "https://account.apple.com/account/manage"]] },
+    storage: { a: [["Files by Google 받기", "https://play.google.com/store/apps/details?id=com.google.android.apps.nbu.files"]] },
+    find: { a: [["지금 내 기기 찾기 (구글)", "https://www.google.com/android/find"], ["삼성 기기 찾기", "https://smartthingsfind.samsung.com"]], i: [["지금 내 기기 찾기 (iCloud)", "https://www.icloud.com/find"]] },
+    backup: { a: [["Google 포토 열기", "https://photos.google.com"]], i: [["iCloud 저장 공간 보기", "https://www.icloud.com"]] },
+    sms: { a: [["118에 전화하기", "tel:118"]], i: [["118에 전화하기", "tel:118"]] }
+  };
   var KEY = "caretsoft_phonecheck";
   var st = { os: "", done: {} };
   try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); if (s && s.done) st = s; } catch (e) {}
@@ -185,6 +196,10 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
   function path(p) { return p.split(" › ").map(function (x) { return "<span>" + esc(x) + "</span>"; }).join(" › "); }
   var LV = { h: ["중요", "h"], m: ["권장", "m"], l: ["여유 있을 때", "l"] };
   var CK = '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+  function acts(id) {
+    var l = (ACT[id] || {})[st.os] || [];
+    return l.length ? '<div class="acts">' + l.map(function (a) { return '<a href="' + a[1] + '"' + (a[1].indexOf("http") === 0 ? ' target="_blank" rel="noopener"' : "") + ">" + esc(a[0]) + " ↗</a>"; }).join("") + "</div>" : "";
+  }
   function render() {
     var h = "", last = "";
     I.forEach(function (x) {
@@ -192,7 +207,7 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
       var a = st.os === "i", p = a ? x[7] : x[5], d = a ? x[8] : x[6], done = !!st.done[x[0]];
       h += '<div class="item' + (done ? " done" : "") + '" data-id="' + x[0] + '"><div class="top"><button type="button" class="ck" aria-label="확인함 표시">' + CK + '</button><div><h3>' + esc(x[3]) +
         '<span class="lv ' + LV[x[2]][1] + '">' + LV[x[2]][0] + '</span></h3><p class="why">' + esc(x[4]) + '</p></div><span class="arrow">▾</span></div>' +
-        '<div class="body"><div class="path">' + path(p) + "</div><p>" + esc(d) + '</p><button type="button" class="mark">' + (done ? "확인 취소" : "확인했어요") + "</button></div></div>";
+        '<div class="body"><div class="path">' + path(p) + "</div><p>" + esc(d) + "</p>" + acts(x[0]) + '<button type="button" class="mark">' + (done ? "확인 취소" : "확인했어요") + "</button></div></div>";
     });
     document.getElementById("list").innerHTML = h;
     document.querySelectorAll(".os button").forEach(function (b) { b.classList.toggle("on", b.dataset.os === st.os); });
