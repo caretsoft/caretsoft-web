@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CaretCare 사용법 — 무료 PC 보안 점검·최적화 프로그램 | 칼렛소프트 caretsoft</title>
+<meta name="description" content="버튼 하나로 백신·방화벽·업데이트 점검, 임시 파일·브라우저 캐시 정리, 시작 프로그램 끄기, 큰 파일 찾기까지. 효과 없는 기능은 빼고 가볍게 만든 무료 PC 관리 프로그램.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="칼렛소프트 caretsoft">
+<meta property="og:title" content="PC 점검, 버튼 하나로 — CaretCare 사용법">
+<meta property="og:description" content="보안 점검·용량 정리·시작 프로그램까지 무료. 레지스트리 청소 같은 효과 없는 기능은 넣지 않았어요.">
+<meta property="og:image" content="https://caretsoft.co.kr/og_main.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://caretsoft.co.kr/care">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsoft_180.png">
+<link rel="canonical" href="https://caretsoft.co.kr/care">
+<link rel="alternate" type="application/rss+xml" title="caretsoft" href="https://caretsoft.co.kr/rss.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "CaretCare", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "publisher": {"@type": "Organization", "name": "caretsoft (㈜칼렛바이오)", "url": "https://caretsoft.co.kr"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "CaretCare가 백신인가요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 자체 백신 엔진은 없고, Windows에 들어 있는 Microsoft Defender의 상태를 보여 주고 검사를 맡겨요."}}, {"@type": "Question", "name": "정리하면 중요한 파일이 지워지나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 임시 파일·캐시·오류 보고서처럼 지워도 되는 파일만 고르고, 무엇을 지울지 먼저 보여 줘요. 큰 파일은 휴지통으로 보내요."}}, {"@type": "Question", "name": "레지스트리 청소 기능은 없나요?", "acceptedAnswer": {"@type": "Answer", "text": "일부러 넣지 않았어요. 체감 효과가 거의 없고, 잘못 지우면 Windows가 고장 날 수 있어요."}}]}]}
+</script>
+<script src="os.js"></script>
+<script src="aff.js" defer></script>
+<style>
+:root{--ink:#121417;--sub:#3f454e;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#12b886;--mint-d:#0c8f68;--mint-l:#dff7ee;--warn:#fff4d6}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.85}
+a{color:var(--mint-d)}
+header{position:sticky;top:0;z-index:5;background:rgba(246,247,245,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .in{max-width:1200px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
+header nav a{color:var(--sub);text-decoration:none;font-size:15px;margin-left:20px}
+header nav a.cta{background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;font-weight:700}
+.layout{max-width:1200px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:230px 1fr;gap:56px}
+aside{position:sticky;top:88px;align-self:start;padding-top:40px;font-size:14px}
+aside b{display:block;font-size:13px;color:var(--mute);margin-bottom:8px}
+aside a{display:block;color:var(--sub);text-decoration:none;padding:6px 10px;border-radius:8px;line-height:1.4}
+aside a:hover{background:#fff;color:var(--ink)}
+main{max-width:780px;padding:40px 0 100px}
+.hero{display:flex;gap:22px;align-items:center}
+.hero img{width:96px;filter:drop-shadow(0 10px 20px rgba(12,143,104,.3))}
+h1{font-size:40px;line-height:1.25;margin:0;letter-spacing:-1px;font-weight:900}
+.lead{font-size:19px;color:var(--sub);margin:18px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px;color:var(--sub)}
+.dl{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--mint);color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px;font-size:17px}
+.btn:hover{background:var(--mint-d)}
+.dl small{color:var(--mute);font-size:14px;line-height:1.6}
+h2{font-size:30px;letter-spacing:-.6px;margin:80px 0 6px;padding-top:10px;line-height:1.3;font-weight:900}
+h2 .no{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--mint);color:#fff;font-size:19px;margin-right:12px;vertical-align:4px}
+h3{font-size:21px;margin:36px 0 6px}
+.sum{color:var(--mute);margin:0 0 18px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:18px 0}
+.steps li{counter-increment:s;position:relative;padding:14px 18px 14px 62px;background:#fff;border:1px solid var(--line);border-radius:14px;margin:10px 0}
+.steps li::before{content:counter(s);position:absolute;left:18px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--mint-l);color:var(--mint-d);font-weight:900;display:grid;place-items:center;font-size:15px}
+figure{margin:20px 0}
+figure img{width:100%;border-radius:14px;display:block;box-shadow:0 18px 40px rgba(18,20,23,.14);background:#1a1c20}
+figure.narrow img{max-width:430px}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px}
+.tip,.warn,.why{border-radius:14px;padding:16px 20px;margin:18px 0;font-size:16px}
+.tip{background:var(--mint-l)}
+.warn{background:var(--warn)}
+.why{background:#fff;border-left:5px solid var(--mint)}
+.tip b:first-child,.warn b:first-child{display:block;margin-bottom:2px}
+kbd{background:#fff;border:1px solid #cfd2cc;border-bottom-width:3px;border-radius:7px;padding:1px 8px;font-family:inherit;font-size:.9em;white-space:nowrap}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line);font-size:16px;margin:16px 0}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#fafbf9;font-size:14px;color:var(--mute);font-weight:500}
+tr:last-child td{border-bottom:0}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 20px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;padding:12px 0}
+details p{margin:0 0 14px;color:var(--sub)}
+.house{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:60px;color:var(--ink);text-decoration:none}
+.house .tag{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.house .go{margin-left:auto;color:var(--mint-d);font-weight:700;white-space:nowrap}
+footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font-size:13px;color:var(--mute);line-height:1.8}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{display:none}h1{font-size:30px}h2{font-size:25px}header nav a:not(.cta){display:none}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<a href="/"><img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="40"></a>
+<nav><a href="/">프로그램</a><a href="/blog/">블로그</a><a href="box.html">박스 계산기</a><a href="contact">문의</a><a class="cta" href="#download">무료 다운로드</a></nav>
+</div></header>
+
+<div class="layout">
+<aside>
+<b>이 페이지에서</b>
+<a href="#download">0. 다운로드</a>
+<a href="#check">1. 한 번에 점검</a>
+<a href="#security">2. 보안 상태</a>
+<a href="#clean">3. 용량 정리</a>
+<a href="#startup">4. 시작 프로그램</a>
+<a href="#big">5. 큰 파일 · 실행 중</a>
+<a href="#not">6. 일부러 뺀 기능</a>
+<a href="#faq">7. 자주 묻는 질문</a>
+</aside>
+
+<main>
+<div class="hero">
+<img src="brand/caretcare.svg" alt="CaretCare 아이콘">
+<div>
+<h1>CaretCare 사용법</h1>
+<div style="color:var(--mute);font-size:15px">PC 보안 점검 · 최적화, 가볍게 한 번에</div>
+</div>
+</div>
+<p class="lead">PC가 느려졌을 때, 백신이 제대로 켜져 있는지 궁금할 때. <b>[한 번에 점검]</b>을 누르면 보안 상태, 정리할 용량, 함께 켜지는 프로그램을 1분 안에 보여 줘요. 무엇을 지울지는 항상 먼저 보여 주고, 효과 없는 기능은 넣지 않았어요.</p>
+<div class="chips"><span>개인·기업·공공기관 무료</span><span>회원가입 없음</span><span>Windows 10·11</span><span>점검 결과는 PC 밖으로 안 나가요</span></div>
+
+<div class="dl" id="download">
+<div><b style="font-size:18px">CaretCare 1.0 내려받기 · Windows 10/11</b><br><small>관리자 권한 필요 없음 · 켜 둬도 PC를 느리게 하지 않아요<br>누를 때만 일하고, 몰래 돌아가는 감시 기능이 없어요</small></div>
+<a class="btn" href="/download/caretcare?from=guide">↓ Windows용 무료 다운로드 (.exe)</a>
+</div>
+<div data-os-note></div>
+<div class="warn"><b>"Windows의 PC 보호" 파란 창이 뜨면?</b>[추가 정보] → [실행]을 누르세요. 새로 나온 프로그램이라 Windows가 아직 모르는 파일일 때 나오는 안내예요.</div>
+
+<h2 id="check"><span class="no">1</span>한 번에 점검</h2>
+<p class="sum">버튼 하나, 30초~1분.</p>
+<figure><img src="img/cc_home.webp" alt="CaretCare 한 번에 점검 화면: 점수와 보안·용량·시작 프로그램·디스크 카드" loading="lazy"><figcaption>점수와 함께 손볼 곳을 네 가지 카드로 보여 줘요. 카드의 버튼을 누르면 해당 화면으로 가요.</figcaption></figure>
+<ol class="steps">
+<li>CaretCare를 켜고 <b>[한 번에 점검]</b>을 눌러요.</li>
+<li>점수와 함께 <b>보안 · 용량 정리 · 시작 프로그램 · 디스크 공간</b> 카드가 나와요. 빨간색·노란색 카드부터 보세요.</li>
+<li>점검만으로는 아무것도 바뀌지 않아요. 고치거나 지우는 건 샘이 고른 것만 해요.</li>
+</ol>
+
+<h2 id="security"><span class="no">2</span>보안 상태</h2>
+<p class="sum">Windows 기본 백신이 제대로 일하고 있는지.</p>
+<figure><img src="img/cc_sec.webp" alt="보안 상태 화면: 백신, 최신 정보, 최근 검사, 방화벽, 업데이트, 계정 컨트롤, 랜섬웨어 보호, 발견된 위협" loading="lazy"><figcaption>초록 ✓는 괜찮음, 빨간 !는 손볼 곳이에요. [고치러 가기]를 누르면 Windows 설정의 해당 화면이 열려요.</figcaption></figure>
+<table><tr><th style="width:30%">항목</th><th>확인하는 것</th></tr>
+<tr><td>백신</td><td>Microsoft Defender(또는 따로 설치한 백신)의 실시간 보호가 켜져 있는지</td></tr>
+<tr><td>백신 최신 정보</td><td>새 바이러스 정보를 3일 안에 받았는지</td></tr>
+<tr><td>최근 검사</td><td>7일 안에 검사했는지. [빠른 검사]를 누르면 Defender가 검사해요</td></tr>
+<tr><td>방화벽 · 업데이트</td><td>방화벽이 켜져 있는지, Windows 업데이트를 45일 안에 받았는지</td></tr>
+<tr><td>계정 컨트롤 · 랜섬웨어 보호</td><td>프로그램이 몰래 관리자 권한을 얻지 못하는지, 문서·사진 폴더 보호가 켜져 있는지(선택)</td></tr></table>
+<div class="tip"><b>CaretCare는 백신이 아니에요</b>자체 검사 엔진 없이, Windows에 이미 들어 있는 Microsoft Defender의 상태를 쉽게 보여 주고 검사를 맡겨요. 그래서 다른 백신과 부딪히지 않아요.</div>
+
+<h2 id="clean"><span class="no">3</span>용량 정리</h2>
+<p class="sum">지워도 되는 것만, 먼저 보여 주고.</p>
+<figure><img src="img/cc_clean.webp" alt="용량 정리 화면: 임시 파일, 브라우저 캐시, 미리보기 그림 캐시, 오류 보고서, 휴지통" loading="lazy"><figcaption>항목마다 크기를 보고 골라서 [정리하기]. 휴지통은 기본으로 꺼져 있어요.</figcaption></figure>
+<ul>
+<li><b>임시 파일:</b> 프로그램이 쓰고 남긴 파일 중 하루 지난 것만</li>
+<li><b>브라우저 캐시:</b> 크롬·엣지·웨일·파이어폭스의 저장된 웹페이지 조각. 로그인·즐겨찾기·비밀번호는 그대로예요</li>
+<li><b>오류 보고서:</b> 프로그램이 멈췄을 때 남은 보고서</li>
+<li>쓰는 중인 파일은 건너뛰고, Windows 시스템 파일은 건드리지 않아요</li>
+</ul>
+
+<h2 id="startup"><span class="no">4</span>시작 프로그램</h2>
+<p class="sum">PC 켜는 속도가 느리다면 여기부터.</p>
+<figure><img src="img/cc_startup.webp" alt="시작 프로그램 화면: 프로그램, 상태, 만든 곳(디지털 서명), 위치" loading="lazy"><figcaption>빨간 글씨는 디지털 서명이 없는 프로그램이에요. 모르는 프로그램이면 꺼 두세요.</figcaption></figure>
+<ol class="steps">
+<li>PC를 켤 때 함께 켜지는 프로그램과 <b>만든 회사(디지털 서명)</b>가 나와요.</li>
+<li>필요 없는 걸 골라 <b>[고른 항목 끄기]</b>. 지우는 게 아니라 끄기만 해서 언제든 다시 켤 수 있어요.</li>
+<li>서명이 없는 프로그램은 빨간색으로 보여요. 직접 설치한 게 아니라면 의심해 보세요.</li>
+</ol>
+
+<h2 id="big"><span class="no">5</span>큰 파일 · 실행 중인 프로그램</h2>
+<figure><img src="img/cc_big.webp" alt="큰 파일 찾기 화면" loading="lazy"><figcaption>바탕화면·문서·다운로드·동영상·사진 폴더에서 100MB 넘는 파일을 크기순으로. 지우면 휴지통으로 가요.</figcaption></figure>
+<figure><img src="img/cc_proc.webp" alt="실행 중인 프로그램 화면: 메모리와 CPU 사용" loading="lazy"><figcaption>갑자기 느려졌다면 메모리·CPU를 많이 쓰는 범인을 찾아 닫을 수 있어요.</figcaption></figure>
+
+<h2 id="not"><span class="no">6</span>일부러 뺀 기능</h2>
+<div class="why"><b>효과보다 위험이 큰 기능은 넣지 않았어요</b><br>
+· <b>레지스트리 청소:</b> 체감 효과가 거의 없고, 잘못 지우면 Windows가 고장 날 수 있어요<br>
+· <b>메모리 부스터:</b> 숫자만 잠깐 좋아 보이고 실제로는 프로그램이 다시 느려져요<br>
+· <b>자체 백신 엔진:</b> 검사는 매일 업데이트되는 Windows 기본 백신이 더 믿을 만해요<br>
+· <b>항상 켜져 있는 감시:</b> CaretCare는 누를 때만 일해서 PC를 무겁게 하지 않아요</div>
+
+<div class="aff" data-slot="care"></div>
+<h2 id="faq"><span class="no">7</span>자주 묻는 질문</h2>
+<details><summary>회사에서 써도 무료인가요?</summary><p>네. 개인, 회사, 공공기관 모두 무료예요.</p></details>
+<details><summary>[빠른 검사]를 눌렀더니 Windows 보안 화면이 열려요.</summary><p>회사 PC처럼 다른 프로그램이 검사를 시작하지 못하게 막아 둔 경우예요. 열린 화면에서 [빠른 검사]를 누르면 돼요.</p></details>
+<details><summary>정리했는데 용량이 다 안 줄었어요.</summary><p>쓰는 중인 파일은 건너뛰어요. 브라우저를 닫고 다시 정리하면 더 많이 지워져요.</p></details>
+<details><summary>시작 프로그램을 끄면 그 프로그램이 지워지나요?</summary><p>아니요. PC를 켤 때 자동으로 켜지지 않게만 해요. 필요하면 직접 켜서 쓰면 되고, [켜기]로 되돌릴 수 있어요.</p></details>
+<details><summary>'모든 사용자' 항목은 왜 못 끄나요?</summary><p>관리자 권한이 필요한 항목이에요. 작업 관리자 → 시작 앱에서 바꿀 수 있어요. CaretCare는 관리자 권한 없이 동작하도록 만들었어요.</p></details>
+<details><summary>점검 결과가 회사로 전송되나요?</summary><p>아니요. 점검 내용은 PC 안에서만 보여 주고, 버전·실행 횟수 같은 익명 통계만 보내요(설정에서 끌 수 있어요).</p></details>
+<details><summary>지우고 싶어요.</summary><p>Windows 설정 → 앱 → 설치된 앱 → CaretCare → [제거]를 누르세요.</p></details>
+
+<a class="house" href="https://www.caretstore.co.kr/?utm_source=caretsoft&utm_medium=guide_banner&utm_campaign=care" target="_blank" rel="noopener">
+<span class="tag">광고</span>
+<div><b>국내 1위 친환경 패키지 솔루션, 칼렛스토어</b><br><span style="color:var(--sub);font-size:14px">박스·봉투·테이프·완충재부터 소량 맞춤 제작까지</span></div>
+<span class="go">보러 가기 →</span></a>
+</main>
+</div>
+
+<footer>
+<img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="24"><br>
+㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com<br>
+서울특별시 영등포구 선유서로25길 28, 10층 1001·1002호 (영등포 디스테이트) · © 2026 caretsoft<br>
+<a href="terms">이용약관</a> · <a href="privacy"><b>개인정보처리방침</b></a> · <a href="licenses">오픈소스 라이선스</a>
+</footer>
+<script src="/hit.js" defer></script>
+</body>
+</html>

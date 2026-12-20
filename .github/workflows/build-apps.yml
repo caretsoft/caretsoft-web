@@ -33,7 +33,7 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install --upgrade pip
-          pip install pyinstaller pillow pystray pillow-heif pypdf pypdfium2
+          pip install pyinstaller pillow pystray pillow-heif pypdf pypdfium2 psutil
           pip install --no-deps img2pdf
 
       - name: Inno Setup 준비
@@ -64,7 +64,7 @@ jobs:
           $log = Join-Path $env:TEMP "caretsoft_selftest.txt"
           Remove-Item $log -ErrorAction SilentlyContinue
           $fail = 0
-          foreach ($a in @("CaretCapture", "CaretImage", "CaretPDF", "CaretZip")) {
+          foreach ($a in @("CaretCapture", "CaretImage", "CaretPDF", "CaretZip", "CaretCare")) {
             $p = Start-Process -FilePath "dist\$a\$a.exe" -ArgumentList "--selftest" -PassThru -Wait
             Write-Host "$a 종료 코드 $($p.ExitCode)"
             if ($p.ExitCode -ne 0) { $fail = 1 }
@@ -87,5 +87,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = "apps-" + (Get-Date).ToUniversalTime().AddHours(9).ToString("yyyyMMdd-HHmm")
-          gh release create $tag out/CaretCapture_Setup.exe out/CaretImage_Setup.exe out/CaretPDF_Setup.exe out/CaretZip_Setup.exe `
+          gh release create $tag out/CaretCapture_Setup.exe out/CaretImage_Setup.exe out/CaretPDF_Setup.exe out/CaretZip_Setup.exe out/CaretCare_Setup.exe `
             --title "caretsoft 프로그램 ($tag)" --notes-file out/notes.md --latest
