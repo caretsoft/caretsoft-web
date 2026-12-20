@@ -125,13 +125,23 @@ code{background:#eef0ec;border-radius:6px;padding:1px 6px;font-size:.9em}
 .cats a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .empty{background:#fff;border:1px dashed var(--line);border-radius:16px;padding:40px;text-align:center;color:var(--mute)}
 .related{margin-top:60px;border-top:1px solid var(--line);padding-top:24px}.related b{font-size:15px}
-.house{margin-top:40px;font-size:15px;color:var(--sub)}
+.house{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:40px;color:var(--ink);text-decoration:none;line-height:1.5}
+.house .tag{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:1px 6px;flex:none}
+.house small{display:block;color:var(--sub);font-size:14px}
+.house .go{margin-left:auto;color:var(--mint-d);font-weight:700;white-space:nowrap}
+@media(max-width:560px){.house{flex-wrap:wrap}.house .go{margin-left:0}}
 footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font-size:13px;color:var(--mute);line-height:1.8}
 @media(max-width:700px){h1{font-size:28px}article h2{font-size:22px}header nav a:not(.cta){display:none}}
 .views{color:var(--mute)}
 .pager{display:flex;justify-content:space-between;margin-top:26px}
 blockquote{margin:18px 0;padding:10px 18px;border-left:4px solid var(--mint);background:#fff;border-radius:0 12px 12px 0;color:var(--sub)}
 pre{background:#1b1d23;color:#e9ecef;border-radius:12px;padding:14px 16px;overflow:auto;font-size:14px;line-height:1.6}pre code{background:none;padding:0;color:inherit}`;
+
+/* 칼렛스토어 하우스 배너 (블로그: utm_medium=blog_banner, utm_campaign=글 주소) */
+function house(campaign) {
+  const u = `https://www.caretstore.co.kr/?utm_source=caretsoft&amp;utm_medium=blog_banner&amp;utm_campaign=${encodeURIComponent(campaign)}`;
+  return `<a class="house" href="${u}" target="_blank" rel="noopener"><span class="tag">광고</span><div><b>국내 1위 친환경 패키지 솔루션, 칼렛스토어</b><small>박스·봉투·테이프·완충재부터 소량 맞춤 제작까지</small></div><span class="go">보러 가기 →</span></a>`;
+}
 function page({ title, desc, url, body, image, type = "website", ld }) {
   return `<!doctype html>
 <html lang="ko">
@@ -167,7 +177,7 @@ ${body}
 서울특별시 영등포구 선유서로25길 28, 10층 1001·1002호 (영등포 디스테이트) · © 2026 caretsoft<br>
 <a href="/terms">이용약관</a> · <a href="/privacy"><b>개인정보처리방침</b></a> · <a href="/licenses">오픈소스 라이선스</a>
 </footer>
-<script src="/hit.js" defer></script><script src="/dlmenu.js" defer></script>
+<script src="/hit.js" defer></script><script src="/aff.js" defer></script><script src="/dlmenu.js" defer></script>
 </body>
 </html>`;
 }
@@ -197,7 +207,9 @@ async function blogIndex(req, env) {
   const cards = posts.map((p) => `<a class="card" href="/blog/${p.slug}/"><small>${CATS[p.category] || ""} · ${p.published.replace(/-/g, ".")}</small><h2>${esc(p.title)}</h2><p>${esc(p.description)}</p></a>`).join("")
     || `<div class="empty">첫 글을 준비하고 있어요. 그동안 <a href="/capture">캡처</a> · <a href="/image">이미지</a> · <a href="/pdf">PDF</a> 사용법을 먼저 보세요.</div>`;
   const body = `<main><h1>칼렛소프트 블로그</h1><p class="lead">캡처, 사진, PDF, 택배 포장까지. PC 업무를 빨리 끝내는 방법을 씁니다.</p>
-<div class="cats"><a href="/blog/"${CATS[c] ? "" : ' class="on"'}>전체</a>${cats}</div><div class="list">${cards}</div></main>`;
+<div class="cats"><a href="/blog/"${CATS[c] ? "" : ' class="on"'}>전체</a>${cats}</div><div class="list">${cards}</div>
+<div class="aff" data-slot="blog"></div>
+${house("blog_list")}</main>`;
   return html(page({ title: "칼렛소프트 블로그 — PC 업무 꿀팁과 무료 프로그램 사용법",
     desc: "캡처, 사진 용량 줄이기, PDF 합치기, 택배박스 고르기까지. 칼렛소프트가 PC 업무를 빨리 끝내는 방법을 알려드려요.",
     url: `${SITE}/blog/${CATS[c] ? "?c=" + c : ""}`, body }));
@@ -224,7 +236,8 @@ async function blogPost(req, env, ctx, slug) {
 <h1>${esc(p.title)}</h1><div class="meta">${korDate(p.published || kst())} · 칼렛소프트</div>
 <p class="lead">${esc(p.description)}</p><article>${markdown(p.body)}</article>
 ${rel.length ? `<div class="related"><b>함께 보면 좋은 글</b><ul>${rel.map((q) => `<li><a href="/blog/${q.slug}/">${esc(q.title)}</a></li>`).join("")}</ul></div>` : ""}
-<p class="house">칼렛소프트는 친환경 포장 플랫폼 <a href="https://www.caretstore.co.kr/?utm_source=caretsoft&amp;utm_medium=blog" rel="noopener" target="_blank">칼렛스토어</a>를 운영하는 ㈜칼렛바이오가 만드는 무료 프로그램입니다.</p></main>`;
+<div class="aff" data-slot="blog"></div>
+${house(p.slug)}</main>`;
   const res = html(page({ title: `${p.title} | 칼렛소프트 블로그`, desc: p.description, url, body, image: fullImg(p.image), type: "article", ld: live ? ld : null }),
     200, live ? {} : { "cache-control": "no-store", "x-robots-tag": "noindex" });
   return res;
