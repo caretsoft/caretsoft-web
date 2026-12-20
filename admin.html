@@ -182,7 +182,7 @@ svg text{font-family:inherit}
 </div>
 <div class="card" style="margin-top:14px">
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">설치 사용자 (익명 설치 번호별)</h3>
-<select id="anaUApp" style="width:auto;margin-left:auto"><option value="">전체 프로그램</option><option>CaretCapture</option><option>CaretImage</option><option>CaretPDF</option><option>CaretZip</option></select>
+<select id="anaUApp" style="width:auto;margin-left:auto"><option value="">전체 프로그램</option><option>CaretCapture</option><option>CaretImage</option><option>CaretPDF</option><option>CaretZip</option><option>CaretCare</option></select>
 <button class="btn g sm" id="anaUCsv">CSV 내려받기</button></div>
 <p class="muted" style="margin:6px 0 10px">설치 번호는 개인과 연결되지 않는 무작위 값이에요(앞 8자리만 표시). 사용일 수 = 프로그램을 켠 날 수, 기능 = 그 기능을 쓴 날 수.</p>
 <div class="scroll" id="anaUsers"></div>
@@ -299,9 +299,9 @@ svg text{font-family:inherit}
 <script>
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const APPS = ["CaretCapture", "CaretImage", "CaretPDF", "CaretZip"];
-const COLORS = { CaretCapture: "var(--c1)", CaretImage: "var(--c2)", CaretPDF: "var(--c3)", CaretZip: "#f08c00" };
-const HEX = { CaretCapture: "#12b886", CaretImage: "#4263eb", CaretPDF: "#f03e3e", CaretZip: "#f08c00" };
+const APPS = ["CaretCapture", "CaretImage", "CaretPDF", "CaretZip", "CaretCare"];
+const COLORS = { CaretCapture: "var(--c1)", CaretImage: "var(--c2)", CaretPDF: "var(--c3)", CaretZip: "#f08c00", CaretCare: "#7950f2" };
+const HEX = { CaretCapture: "#12b886", CaretImage: "#4263eb", CaretPDF: "#f03e3e", CaretZip: "#f08c00", CaretCare: "#7950f2" };
 let TOKEN = sessionStorage.getItem("cs_admin") || "";
 let CFG = null;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -383,7 +383,7 @@ async function loadStats() {
   $("#chart").innerHTML = lineChart(s.days, APPS.map((a) => ({ name: a, color: HEX[a], values: s.days.map((d) => (s.dau.find((r) => r.day === d && r.app === a) || {}).n || 0) })));
   $("#clicks").innerHTML = s.clicks.length ? table(["배너", "프로그램", "클릭"], s.clicks.map((r) => [r.banner, (r.app || "-").replace("Caret", ""), fmt(r.n)])) : `<div class="empty">아직 클릭이 없어요.</div>`;
   $("#versions").innerHTML = s.versions.length ? table(["프로그램", "버전", "사용자"], s.versions.map((r) => [r.app, r.ver, fmt(r.n)])) : `<div class="empty">아직 데이터가 없어요. 가오픈 후 프로그램이 실행되면 쌓여요.</div>`;
-  const EV = { extract: "압축 풀기", compress: "압축하기", fix_name: "한글 이름 복구", convert: "사진 변환", save: "PDF 저장", split: "PDF 나누기", compress: "PDF 용량 줄이기", images: "PDF→이미지" };
+  const EV = { check: "한 번에 점검", scan: "빠른 검사", clean: "용량 정리", startup: "시작 프로그램 끄기", big_delete: "큰 파일 지우기", extract: "압축 풀기", compress: "압축하기", fix_name: "한글 이름 복구", convert: "사진 변환", save: "PDF 저장", split: "PDF 나누기", compress: "PDF 용량 줄이기", images: "PDF→이미지" };
   $("#events").innerHTML = s.events.length ? table(["기능", "횟수"], s.events.map((r) => [EV[r.ev] || r.ev, fmt(r.n)])) : `<div class="empty">아직 데이터가 없어요.</div>`;
   $("#oses").innerHTML = s.oses.length ? table(["버전", "사용자"], s.oses.map((r) => [r.os ? "Windows " + r.os : "알 수 없음", fmt(r.n)])) : `<div class="empty">-</div>`;
 }
@@ -868,7 +868,7 @@ ${x.kind === "dev" || x.kind === "b2b" ? `<div class="muted" style="margin-top:4
 let ANA = null, ANA_DAYS = 30, ANA_USERS = [];
 const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 + "%" : "-");
 const SHORT = (a) => a.replace("Caret", "");
-const EVN = { convert: "사진 변환", save: "PDF 저장", split: "PDF 나누기", compress: "PDF 용량", images: "PDF→이미지", scroll: "스크롤 캡처", ocr: "글자 복사", gif: "GIF 녹화", extract: "압축 풀기", compress: "압축하기", fix_name: "한글 이름 복구" };
+const EVN = { convert: "사진 변환", save: "PDF 저장", split: "PDF 나누기", compress: "PDF 용량", images: "PDF→이미지", scroll: "스크롤 캡처", ocr: "글자 복사", gif: "GIF 녹화", extract: "압축 풀기", compress: "압축하기", fix_name: "한글 이름 복구", check: "한 번에 점검", scan: "빠른 검사", clean: "용량 정리", startup: "시작 프로그램 끄기", big_delete: "큰 파일 지우기" };
 function csv(name, head, rows) {
   const s = "\ufeff" + [head, ...rows].map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([s], { type: "text/csv" })); a.download = name; a.click();
@@ -1097,7 +1097,7 @@ $("#aFile").onchange = async (e) => {
 const AFF_ICON = [[/모니터암|거치대|받침/, "🦾"], [/모니터|디스플레이/, "🖥️"], [/웹캠|카메라/, "📷"], [/ssd|외장|하드|usb|메모리/i, "💾"], [/조명|led|라이트/i, "💡"],
   [/부스|배경지|촬영/, "📸"], [/스캐너/, "📠"], [/프린터|복합기/, "🖨️"], [/서명|펜|태블릿/, "✍️"], [/저울/, "⚖️"], [/라벨|송장/, "🏷️"], [/커터|칼|가위/, "✂️"],
   [/마우스/, "🖱️"], [/키보드/, "⌨️"], [/파쇄/, "🗂️"], [/줄자/, "📏"], [/작업대|책상/, "🪑"]];
-const AFF_TINT = { capture: ["#dff7ee", "#12b886"], image: ["#e5ebff", "#4263eb"], pdf: ["#ffe3e3", "#f03e3e"], zip: ["#fff0db", "#f08c00"], box: ["#fff3d6", "#f59f00"], home: ["#eef0ec", "#3f454e"] };
+const AFF_TINT = { capture: ["#dff7ee", "#12b886"], image: ["#e5ebff", "#4263eb"], pdf: ["#ffe3e3", "#f03e3e"], zip: ["#fff0db", "#f08c00"], care: ["#efe9ff", "#7950f2"], box: ["#fff3d6", "#f59f00"], home: ["#eef0ec", "#3f454e"] };
 async function makeAffImage(title, slot) {
   const S = 600, cv = document.createElement("canvas"); cv.width = cv.height = S; const c = cv.getContext("2d");
   const [bg, fg] = AFF_TINT[slot] || AFF_TINT.home;

@@ -63,6 +63,19 @@
         "--add-data",
         "{APPS}/vendor/7z/License.txt{SEP}7z"
       ]
+    },
+    {
+      "name": "CaretCare",
+      "script": "caretcare.py",
+      "icon": "caretcare.ico",
+      "desc": "PC 보안 점검·최적화",
+      "guid": "0EE900B1-1609-4D16-A542-4EDBF0980B27",
+      "sendto": false,
+      "autostart": false,
+      "pyinstaller": [
+        "--hidden-import",
+        "psutil"
+      ]
     }
   ]
 }

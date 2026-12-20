@@ -39,7 +39,8 @@
     "CaretCapture": { "latest": "3.0.0", "download": "", "notes": "글자 복사(OCR), 스크롤 캡처, GIF 녹화", "force_below": "" },
     "CaretImage":   { "latest": "1.0.0", "download": "", "notes": "", "force_below": "" },
     "CaretPDF":     { "latest": "1.0.0", "download": "", "notes": "", "force_below": "" },
-    "CaretZip":     { "latest": "1.0.0", "download": "", "notes": "", "force_below": "" }
+    "CaretZip":     { "latest": "1.0.0", "download": "", "notes": "", "force_below": "" },
+    "CaretCare":    { "latest": "1.0.0", "download": "", "notes": "", "force_below": "" }
   },
   "notice": { "id": "", "text": "", "url": "" }
 }
