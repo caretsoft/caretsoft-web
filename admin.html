@@ -1055,20 +1055,76 @@ function renderAff() {
   for (const x of AFF.items) (by[x.slot] = by[x.slot] || []).push(x);
   $("#affList").innerHTML = Object.entries(AFF.slots).map(([k, v]) => {
     const list = by[k] || []; let shown = 0;
-    return `<div class="card" style="margin-bottom:12px"><h3>${v} <span class="muted">· ${list.length}개 등록</span></h3>` + (list.length ? `<table><tr><th></th><th>상품</th><th>상태</th><th>클릭 7일 / 전체</th><th style="text-align:right"></th></tr>` +
+    return `<div class="card" style="margin-bottom:12px"><h3 style="display:flex;align-items:center;gap:8px">${v} <span class="muted">· ${list.length}개 등록</span><span style="margin-left:auto"></span>${list.length ? `<button class="btn g sm" data-copyslot="${k}">이 자리 상품 전체 복사</button>` : ""}<button class="btn g sm" data-pull="${k}">다른 자리에서 가져오기</button></h3>` + (list.length ? `<table><tr><th></th><th>상품</th><th>상태</th><th>클릭 7일 / 전체</th><th style="text-align:right"></th></tr>` +
       list.map((x) => { const [s, c] = affLive(x); const vis = c === "on" && shown++ < AFF.perSlot;
         return `<tr><td style="width:56px"><img src="${esc(x.img)}" alt="" style="width:48px;height:48px;object-fit:contain;border-radius:6px;background:#f4f5f3"></td>
 <td><b>${esc(x.title)}</b><div class="muted">${esc(x.reason || "")}</div><a class="muted" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url)}</a></td>
 <td><span class="pill ${c}">${s}</span>${c === "on" && !vis ? '<div class="muted">자리 꽉 참(3개)</div>' : ""}<div class="muted">순서 ${x.sort}${x.end ? " · ~" + x.end.slice(5) : ""}</div></td>
 <td class="n">${fmt(x.c7)} / ${fmt(x.call)}</td>
-<td style="text-align:right;white-space:nowrap"><button class="btn g sm" data-edit="${x.id}">고치기</button> <button class="btn g sm" data-tog="${x.id}">${x.enabled ? "끄기" : "켜기"}</button> <button class="btn r sm" data-del="${x.id}">삭제</button></td></tr>`; }).join("") + `</table>` : `<div class="empty">등록된 상품이 없어 이 자리는 사이트에 보이지 않아요.</div>`) + `</div>`;
+<td style="text-align:right;white-space:nowrap"><button class="btn g sm" data-edit="${x.id}">고치기</button> <button class="btn g sm" data-copy="${x.id}">복사</button> <button class="btn g sm" data-tog="${x.id}">${x.enabled ? "끄기" : "켜기"}</button> <button class="btn r sm" data-del="${x.id}">삭제</button></td></tr>`; }).join("") + `</table>` : `<div class="empty">등록된 상품이 없어 이 자리는 사이트에 보이지 않아요.</div>`) + `</div>`;
   }).join("");
   $$("#affList [data-edit]").forEach((b) => b.onclick = () => editAff(AFF.items.find((x) => x.id === +b.dataset.edit)));
+  $$("#affList [data-copy]").forEach((b) => b.onclick = () => { const x = AFF.items.find((y) => y.id === +b.dataset.copy); affCopyDlg([x], x.slot); });
+  $$("#affList [data-copyslot]").forEach((b) => b.onclick = () => affCopyDlg(by[b.dataset.copyslot] || [], b.dataset.copyslot));
+  $$("#affList [data-pull]").forEach((b) => b.onclick = () => affPullDlg(b.dataset.pull));
   $$("#affList [data-tog]").forEach((b) => b.onclick = async () => { const x = AFF.items.find((y) => y.id === +b.dataset.tog);
     try { await api("aff", { method: "POST", body: JSON.stringify({ ...x, enabled: !x.enabled }) }); toast(x.enabled ? "껐어요." : "켰어요."); loadAff(); } catch (e) { alert(e.message); } });
   $$("#affList [data-del]").forEach((b) => b.onclick = async () => { const x = AFF.items.find((y) => y.id === +b.dataset.del);
     if (!confirm(`'${x.title}'을(를) 지울까요? 클릭 기록은 남아요.`)) return;
     try { await api("aff?id=" + x.id, { method: "DELETE" }); toast("지웠어요."); if (AFF_EDIT === x.id) resetAffForm(); loadAff(); } catch (e) { alert(e.message); } });
+}
+
+/* 복사: 고른 상품을 다른 자리로 (같은 링크가 이미 있는 자리는 건너뜀) */
+function affDlg(html) {
+  const bg = document.createElement("div");
+  bg.style.cssText = "position:fixed;inset:0;background:rgba(18,20,23,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px";
+  bg.innerHTML = `<div class="card" style="width:460px;max-width:100%;max-height:85vh;overflow:auto">${html}</div>`;
+  bg.addEventListener("click", (e) => { if (e.target === bg) bg.remove(); });
+  document.body.appendChild(bg); return bg;
+}
+function affHas(slot, url) { return AFF.items.some((y) => y.slot === slot && y.url === url); }
+async function affCopyTo(items, slots, opt) {
+  let ok = 0, skip = 0, fail = [];
+  for (const t of slots) for (const x of items) {
+    if (affHas(t, x.url)) { skip++; continue; }
+    const body = { slot: t, title: x.title, reason: x.reason, url: x.url, img: x.img, sort: x.sort, start: x.start || "", end: x.end || "", enabled: opt.on ? !!x.enabled : false };
+    try { await api("aff", { method: "POST", body: JSON.stringify(body) }); ok++; AFF.items.push({ ...body, id: -1 }); }
+    catch (e) { fail.push(`${AFF.slots[t]} · ${x.title}: ${e.message}`); }
+  }
+  toast(`${ok}개 복사했어요.` + (skip ? ` 같은 링크가 이미 있어 ${skip}개는 건너뛰었어요.` : ""));
+  if (fail.length) alert("복사하지 못한 상품:\n" + fail.join("\n"));
+  loadAff();
+}
+function affCopyDlg(items, from) {
+  if (!items.length) return;
+  const slots = Object.entries(AFF.slots).filter(([k]) => k !== from);
+  const name = items.length === 1 ? `'${esc(items[0].title)}'` : `${esc(AFF.slots[from])}의 상품 ${items.length}개`;
+  const bg = affDlg(`<h3>${name} 복사</h3><p class="muted" style="margin:4px 0 12px">복사할 자리를 고르세요. 같은 링크가 이미 있는 자리는 건너뛰어요. 클릭 수는 자리마다 따로 세요.</p>
+${slots.map(([k, v]) => { const dup = items.every((x) => affHas(k, x.url)); return `<label style="display:flex;gap:8px;align-items:center;padding:6px 0;font-weight:400"><input type="checkbox" value="${k}" ${dup ? "disabled" : ""}> ${esc(v)} ${dup ? '<span class="muted">· 이미 있음</span>' : ""}</label>`; }).join("")}
+<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:400"><input type="checkbox" id="cpOn" checked> 원래 상태(켜짐·꺼짐) 그대로 복사</label><div class="muted" style="margin-left:24px">체크를 풀면 꺼진 채로 복사돼요. 확인한 뒤 켜면 돼요.</div>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn g" data-x>닫기</button><button class="btn" data-go>복사하기</button></div>`);
+  bg.querySelector("[data-x]").onclick = () => bg.remove();
+  bg.querySelector("[data-go]").onclick = async (e) => {
+    const to = [...bg.querySelectorAll("input[type=checkbox][value]:checked")].map((c) => c.value);
+    if (!to.length) { alert("복사할 자리를 하나 이상 골라 주세요."); return; }
+    e.target.disabled = true; await affCopyTo(items, to, { on: bg.querySelector("#cpOn").checked }); bg.remove();
+  };
+}
+function affPullDlg(to) {
+  const src = Object.entries(AFF.slots).filter(([k]) => k !== to && AFF.items.some((x) => x.slot === k));
+  if (!src.length) { alert("가져올 상품이 있는 자리가 없어요."); return; }
+  const bg = affDlg(`<h3>${esc(AFF.slots[to])}에 가져오기</h3><p class="muted" style="margin:4px 0 12px">새 자리(새 프로그램 페이지)를 채울 때 써요. 가져올 상품을 고르세요.</p>
+${src.map(([k, v]) => `<div style="margin:10px 0 4px;font-weight:700">${esc(v)}</div>` + AFF.items.filter((x) => x.slot === k).map((x) => { const dup = affHas(to, x.url);
+  return `<label style="display:flex;gap:8px;align-items:center;padding:4px 0;font-weight:400"><input type="checkbox" value="${x.id}" ${dup ? "disabled" : ""}><img src="${esc(x.img)}" alt="" style="width:28px;height:28px;object-fit:contain;border-radius:4px;background:#f4f5f3"> ${esc(x.title)} ${dup ? '<span class="muted">· 이미 있음</span>' : ""}</label>`; }).join("")).join("")}
+<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:400"><input type="checkbox" id="cpOn" checked> 원래 상태(켜짐·꺼짐) 그대로 복사</label>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn g" data-x>닫기</button><button class="btn" data-go>가져오기</button></div>`);
+  bg.querySelector("[data-x]").onclick = () => bg.remove();
+  bg.querySelector("[data-go]").onclick = async (e) => {
+    const ids = [...bg.querySelectorAll("input[type=checkbox][value]:checked")].map((c) => +c.value);
+    if (!ids.length) { alert("가져올 상품을 하나 이상 골라 주세요."); return; }
+    const seen = new Set(), items = AFF.items.filter((x) => ids.includes(x.id) && !seen.has(x.url) && seen.add(x.url));
+    e.target.disabled = true; await affCopyTo(items, [to], { on: bg.querySelector("#cpOn").checked }); bg.remove();
+  };
 }
 function setAffPrev() { const v = $("#aImg").value.trim(); $("#aPrev").src = v || ""; $("#aPrev").style.visibility = v ? "visible" : "hidden"; }
 function resetAffForm() {
