@@ -43,7 +43,7 @@ let schemaReady = false;
 async function db(env) {
   if (!env.DB) throw new HttpError(503, "데이터베이스(D1)가 아직 연결되지 않았어요.");
   if (!schemaReady) {
-    await env.DB.batch([...SCHEMA, ...BLOG_SCHEMA, ...ANALYTICS_SCHEMA].map((s) => env.DB.prepare(s)));
+    await env.DB.batch([...SCHEMA, ...BLOG_SCHEMA, ...ANALYTICS_SCHEMA, ...COMMENTS_SCHEMA].map((s) => env.DB.prepare(s)));
     await migrate(env.DB);
     schemaReady = true;
   }
@@ -66,6 +66,7 @@ const clip = (s, n) => String(s ?? "").slice(0, n);
 import { indexNowRun } from './indexnow.js';
 import { ANALYTICS_SCHEMA, migrate, hit, visit, analyticsAdmin } from './analytics.js';
 import { BLOG_SCHEMA, blogRoute, blogAdmin, latestJson, sitemapXml, rssXml } from './blog.js';
+import { COMMENTS_SCHEMA, commentsApi } from './comments.js';
 
 export default {
   async fetch(req, env, ctx) {
@@ -80,6 +81,10 @@ export default {
       if (p === "/api/aff") return await affList(req, env);
       if (p === "/api/hit") return env.DB ? await hit(req, env, await db(env)) : new Response(null, { status: 204 });
       if (p === "/api/blog/latest") { if (env.DB) await db(env); return await latestJson(env); }
+      if (p === "/api/blog/comments" || p === "/api/blog/comments/delete") {
+        if (env.DB) await db(env);
+        return await commentsApi(req, env, p, HttpError, json, checkToken);
+      }
       if (p === "/blog" || p.startsWith("/blog/")) {
         if (env.DB) await db(env);
         const r = await blogRoute(req, env, ctx, p);
