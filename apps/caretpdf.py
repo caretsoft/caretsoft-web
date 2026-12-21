@@ -26,7 +26,8 @@ import pdfengine as E
 from caretui import C, FONT, FlatButton
 
 APP = "CaretPDF"
-VERSION = "1.0.2"
+APP_KO = "칼렛PDF"
+VERSION = "1.0.3"
 ICON = "banners/caretpdf_icon.png"
 HELP_URL = "https://caretsoft.co.kr/pdf"
 QUOTE_URL = ("https://www.caretstore.co.kr/customizing/customizing-products/new/?first=M0001&code=M0004"
@@ -113,7 +114,7 @@ def label(master, text, fg=None, size=9, bold=False, **kw):
 class App:
     def __init__(self, files=None, demo=False):
         self.root = r = tk.Tk()
-        r.title(f"{APP}  ·  {ui.BRAND}")
+        r.title(f"{APP} {APP_KO}  ·  {ui.BRAND}")
         r.configure(bg=C["bg"])
         self.demo = demo
         self.k = ui.ui_scale(r)
@@ -169,7 +170,10 @@ class App:
         tk.Label(head, image=self._mark, bg=C["bg"]).pack(side="left")
         tt = tk.Frame(head, bg=C["bg"])
         tt.pack(side="left", padx=P(10))
-        tk.Label(tt, text=APP, bg=C["bg"], fg=C["text"], font=(FONT, 15, "bold")).pack(anchor="w")
+        nm = tk.Frame(tt, bg=C["bg"])  # 영문 이름 + 한글 이름
+        nm.pack(anchor="w")
+        tk.Label(nm, text=APP, bg=C["bg"], fg=C["text"], font=(FONT, 15, "bold")).pack(side="left")
+        tk.Label(nm, text=APP_KO, bg=C["bg"], fg=C["sub"], font=(FONT, 15, "bold")).pack(side="left", padx=(6, 0))
         tk.Label(tt, text="PDF 합치기 · 나누기 · 줄이기 · 도장 넣기, 인터넷에 올리지 않고 내 PC에서", bg=C["bg"],
                  fg=C["sub"], font=(FONT, 9)).pack(anchor="w")
         FlatButton(head, text="설정", command=self.open_settings, font=(FONT, 9)).pack(side="right")
@@ -848,7 +852,7 @@ class App:
     # --- 설정 ---
     def open_settings(self):
         win = tk.Toplevel(self.root)
-        win.title(f"{APP} 설정")
+        win.title(f"{APP} {APP_KO} 설정")
         win.configure(bg=C["bg"])
         win.transient(self.root)
         win.resizable(False, False)

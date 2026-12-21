@@ -29,7 +29,8 @@ import imgengine as E
 from caretui import C, FONT, FlatButton
 
 APP = "CaretImage"
-VERSION = "1.0.2"
+APP_KO = "칼렛이미지"
+VERSION = "1.0.3"
 ICON = "banners/caretimage_icon.png"
 HELP_URL = "https://caretsoft.co.kr/image"
 SPEC = ui.AppSpec(APP, VERSION, "사진 한 번에 줄이기·바꾸기", ICON, sendto=True,
@@ -153,7 +154,7 @@ def friendly_error(ex):
 class App:
     def __init__(self, files=None, demo=False):
         self.root = r = tk.Tk()
-        r.title(f"{APP}  ·  {ui.BRAND}")
+        r.title(f"{APP} {APP_KO}  ·  {ui.BRAND}")
         r.configure(bg=C["bg"])
         self.demo = demo
         self.k = ui.ui_scale(r)
@@ -275,7 +276,10 @@ class App:
         tk.Label(head, image=self._mark, bg=C["bg"]).pack(side="left")
         tt = tk.Frame(head, bg=C["bg"])
         tt.pack(side="left", padx=P(10))
-        tk.Label(tt, text=APP, bg=C["bg"], fg=C["text"], font=(FONT, 15, "bold")).pack(anchor="w")
+        nm = tk.Frame(tt, bg=C["bg"])  # 영문 이름 + 한글 이름
+        nm.pack(anchor="w")
+        tk.Label(nm, text=APP, bg=C["bg"], fg=C["text"], font=(FONT, 15, "bold")).pack(side="left")
+        tk.Label(nm, text=APP_KO, bg=C["bg"], fg=C["sub"], font=(FONT, 15, "bold")).pack(side="left", padx=(6, 0))
         tk.Label(tt, text="사진 여러 장을 한 번에 줄이고 · 바꾸고 · 이름 붙이기", bg=C["bg"], fg=C["sub"],
                  font=(FONT, 9)).pack(anchor="w")
         FlatButton(head, text="설정", command=self.open_settings, font=(FONT, 9)).pack(side="right")
@@ -1031,7 +1035,7 @@ class App:
     # --- 설정 창 ---
     def open_settings(self):
         win = tk.Toplevel(self.root)
-        win.title(f"{APP} 설정")
+        win.title(f"{APP} {APP_KO} 설정")
         win.configure(bg=C["bg"])
         win.transient(self.root)
         win.resizable(False, False)
