@@ -273,7 +273,7 @@ th,td{padding:7px 5px}
 <!-- 쿠팡파트너스 -->
 <section data-page="aff" class="hide">
 <h2>쿠팡 상품 (쿠팡파트너스)</h2>
-<p class="sub">사이트의 '함께 쓰면 좋은 제품' 카드예요. 자리마다 켜진 상품 중 순서가 앞선 <b>3개</b>까지 보여요. 하나도 없으면 그 자리는 통째로 숨어요. 저장하면 2분 안에 사이트에 반영돼요.</p>
+<p class="sub">사이트의 '함께 쓰면 좋은 제품' 카드예요. 자리마다 켜진 상품 중 순서가 앞선 <b id="affPerSlot">6개</b>까지 보여요. 하나도 없으면 그 자리는 통째로 숨어요. 저장하면 2분 안에 사이트에 반영돼요.</p>
 <div class="note">링크는 쿠팡파트너스에서 만든 <b>link.coupang.com</b> 또는 <b>coupa.ng</b> 주소만 받아요. 대가성 문구는 카드 위에 자동으로 붙어요. 칼렛스토어가 파는 상품(박스·테이프·완충재·택배봉투)은 넣지 마세요.</div>
 <div id="affList"></div>
 <div class="card" id="affForm" style="margin-top:14px">
@@ -1100,6 +1100,7 @@ let AFF = { items: [], slots: {} }, AFF_EDIT = null;
 async function loadAff() {
   try { AFF = await api("aff"); } catch (e) { toast(e.message); return; }
   $("#aSlot").innerHTML = Object.entries(AFF.slots).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+  const per = $("#affPerSlot"); if (per && AFF.perSlot) per.textContent = `${AFF.perSlot}개`;
   renderAff(); if (!AFF_EDIT) resetAffForm();
 }
 function affLive(x) {
@@ -1117,7 +1118,7 @@ function renderAff() {
       list.map((x) => { const [s, c] = affLive(x); const vis = c === "on" && shown++ < AFF.perSlot;
         return `<tr><td style="width:56px"><img src="${esc(x.img)}" alt="" style="width:48px;height:48px;object-fit:contain;border-radius:6px;background:#f4f5f3"></td>
 <td><b>${esc(x.title)}</b><div class="muted">${esc(x.reason || "")}</div><a class="muted" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url)}</a></td>
-<td><span class="pill ${c}">${s}</span>${c === "on" && !vis ? '<div class="muted">자리 꽉 참(3개)</div>' : ""}<div class="muted">순서 ${x.sort}${x.end ? " · ~" + x.end.slice(5) : ""}</div></td>
+<td><span class="pill ${c}">${s}</span>${c === "on" && !vis ? `<div class="muted">자리 꽉 참(${AFF.perSlot}개)</div>` : ""}<div class="muted">순서 ${x.sort}${x.end ? " · ~" + x.end.slice(5) : ""}</div></td>
 <td class="n">${fmt(x.c7)} / ${fmt(x.call)}</td>
 <td style="text-align:right;white-space:nowrap"><button class="btn g sm" data-edit="${x.id}">고치기</button> <button class="btn g sm" data-copy="${x.id}">복사</button> <button class="btn g sm" data-tog="${x.id}">${x.enabled ? "끄기" : "켜기"}</button> <button class="btn r sm" data-del="${x.id}">삭제</button></td></tr>`; }).join("") + `</table>` : `<div class="empty">등록된 상품이 없어 이 자리는 사이트에 보이지 않아요.</div>`) + `</div>`;
   }).join("");
