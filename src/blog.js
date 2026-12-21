@@ -12,9 +12,9 @@ export const BLOG_SCHEMA = [
      views INTEGER DEFAULT 0, author TEXT, created INTEGER, updated INTEGER)`,
   `CREATE INDEX IF NOT EXISTS blog_pub ON blog_posts (status, published)`,
 ];
-export const CATS = { capture: "캡처", image: "이미지", pdf: "PDF", zip: "압축", care: "PC·휴대폰 점검", box: "택배·포장", tip: "업무 팁", news: "칼렛소프트 소식" };
+export const CATS = { capture: "캡처", image: "이미지", pdf: "PDF", zip: "압축", care: "PC·휴대폰 점검", view: "사진 보기·인쇄", box: "택배·포장", tip: "업무 팁", news: "칼렛소프트 소식" };
 const SITE = "https://caretsoft.co.kr";
-const APPS = { capture: ["CaretCapture", "칼렛캡처 · 무료 화면 캡처"], image: ["CaretImage", "칼렛이미지 · 사진 크기·용량 한 번에"], pdf: ["CaretPDF", "칼렛PDF · 내 PC에서 PDF 편집"], zip: ["CaretZip", "칼렛압축 · 압축 풀기·압축하기, 한글 깨짐 해결"], care: ["CaretCare", "칼렛케어 · PC 보안 점검·용량 정리"] };
+const APPS = { capture: ["CaretCapture", "칼렛캡처 · 무료 화면 캡처"], image: ["CaretImage", "칼렛이미지 · 사진 크기·용량 한 번에"], pdf: ["CaretPDF", "칼렛PDF · 내 PC에서 PDF 편집"], zip: ["CaretZip", "칼렛압축 · 압축 풀기·압축하기, 한글 깨짐 해결"], care: ["CaretCare", "칼렛케어 · PC 보안 점검·용량 정리"], view: ["CaretView", "칼렛뷰 · 광고 없는 사진 뷰어·편집·인쇄"] };
 const DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
 const kst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

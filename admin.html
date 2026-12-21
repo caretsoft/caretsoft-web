@@ -212,7 +212,7 @@ th,td{padding:7px 5px}
 </div>
 <div class="card" style="margin-top:14px">
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">설치 사용자 (익명 설치 번호별)</h3>
-<select id="anaUApp" style="width:auto;margin-left:auto"><option value="">전체 프로그램</option><option>CaretCapture</option><option>CaretImage</option><option>CaretPDF</option><option>CaretZip</option><option>CaretCare</option></select>
+<select id="anaUApp" style="width:auto;margin-left:auto"><option value="">전체 프로그램</option><option>CaretCapture</option><option>CaretImage</option><option>CaretPDF</option><option>CaretZip</option><option>CaretCare</option><option>CaretView</option></select>
 <button class="btn g sm" id="anaUCsv">CSV 내려받기</button></div>
 <p class="muted" style="margin:6px 0 10px">설치 번호는 개인과 연결되지 않는 무작위 값이에요(앞 8자리만 표시). 사용일 수 = 프로그램을 켠 날 수, 기능 = 그 기능을 쓴 날 수.</p>
 <div class="scroll" id="anaUsers"></div>
@@ -334,9 +334,9 @@ th,td{padding:7px 5px}
 <script>
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const APPS = ["CaretCapture", "CaretImage", "CaretPDF", "CaretZip", "CaretCare"];
-const COLORS = { CaretCapture: "var(--c1)", CaretImage: "var(--c2)", CaretPDF: "var(--c3)", CaretZip: "#f08c00", CaretCare: "#7950f2" };
-const HEX = { CaretCapture: "#12b886", CaretImage: "#4263eb", CaretPDF: "#f03e3e", CaretZip: "#f08c00", CaretCare: "#7950f2" };
+const APPS = ["CaretCapture", "CaretImage", "CaretPDF", "CaretZip", "CaretCare", "CaretView"];
+const COLORS = { CaretCapture: "var(--c1)", CaretImage: "var(--c2)", CaretPDF: "var(--c3)", CaretZip: "#f08c00", CaretCare: "#7950f2", CaretView: "#0c86b8" };
+const HEX = { CaretCapture: "#12b886", CaretImage: "#4263eb", CaretPDF: "#f03e3e", CaretZip: "#f08c00", CaretCare: "#7950f2", CaretView: "#0c86b8" };
 let TOKEN = sessionStorage.getItem("cs_admin") || "";
 let CFG = null;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -419,7 +419,7 @@ async function loadStats() {
   $("#chart").innerHTML = lineChart(s.days, APPS.map((a) => ({ name: a, color: HEX[a], values: s.days.map((d) => (s.dau.find((r) => r.day === d && r.app === a) || {}).n || 0) })));
   $("#clicks").innerHTML = s.clicks.length ? table(["배너", "프로그램", "클릭"], s.clicks.map((r) => [r.banner, (r.app || "-").replace("Caret", ""), fmt(r.n)])) : `<div class="empty">아직 클릭이 없어요.</div>`;
   $("#versions").innerHTML = s.versions.length ? table(["프로그램", "버전", "사용자"], s.versions.map((r) => [r.app, r.ver, fmt(r.n)])) : `<div class="empty">아직 데이터가 없어요. 가오픈 후 프로그램이 실행되면 쌓여요.</div>`;
-  const EV = { check: "한 번에 점검", scan: "빠른 검사", clean: "용량 정리", startup: "시작 프로그램 끄기", big_delete: "큰 파일 지우기", extract: "압축 풀기", compress: "압축하기", fix_name: "한글 이름 복구", convert: "사진 변환", save: "PDF 저장", split: "PDF 나누기", compress: "PDF 용량 줄이기", images: "PDF→이미지" };
+  const EV = { check: "한 번에 점검", scan: "빠른 검사", clean: "용량 정리", startup: "시작 프로그램 끄기", big_delete: "큰 파일 지우기", extract: "압축 풀기", compress: "압축하기", fix_name: "한글 이름 복구", convert: "사진 변환", save: "PDF 저장", split: "PDF 나누기", compress: "PDF 용량 줄이기", images: "PDF→이미지", ad_block: "광고 차단", view_save: "칼렛뷰 저장", view_print: "칼렛뷰 인쇄", view_batch: "칼렛뷰 일괄 변환" };
   $("#events").innerHTML = s.events.length ? table(["기능", "횟수"], s.events.map((r) => [EV[r.ev] || r.ev, fmt(r.n)])) : `<div class="empty">아직 데이터가 없어요.</div>`;
   $("#oses").innerHTML = s.oses.length ? table(["버전", "사용자"], s.oses.map((r) => [r.os ? "Windows " + r.os : "알 수 없음", fmt(r.n)])) : `<div class="empty">-</div>`;
 }
@@ -496,19 +496,20 @@ ${bannerState(b)}
 <div class="row r2"><div><label>제목</label><input type="text" maxlength="80" data-f="title" value="${esc(b.title)}"></div>
 <div><label>부제</label><input type="text" maxlength="120" data-f="sub" value="${esc(b.sub)}"></div></div>
 <div><label>이미지 주소 (720×144 권장, 비우면 글자 배너)</label><input type="url" data-f="image" value="${esc(b.image)}"></div>
-<div class="row r2"><div><label>자리</label><select data-f="slot"><option value="main"${b.slot !== "side" ? " selected" : ""}>기본 자리 (칼렛스토어)</option><option value="side"${b.slot === "side" ? " selected" : ""}>옆 자리 (마이마이미)</option></select></div>
-<div><label>누르면 갈 주소 (caretstore.co.kr 또는 mymyme.app)</label><input type="url" data-f="target" value="${esc(b.target)}"></div></div>
+<div class="row r2"><div><label>자리</label><select data-f="slot"><option value="main"${!["side", "third"].includes(b.slot) ? " selected" : ""}>1번 자리 (칼렛스토어)</option><option value="side"${b.slot === "side" ? " selected" : ""}>2번 자리 (마이마이미)</option><option value="third"${b.slot === "third" ? " selected" : ""}>3번 자리 (칼렛소프트 서비스)</option></select></div>
+<div><label>누르면 갈 주소 (caretstore.co.kr · mymyme.app · caretsoft.co.kr)</label><input type="url" data-f="target" value="${esc(b.target)}"></div></div>
 <div class="row r2"><div><label>시작일</label><input type="date" data-f="start" value="${esc(b.start)}"></div><div><label>종료일</label><input type="date" data-f="end" value="${esc(b.end)}"></div></div>
 <div><label>보여줄 프로그램</label>${appChk(b, "*", "전체")}${APPS.map((a) => appChk(b, a, a.replace("Caret", ""))).join("")}</div>
 </div>
 ${b._panel ? designPanel(b) : ""}
-</div>`).join("") || `<div class="card empty">배너가 없어요. 프로그램에는 기본 배너 3개가 보여요.</div>`;
+</div>`).join("") || `<div class="card empty">배너가 없어요. 프로그램에는 기본 배너가 보여요(1번 칼렛스토어·리펄프·스텝포넷제로, 2번 마이마이미, 3번 칼렛멍·휴대폰 점검).</div>`;
   $$("#bannerList .banner-card").forEach((card) => {
     const i = +card.dataset.i;
     card.querySelectorAll("[data-f]").forEach((el) => el.addEventListener(el.type === "checkbox" ? "change" : "input", () => {
       const f = el.dataset.f;
       CFG.banners[i][f] = el.type === "checkbox" ? el.checked : el.value;
       if (f === "slot" && el.value === "side" && /caretstore\.co\.kr/.test(CFG.banners[i].target || "")) CFG.banners[i].target = "https://mymyme.app/";
+      if (f === "slot" && el.value === "third" && !/caretsoft\.co\.kr/.test(CFG.banners[i].target || "")) CFG.banners[i].target = "https://caretsoft.co.kr/calm";
       if (f === "image" || f === "enabled" || f === "start" || f === "end") renderBanners();
     }));
     card.querySelectorAll("[data-app]").forEach((el) => el.addEventListener("change", () => {

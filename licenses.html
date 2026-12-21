@@ -38,16 +38,19 @@ footer a{color:var(--sub);margin:0 8px}
 <tr><td><a href="https://pyinstaller.org/">PyInstaller</a> (실행 파일 부트로더)</td><td>전체</td><td>GPL-2.0 + 부트로더 예외 조항</td></tr>
 <tr><td><a href="https://jrsoftware.org/isinfo.php">Inno Setup</a> (설치 프로그램)</td><td>전체</td><td>Inno Setup License</td></tr>
 <tr><td><a href="https://github.com/moses-palmer/pystray">pystray</a></td><td>CaretCapture</td><td>LGPL-3.0</td></tr>
-<tr><td><a href="https://github.com/bigcat88/pillow_heif">pillow-heif</a> · libheif · libde265</td><td>CaretImage, CaretPDF</td><td>BSD-3-Clause · LGPL-3.0</td></tr>
+<tr><td><a href="https://github.com/bigcat88/pillow_heif">pillow-heif</a> · libheif · libde265</td><td>CaretImage, CaretPDF, CaretView</td><td>BSD-3-Clause · LGPL-3.0</td></tr>
 <tr><td><a href="https://github.com/py-pdf/pypdf">pypdf</a></td><td>CaretPDF</td><td>BSD-3-Clause</td></tr>
 <tr><td><a href="https://github.com/pypdfium2-team/pypdfium2">pypdfium2</a> · <a href="https://pdfium.googlesource.com/pdfium/">PDFium</a></td><td>CaretPDF</td><td>Apache-2.0 / BSD-3-Clause</td></tr>
 <tr><td><a href="https://gitlab.mister-muffin.de/josch/img2pdf">img2pdf</a></td><td>CaretPDF</td><td>LGPL-3.0</td></tr>
 <tr><td><a href="https://github.com/giampaolo/psutil">psutil</a></td><td>CaretCare</td><td>BSD-3-Clause</td></tr>
+<tr><td><a href="https://github.com/letmaik/rawpy">rawpy</a> · <a href="https://www.libraw.org/">LibRaw</a> · NumPy</td><td>CaretView</td><td>MIT · LGPL-2.1 / CDDL-1.0 (LibRaw) · BSD-3-Clause</td></tr>
+<tr><td><a href="https://github.com/Isotr0py/pillow-jpegxl-plugin">pillow-jxl-plugin</a> · libjxl</td><td>CaretView</td><td>MIT / BSD-3-Clause</td></tr>
+<tr><td><a href="https://github.com/baseplate-admin/resvg-py">resvg-py</a> · <a href="https://github.com/linebender/resvg">resvg</a></td><td>CaretView</td><td>MIT · Apache-2.0 / MIT</td></tr>
 <tr><td><a href="https://www.7-zip.org/">7-Zip</a> (7z.exe · 7z.dll)</td><td>CaretZip</td><td>GNU LGPL-2.1 + unRAR 제한 · BSD-3-Clause (일부)</td></tr>
 <tr><td><a href="https://fonts.google.com/noto/specimen/Noto+Sans+KR">Noto Sans KR</a> (웹사이트 글꼴)</td><td>웹사이트</td><td>SIL Open Font License 1.1</td></tr>
 </table>
 <h2>LGPL 구성 요소 안내</h2>
-<p>LGPL 라이선스 구성 요소(pystray, libheif, libde265, img2pdf, 7-Zip)는 설치 폴더(%LOCALAPPDATA%\caretsoft\프로그램 이름\_internal) 안에 별도 파일로 들어 있어, 이용자가 직접 다른 버전으로 바꿀 수 있어요. 각 구성 요소의 소스 코드는 위 링크에서 받을 수 있고, 요청하시면(cs@caretbio.com) 회사가 사용한 버전의 소스 코드를 보내드려요.</p>
+<p>LGPL 라이선스 구성 요소(pystray, libheif, libde265, img2pdf, 7-Zip, LibRaw)는 설치 폴더(%LOCALAPPDATA%\caretsoft\프로그램 이름\_internal) 안에 별도 파일로 들어 있어, 이용자가 직접 다른 버전으로 바꿀 수 있어요. 각 구성 요소의 소스 코드는 위 링크에서 받을 수 있고, 요청하시면(cs@caretbio.com) 회사가 사용한 버전의 소스 코드를 보내드려요.</p>
 <h2>7-Zip 안내</h2>
 <p>CaretZip은 Igor Pavlov가 만든 7-Zip(Copyright © 1999-2026 Igor Pavlov)을 압축 엔진으로 함께 설치해요. 7-Zip의 대부분은 GNU LGPL 라이선스이고, RAR 압축 풀기 코드는 'unRAR 제한'에 따라 RAR 압축을 만드는 데 쓸 수 없어요(CaretZip은 RAR 풀기만 해요). 전체 라이선스는 설치 폴더의 _internal\7z\License.txt와 <a href="https://www.7-zip.org/license.txt">7-zip.org/license.txt</a>에서 볼 수 있어요.</p>
 </main>

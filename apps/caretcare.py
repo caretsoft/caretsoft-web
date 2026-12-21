@@ -30,7 +30,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretCare"
 APP_KO = "칼렛케어"
-VERSION = "1.1.4"
+VERSION = "1.1.5"
 ICON = "banners/caretcare_icon.png"
 HELP_URL = "https://caretsoft.co.kr/care"
 SPEC = ui.AppSpec(APP, VERSION, "PC 보안 점검·최적화", ICON,
@@ -207,12 +207,8 @@ class App:
         self.content.grid(row=0, column=1, sticky="nsew")
         foot = tk.Frame(r, bg=C["bg"])
         foot.grid(row=3, column=0, sticky="ew", padx=P(20), pady=(P(10), P(12)))
-        mid = tk.Frame(foot, bg=foot["bg"])  # 배너 두 개를 가운데로
-        mid.pack(anchor="center")
-        self.banner = ui.BannerBox(mid, self.remote, height=P(76), ref=foot)
-        self.banner.pack(side="left")
-        self.banner2 = ui.BannerBox(mid, self.remote, height=P(76), slot="side", min_parent=P(820), ref=foot)
-        self.banner2.pack(side="left", padx=(P(12), 0))
+        self.banner = ui.BannerRow(foot, self.remote, height=P(52), gap=P(10))  # 배너 3칸(기본·옆·세 번째)
+        self.banner.pack(anchor="center")
 
     def render_topbar(self):
         for w in self.topbar.winfo_children():
@@ -922,7 +918,6 @@ class App:
                 elif kind == "remote":
                     self.render_topbar()
                     self.banner.show(keep=True)
-                    self.banner2.show(keep=True)
         except queue.Empty:
             pass
         self.root.after(100, self.poll)

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CaretView(칼렛뷰) 사용법 — 광고 없는 무료 사진 뷰어 · 간단 편집 · 인쇄 | caretsoft 칼렛소프트</title>
+<meta name="description" content="광고 없이 빠른 무료 사진 뷰어 칼렛뷰. 아이폰 HEIC·AVIF·RAW·PSD까지 열고, 자르기·크기·글자·모자이크 간단 편집, 증명사진·인화 크기·한 장에 여러 장 인쇄까지 그림으로 알려드려요.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="caretsoft 칼렛소프트">
+<meta property="og:title" content="광고 없는 사진 뷰어 — CaretView 사용법">
+<meta property="og:description" content="HEIC·RAW까지 열고, 간단 편집·증명사진 인쇄까지 무료.">
+<meta property="og:image" content="https://caretsoft.co.kr/og_main.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://caretsoft.co.kr/view">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsoft_180.png">
+<link rel="canonical" href="https://caretsoft.co.kr/view">
+<link rel="alternate" type="application/rss+xml" title="caretsoft" href="https://caretsoft.co.kr/rss.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "CaretView", "alternateName": "칼렛뷰", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "MultimediaApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "description": "광고 없이 빠른 무료 사진 뷰어. HEIC·AVIF·RAW·PSD·SVG까지 열고, 자르기·크기·글자·모자이크 간단 편집과 증명사진·인화 크기 인쇄를 지원해요.", "url": "https://caretsoft.co.kr/view", "downloadUrl": "https://caretsoft.co.kr/download/caretview", "publisher": {"@type": "Organization", "name": "caretsoft (㈜칼렛바이오)"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "아이폰 사진(HEIC)도 열리나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. HEIC·AVIF·JXL 같은 새 형식과 카메라 RAW(CR2·CR3·NEF·ARW·DNG 등)도 따로 설치 없이 열려요."}}, {"@type": "Question", "name": "증명사진을 인쇄할 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 인쇄에서 '증명사진 3×4cm'나 '여권사진 3.5×4.5cm'를 고르면 한 장에 여러 장을 채워 인쇄해요."}}, {"@type": "Question", "name": "회사에서 써도 무료인가요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 개인·회사·공공기관 모두 무료예요."}}]}]}
+</script>
+<script src="os.js"></script>
+<script src="aff.js" defer></script>
+<style>
+:root{--ink:#121417;--sub:#3f454e;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#0c9fc8;--mint-d:#0a7fa3;--mint-l:#dcf3fa;--warn:#fff4d6}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.85}
+a{color:var(--mint-d)}
+header{position:sticky;top:0;z-index:5;background:rgba(246,247,245,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .in{max-width:1200px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
+header nav a{color:var(--sub);text-decoration:none;font-size:15px;margin-left:20px}
+header nav a.cta{background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;font-weight:700}
+.layout{max-width:1200px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:230px 1fr;gap:56px}
+aside{position:sticky;top:88px;align-self:start;padding-top:40px;font-size:14px}
+aside b{display:block;font-size:13px;color:var(--mute);margin-bottom:8px}
+aside a{display:block;color:var(--sub);text-decoration:none;padding:6px 10px;border-radius:8px;line-height:1.4}
+aside a:hover{background:#fff;color:var(--ink)}
+main{max-width:780px;padding:40px 0 100px}
+.hero{display:flex;gap:22px;align-items:center}
+.hero img{width:96px;filter:drop-shadow(0 10px 20px rgba(12,134,184,.3))}
+h1{font-size:40px;line-height:1.25;margin:0;letter-spacing:-1px;font-weight:900}
+.lead{font-size:19px;color:var(--sub);margin:18px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px;color:var(--sub)}
+.dl{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--mint);color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px;font-size:17px}
+.btn:hover{background:var(--mint-d)}
+.dl small{color:var(--mute);font-size:14px;line-height:1.6}
+h2{font-size:30px;letter-spacing:-.6px;margin:80px 0 6px;padding-top:10px;line-height:1.3;font-weight:900}
+h2 .no{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--mint);color:#fff;font-size:19px;margin-right:12px;vertical-align:4px}
+h3{font-size:21px;margin:36px 0 6px}
+.sum{color:var(--mute);margin:0 0 18px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:18px 0}
+.steps li{counter-increment:s;position:relative;padding:14px 18px 14px 62px;background:#fff;border:1px solid var(--line);border-radius:14px;margin:10px 0}
+.steps li::before{content:counter(s);position:absolute;left:18px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--mint-l);color:var(--mint-d);font-weight:900;display:grid;place-items:center;font-size:15px}
+figure{margin:20px 0}
+figure img{width:100%;border-radius:14px;display:block;box-shadow:0 18px 40px rgba(18,20,23,.14);background:#1a1c20}
+figure.narrow img{max-width:430px}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px}
+.tip,.warn,.why{border-radius:14px;padding:16px 20px;margin:18px 0;font-size:16px}
+.tip{background:var(--mint-l)}
+.warn{background:var(--warn)}
+.why{background:#fff;border-left:5px solid var(--mint)}
+.tip b:first-child,.warn b:first-child{display:block;margin-bottom:2px}
+kbd{background:#fff;border:1px solid #cfd2cc;border-bottom-width:3px;border-radius:7px;padding:1px 8px;font-family:inherit;font-size:.9em;white-space:nowrap}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line);font-size:16px;margin:16px 0}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#fafbf9;font-size:14px;color:var(--mute);font-weight:500}
+tr:last-child td{border-bottom:0}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 20px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;padding:12px 0}
+details p{margin:0 0 14px;color:var(--sub)}
+.house{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:60px;color:var(--ink);text-decoration:none}
+.house .tag{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.house .go{margin-left:auto;color:var(--mint-d);font-weight:700;white-space:nowrap}
+footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font-size:13px;color:var(--mute);line-height:1.8}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{display:none}h1{font-size:30px}h2{font-size:25px}header nav a:not(.cta){display:none}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<a href="/"><img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="40"></a>
+<nav><a href="/">프로그램</a><a href="/blog/">블로그</a><a href="box.html">박스 계산기</a><a href="contact">문의</a><a class="cta" href="#download">무료 다운로드</a></nav>
+</div></header>
+
+<div class="layout">
+<aside>
+<b>이 페이지에서</b>
+<a href="#download">0. 다운로드</a>
+<a href="#install">1. 설치 · 기본 사진 앱</a>
+<a href="#view">2. 사진 보기</a>
+<a href="#browse">3. 사진 목록</a>
+<a href="#edit">4. 간단하게 고치기</a>
+<a href="#print">5. 인쇄 · 증명사진</a>
+<a href="#many">6. 여러 장 한 번에</a>
+<a href="#formats">7. 열 수 있는 형식</a>
+<a href="#keys">8. 단축키</a>
+<a href="#faq">9. 자주 묻는 질문</a>
+</aside>
+
+<main>
+<div class="hero">
+<img src="brand/caretview.svg" alt="칼렛뷰 아이콘">
+<div>
+<h1>CaretView 사용법 <span style="font-size:.5em;color:var(--mute,#6b7079);font-weight:600">칼렛뷰</span></h1>
+<div style="color:var(--mute);font-size:15px">광고 없는 사진 뷰어 · 간단 편집 · 인쇄</div>
+</div>
+</div>
+<p class="lead">사진을 더블클릭할 때마다 <b>광고부터 뜨는 뷰어</b>, 지겹지 않으세요? 칼렛뷰(CaretView)는 사진 위에 광고를 띄우지 않아요. <b>아이폰 사진(HEIC)·카메라 RAW</b>까지 바로 열고, 자르기·글자·모자이크 같은 <b>간단한 편집</b>과 <b>증명사진·인화 크기 인쇄</b>까지 한 프로그램에서 끝내요.</p>
+<div class="chips"><span>개인·기업·공공기관 무료</span><span>사진 위 광고 없음</span><span>회원가입 없음</span><span>Windows 10·11</span><span>사진은 PC 밖으로 안 나가요</span></div>
+
+<div class="dl" id="download">
+<div><b style="font-size:18px">CaretView 내려받기 · Windows 10/11</b><br><small>관리자 권한 필요 없음<br>설치하면 바탕화면 · 시작 메뉴 · 사진 오른쪽 클릭 메뉴에 생겨요</small></div>
+<a class="btn" href="/download/caretview?from=guide">↓ Windows용 무료 다운로드 (.exe)</a>
+</div>
+<div data-os-note></div>
+
+<h2 id="install"><span class="no">1</span>설치 · 기본 사진 앱으로 쓰기</h2>
+<p class="sum">설치 1분, 기본 앱 지정은 한 번만.</p>
+<ol class="steps">
+<li>위의 <b>무료 다운로드</b>를 눌러 설치 파일을 받고 더블클릭해 <b>[설치]</b>를 눌러요.</li>
+<li>마지막 화면의 <b>‘칼렛뷰를 기본 사진 앱으로 설정하기’</b>를 켜 두면 Windows 설정이 열려요. 거기서 <b>CaretView</b>를 고르면 앞으로 사진을 두 번 누를 때 칼렛뷰로 열려요.</li>
+<li>나중에 바꾸려면 칼렛뷰 <b>[설정] → [기본 앱 설정 열기]</b>를 누르세요.</li>
+</ol>
+<div class="why"><b>왜 자동으로 바꿔 주지 않나요?</b><br>Windows 10·11은 프로그램이 몰래 기본 앱을 바꾸지 못하게 막아 두었어요. 그래서 설정 화면만 열어 드리고, 고르는 건 직접 해요. 대신 아직 연결된 프로그램이 없는 형식(HEIC·RAW 등)은 바로 칼렛뷰로 열려요.</div>
+<div class="warn"><b>"Windows의 PC 보호" 파란 창이 뜨면?</b>[추가 정보] → [실행]을 누르세요. 새로 나온 프로그램이라 Windows가 아직 모르는 파일일 때 나오는 안내예요.</div>
+
+<h2 id="view"><span class="no">2</span>사진 보기</h2>
+<p class="sum">휠로 넘기고, Ctrl+휠로 크게.</p>
+<figure><img src="img/cv_view.webp" alt="칼렛뷰 사진 보기 화면: 위쪽 도구 막대, 가운데 사진, 오른쪽 사진 정보" loading="lazy"><figcaption>사진 보기. 오른쪽 [정보]를 켜면 찍은 날·카메라·조리개·위치가 보여요.</figcaption></figure>
+<ul>
+<li><b>넘기기:</b> <kbd>←</kbd> <kbd>→</kbd> 또는 <b>마우스 휠</b>. 같은 폴더 사진을 탐색기와 같은 순서(1, 2, 10…)로 넘겨요.</li>
+<li><b>크게 보기:</b> <kbd>Ctrl</kbd>+휠은 마우스가 있는 곳을 중심으로 커져요. 크게 본 상태에서는 끌어서 옮겨요. <b>[맞춤]</b>은 창에 맞게, <b>[1:1]</b>은 원래 크기.</li>
+<li><b>전체 화면:</b> 사진을 <b>두 번 클릭</b>하거나 <kbd>F11</kbd>. 전체 화면에서는 아무것도 가리지 않아요(광고 배너도 숨겨요).</li>
+<li><b>돌리기:</b> <b>[⟲] [⟳]</b>을 누르면 아래에 <b>[저장] [원래대로]</b>가 나와요. 저장하기 전에는 원본이 그대로예요.</li>
+<li><b>움짤(GIF·WebP)</b>은 그대로 움직이고, <b>여러 쪽 TIFF</b>는 <kbd>PgUp</kbd> <kbd>PgDn</kbd>으로 쪽을 넘겨요.</li>
+<li><b>슬라이드쇼:</b> <kbd>F5</kbd>. 간격(1~20초)과 무작위 순서는 [설정]에서.</li>
+</ul>
+<div class="tip"><b>큰 사진도 빠르게</b>처음엔 화면 크기에 맞춰 먼저 보여 주고, 크게 보거나 고칠 때 원본 크기로 다시 읽어요. 다음·이전 사진은 미리 읽어 둬서 넘길 때 기다리지 않아요.</div>
+
+<h2 id="browse"><span class="no">3</span>사진 목록 (썸네일)</h2>
+<p class="sum">폴더 사진을 한눈에, 여러 장 골라 한 번에.</p>
+<figure><img src="img/cv_browse.webp" alt="칼렛뷰 사진 목록: 왼쪽 바로 가기와 최근 폴더, 가운데 썸네일" loading="lazy"><figcaption>[사진 목록]. 썸네일 크기는 오른쪽 위 막대로, 정렬은 이름·날짜·크기·종류.</figcaption></figure>
+<ul>
+<li>사진을 <b>두 번 누르면</b> 크게 보고, <kbd>Esc</kbd>를 누르면 다시 목록으로 와요.</li>
+<li><kbd>Ctrl</kbd>·<kbd>Shift</kbd>로 <b>여러 장</b>을 골라 인쇄·일괄 변환·GIF·이어 붙이기를 해요. <kbd>Ctrl</kbd>+<kbd>A</kbd>는 모두 고르기.</li>
+<li><b>오른쪽 클릭</b>하면 복사·이름 바꾸기·바탕화면 지정·파일 위치 열기·휴지통이 나와요.</li>
+<li>탐색기에서 <b>폴더를 오른쪽 클릭 → ‘칼렛뷰로 사진 보기’</b>를 누르면 그 폴더 목록으로 바로 열려요.</li>
+</ul>
+
+<h2 id="edit"><span class="no">4</span>간단하게 고치기</h2>
+<p class="sum">포토샵 없이, 자주 하는 것만 빠르게.</p>
+<figure><img src="img/cv_edit.webp" alt="칼렛뷰 고치기 화면: 자르기·모자이크·흐림·적목·글자·화살표·네모·원·펜·형광펜, 크기·색 보정·효과·테두리" loading="lazy"><figcaption>[고치기]. 글자·화살표를 넣고, 자를 영역을 고른 모습.</figcaption></figure>
+<table><tr><th style="width:26%">도구</th><th>이렇게 써요</th></tr>
+<tr><td><b>자르기</b></td><td>사진 위를 끌어서 고르고 <b>[자르기 적용]</b>이나 <kbd>Enter</kbd>. 1:1 · 4:3 · 3:2 · 16:9 · 3:4 비율로 맞출 수 있어요.</td></tr>
+<tr><td><b>크기</b></td><td>가로·세로 픽셀, 25·50·75%, 긴 변 800·1280·1920 바로가기.</td></tr>
+<tr><td><b>색 보정</b></td><td>밝기 · 대비 · 채도 · 선명도 · 감마(어두운 곳 밝게) · 색온도. 막대를 움직이면 바로 미리 보여요.</td></tr>
+<tr><td><b>효과</b></td><td>자동 보정 · 흑백 · 세피아 · 선명하게 · 부드럽게 · 반전 · 선명한 색 · 빈티지.</td></tr>
+<tr><td><b>모자이크 · 흐림</b></td><td>얼굴·차 번호판·개인정보 위를 끌면 바로 가려져요.</td></tr>
+<tr><td><b>적목</b></td><td>플래시 때문에 빨갛게 나온 눈 주위를 끌면 고쳐요.</td></tr>
+<tr><td><b>글자 · 화살표 · 네모 · 원 · 펜 · 형광펜</b></td><td>색과 굵기를 고르고 그려요. 글자는 여러 줄, 검은 바탕 깔기도 돼요.</td></tr>
+<tr><td><b>회전 · 뒤집기 · 테두리</b></td><td>좌우·상하 뒤집기, 액자처럼 테두리(둥근 모서리 가능).</td></tr></table>
+<div class="tip"><b>잘못했으면</b><kbd>Ctrl</kbd>+<kbd>Z</kbd>(되돌리기) · <kbd>Ctrl</kbd>+<kbd>Y</kbd>(다시). <b>[저장]</b>은 원본에 덮어쓰기 전에 한 번 더 물어보고, 원본을 남기려면 <b>[다른 이름으로]</b>를 누르세요. 형식(JPG·PNG·WebP·AVIF·BMP·TIFF·GIF·ICO)도 여기서 바꿔요.</div>
+
+<h2 id="print"><span class="no">5</span>인쇄 · 증명사진</h2>
+<p class="sum">원하는 배치를 고르고 미리 보고 인쇄.</p>
+<figure><img src="img/cv_print.webp" alt="칼렛뷰 인쇄 창: 왼쪽 용지 미리보기, 오른쪽 배치 선택" loading="lazy"><figcaption>사진 4장을 ‘한 장에 4장’으로 놓은 미리보기.</figcaption></figure>
+<ol class="steps">
+<li>사진을 보다가 <b>[인쇄]</b>(<kbd>Ctrl</kbd>+<kbd>P</kbd>), 또는 사진 목록에서 여러 장 고르고 [인쇄].</li>
+<li><b>배치</b>를 골라요: 한 장에 맞추기 · 용지 꽉 채우기 · 실제 크기 · <b>사진 인화 10×15 / 13×18cm</b> · <b>증명사진 3×4cm</b> · <b>여권사진 3.5×4.5cm</b> · 한 장에 2·4·6·9·16장.</li>
+<li><b>[인쇄…]</b>를 누르면 Windows 인쇄 창이 떠요. 프린터, 매수, 용지 크기·방향을 고르고 [인쇄].</li>
+</ol>
+<div class="tip"><b>PDF로 저장하고 싶으면</b>프린터에서 <b>Microsoft Print to PDF</b>를 고르세요. 사진 여러 장을 한 PDF로 묶을 때 편해요.</div>
+<div class="tip"><b>증명사진 팁</b>사진 한 장을 고르고 ‘증명사진 3×4cm’를 누르면 A4 한 장에 여러 장이 채워져요. 인화지에 인쇄해 잘라 쓰면 돼요. 공식 제출용은 기관마다 규격(배경색·얼굴 크기)이 다르니 꼭 확인하세요.</div>
+
+<h2 id="many"><span class="no">6</span>여러 장 한 번에</h2>
+<ul>
+<li><b>일괄 변환:</b> 형식(JPG·PNG·WebP·AVIF) · 크기(긴 변·가로·%) · 품질 · 이름 바꾸기({이름} {번호} {날짜}) · 위치·촬영 정보 지우기. 원본 옆 <b>CaretView</b> 폴더에 새로 저장돼요. 아이폰 HEIC를 JPG로 바꿀 때 좋아요.</li>
+<li><b>GIF 만들기:</b> 고른 사진을 차례로 보여 주는 움짤. 한 장 시간과 크기를 정해요.</li>
+<li><b>이어 붙이기:</b> 세로(상세페이지·긴 이미지) 또는 가로(비교 사진)로 한 장에.</li>
+<li><b>바탕화면 지정 · 복사:</b> 복사(<kbd>Ctrl</kbd>+<kbd>C</kbd>)하면 카톡·메일·탐색기에 바로 붙여넣기 돼요.</li>
+</ul>
+<div class="why"><b>더 많은 사진 일괄 작업은</b> <a href="/image">CaretImage</a>에서 워터마크·용도별 추천 크기·목표 용량까지 할 수 있어요.</div>
+
+<h2 id="formats"><span class="no">7</span>열 수 있는 형식</h2>
+<table><tr><th style="width:26%">종류</th><th>형식</th></tr>
+<tr><td>일반 사진</td><td>JPG · PNG · GIF(움짤) · WebP(움짤) · BMP · TIFF(여러 쪽) · ICO</td></tr>
+<tr><td>휴대폰·새 형식</td><td><b>HEIC</b>(아이폰) · <b>AVIF</b> · <b>JXL</b>(JPEG XL)</td></tr>
+<tr><td>카메라 RAW</td><td>CR2 · CR3(캐논) · NEF(니콘) · ARW(소니) · DNG · ORF · RW2 · RAF · PEF · SRW 등 — 카메라가 넣어 둔 미리보기로 빠르게</td></tr>
+<tr><td>디자인·기타</td><td>PSD(합친 모습) · SVG · TGA · DDS · QOI · JP2 · PCX · PNM · ICNS</td></tr></table>
+<div class="tip"><b>따로 코덱을 설치할 필요 없어요</b>Windows 사진 앱에서 HEIC를 보려고 유료 확장을 사야 했다면, 칼렛뷰에서는 그냥 열려요.</div>
+
+<h2 id="keys"><span class="no">8</span>단축키</h2>
+<table><tr><th style="width:40%">키</th><th>하는 일</th></tr>
+<tr><td><kbd>←</kbd> <kbd>→</kbd> · 휠 · <kbd>Space</kbd></td><td>이전 · 다음 사진</td></tr>
+<tr><td><kbd>Ctrl</kbd>+휠 · <kbd>+</kbd> <kbd>-</kbd></td><td>크게 · 작게</td></tr>
+<tr><td><kbd>0</kbd> · <kbd>1</kbd></td><td>창에 맞춤 · 원래 크기</td></tr>
+<tr><td><kbd>F11</kbd> · 두 번 클릭 · <kbd>Enter</kbd></td><td>전체 화면</td></tr>
+<tr><td><kbd>F5</kbd></td><td>슬라이드쇼</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>E</kbd> · <kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>고치기 · 인쇄</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd> · <kbd>Ctrl</kbd>+<kbd>L</kbd></td><td>오른쪽 · 왼쪽으로 돌리기</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> · <kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>복사 · 다른 이름으로 저장</td></tr>
+<tr><td><kbd>F2</kbd> · <kbd>Delete</kbd></td><td>이름 바꾸기 · 휴지통</td></tr>
+<tr><td><kbd>I</kbd> · <kbd>Ctrl</kbd>+<kbd>T</kbd> · <kbd>Esc</kbd></td><td>사진 정보 · 사진 목록 · 나가기</td></tr></table>
+
+<div class="aff" data-slot="view"></div>
+<h2 id="faq"><span class="no">9</span>자주 묻는 질문</h2>
+<details><summary>정말 광고가 없나요?</summary><p>사진 위에는 광고를 띄우지 않아요. 창 맨 아래에 작은 배너(칼렛소프트 서비스·제휴)만 있고, 전체 화면·슬라이드쇼에서는 그것도 숨겨요. 팝업 광고나 몰래 설치되는 프로그램도 없어요.</p></details>
+<details><summary>회사에서 써도 무료인가요?</summary><p>네. 개인, 회사, 공공기관 모두 무료이고 사용 기간 제한도 없어요.</p></details>
+<details><summary>아이폰 사진(HEIC)을 JPG로 바꿀 수 있나요?</summary><p>네. 사진 목록에서 HEIC 사진을 고르고 [일괄 변환] → 형식 JPG → [바꾸기]. 여러 장을 한 번에 바꿀 수 있어요.</p></details>
+<details><summary>RAW 사진이 카메라 화면과 조금 달라요.</summary><p>빠르게 보여 드리려고 카메라가 RAW 파일 안에 넣어 둔 미리보기 JPG를 보여 줘요. 본격적인 RAW 현상은 라이트룸 같은 전용 프로그램을 권해요.</p></details>
+<details><summary>원본이 바뀌나요?</summary><p>보기만 할 때는 절대 바뀌지 않아요. 고친 뒤 [저장]을 누를 때만, 그것도 한 번 더 묻고 덮어써요. 일괄 변환은 항상 새 폴더에 저장해요.</p></details>
+<details><summary>사진이 인터넷으로 전송되나요?</summary><p>아니요. 보기·편집·인쇄 모두 내 PC 안에서만 처리돼요.</p></details>
+<details><summary>프린터가 목록에 없어요.</summary><p>Windows 설정 → 블루투스 및 장치 → 프린터 및 스캐너에서 프린터가 추가돼 있는지 확인해 주세요. 칼렛뷰는 Windows에 등록된 프린터를 그대로 써요.</p></details>
+<details><summary>지우고 싶어요.</summary><p>Windows 설정 → 앱 → 설치된 앱 → CaretView(칼렛뷰) → [제거]를 누르세요. 오른쪽 클릭 메뉴도 함께 지워져요.</p></details>
+<details><summary>원하는 기능이 있어요.</summary><p><a href="/contact?type=idea">의견 보내기</a>나 cs@caretbio.com 으로 알려 주세요.</p></details>
+
+<a class="house" href="https://www.caretstore.co.kr/?utm_source=caretsoft&utm_medium=guide_banner&utm_campaign=view" target="_blank" rel="noopener">
+<span class="tag">광고</span>
+<div><b>국내 1위 친환경 패키지 솔루션, 칼렛스토어</b><br><span style="color:var(--sub);font-size:14px">박스·봉투·테이프·완충재부터 소량 맞춤 제작까지</span></div>
+<span class="go">보러 가기 →</span></a>
+</main>
+</div>
+
+<footer>
+<img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="24"><br>
+㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com<br>
+서울특별시 영등포구 선유서로25길 28, 10층 1001·1002호 (영등포 디스테이트) · © 2026 caretsoft<br>
+<a href="terms">이용약관</a> · <a href="privacy"><b>개인정보처리방침</b></a> · <a href="licenses">오픈소스 라이선스</a>
+</footer>
+<script src="/hit.js" defer></script>
+</body>
+</html>

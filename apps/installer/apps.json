@@ -63,7 +63,41 @@
         "{APPS}/vendor/7z/7z.dll{SEP}7z",
         "--add-data",
         "{APPS}/vendor/7z/License.txt{SEP}7z"
-      ]
+      ],
+      "assoc": {
+        "verbs": [
+          [
+            "smart",
+            "칼렛압축으로 풀기 (알아서)",
+            "--extract-smart"
+          ],
+          [
+            "here",
+            "칼렛압축: 여기에 풀기",
+            "--extract-here"
+          ],
+          [
+            "open",
+            "칼렛압축으로 열기",
+            "--open"
+          ]
+        ],
+        "all_verbs": [
+          [
+            "compress",
+            "칼렛압축으로 압축하기",
+            "--compress"
+          ]
+        ],
+        "dir_verbs": [
+          [
+            "compress",
+            "칼렛압축으로 압축하기",
+            "--compress"
+          ]
+        ],
+        "ctx_desc": "파일 오른쪽 클릭 메뉴에 '풀기·압축하기' 넣기"
+      }
     },
     {
       "name": "CaretCare",
@@ -76,6 +110,110 @@
       "pyinstaller": [
         "--hidden-import",
         "psutil"
+      ]
+    },
+    {
+      "name": "CaretView",
+      "name_ko": "칼렛뷰",
+      "script": "caretview.py",
+      "icon": "caretview.ico",
+      "desc": "사진 보기·간단 편집·인쇄",
+      "guid": "78538355-F889-41DE-8110-8306386B9213",
+      "sendto": true,
+      "autostart": false,
+      "contextmenu": true,
+      "assoc": {
+        "exts": [
+          ".jpg",
+          ".jpeg",
+          ".jpe",
+          ".jfif",
+          ".png",
+          ".gif",
+          ".webp",
+          ".bmp",
+          ".dib",
+          ".tif",
+          ".tiff",
+          ".ico",
+          ".heic",
+          ".heif",
+          ".avif",
+          ".jxl",
+          ".psd",
+          ".svg",
+          ".tga",
+          ".dds",
+          ".pcx",
+          ".ppm",
+          ".pgm",
+          ".pbm",
+          ".pnm",
+          ".jp2",
+          ".j2k",
+          ".qoi",
+          ".icns",
+          ".cr2",
+          ".cr3",
+          ".nef",
+          ".nrw",
+          ".arw",
+          ".srf",
+          ".sr2",
+          ".dng",
+          ".orf",
+          ".rw2",
+          ".raf",
+          ".srw",
+          ".pef",
+          ".3fr",
+          ".rwl",
+          ".erf",
+          ".kdc",
+          ".mrw",
+          ".x3f"
+        ],
+        "progid_key": "Image",
+        "progid": "사진 파일",
+        "app_desc": "광고 없이 빠른 무료 사진 뷰어 (보기·간단 편집·인쇄)",
+        "verbs": [
+          [
+            "open",
+            "칼렛뷰로 보기",
+            ""
+          ],
+          [
+            "edit",
+            "칼렛뷰로 고치기",
+            "--edit"
+          ],
+          [
+            "print",
+            "칼렛뷰로 인쇄",
+            "--print"
+          ]
+        ],
+        "dir_verbs": [
+          [
+            "browse",
+            "칼렛뷰로 사진 보기",
+            "--browse"
+          ]
+        ],
+        "ctx_desc": "사진 오른쪽 클릭 메뉴에 '칼렛뷰로 보기·고치기·인쇄' 넣기",
+        "default_text": "칼렛뷰를 기본 사진 앱으로 설정하기"
+      },
+      "pyinstaller": [
+        "--collect-all",
+        "pillow_heif",
+        "--collect-all",
+        "pillow_jxl",
+        "--collect-all",
+        "resvg_py",
+        "--collect-all",
+        "rawpy",
+        "--exclude-module",
+        "pikepdf"
       ]
     }
   ]

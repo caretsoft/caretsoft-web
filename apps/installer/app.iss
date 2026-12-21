@@ -54,7 +54,7 @@ Name: "desktopicon"; Description: "바탕화면에 바로가기 만들기"; Grou
 Name: "sendto"; Description: "파일 오른쪽 클릭 → [보내기]에 {#AppName} 넣기"; GroupDescription: "바로가기:"
 #endif
 #ifdef CtxFile
-Name: "contextmenu"; Description: "파일 오른쪽 클릭 메뉴에 '풀기·압축하기' 넣기"; GroupDescription: "바로가기:"
+Name: "contextmenu"; Description: "{#CtxDesc}"; GroupDescription: "바로가기:"
 #endif
 #if AutoStart == "1"
 Name: "autostart"; Description: "Windows를 켤 때 자동으로 실행 (작업 표시줄 오른쪽에서 대기)"; GroupDescription: "실행:"; Flags: unchecked

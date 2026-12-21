@@ -36,11 +36,12 @@
     }
   ],
   "apps": {
-    "CaretCapture": { "latest": "3.0.2", "download": "", "notes": "글자 복사(OCR), 스크롤 캡처, GIF 녹화", "force_below": "" },
-    "CaretImage":   { "latest": "1.0.3", "download": "", "notes": "", "force_below": "" },
-    "CaretPDF":     { "latest": "1.0.3", "download": "", "notes": "", "force_below": "" },
-    "CaretZip":     { "latest": "1.0.4", "download": "", "notes": "압축 파일 연결 프로그램·기본 앱 목록에 CaretZip이 나와요. 설정에서 기본 압축 프로그램으로 지정할 수 있어요.", "force_below": "" },
-    "CaretCare":    { "latest": "1.1.4", "download": "", "notes": "새 기능: 광고 없애기 (구석 광고 창 차단, 광고 예약 작업 끄기, Windows 광고·추천 끄기)", "force_below": "" }
+    "CaretCapture": { "latest": "3.0.3", "download": "", "notes": "글자 복사(OCR), 스크롤 캡처, GIF 녹화", "force_below": "" },
+    "CaretImage":   { "latest": "1.0.4", "download": "", "notes": "", "force_below": "" },
+    "CaretPDF":     { "latest": "1.0.4", "download": "", "notes": "", "force_below": "" },
+    "CaretZip":     { "latest": "1.0.5", "download": "", "notes": "압축 파일 연결 프로그램·기본 앱 목록에 CaretZip이 나와요. 설정에서 기본 압축 프로그램으로 지정할 수 있어요.", "force_below": "" },
+    "CaretCare":    { "latest": "1.1.5", "download": "", "notes": "새 기능: 광고 없애기 (구석 광고 창 차단, 광고 예약 작업 끄기, Windows 광고·추천 끄기)", "force_below": "" },
+    "CaretView":    { "latest": "1.0.0", "download": "", "notes": "", "force_below": "" }
   },
   "notice": { "id": "", "text": "", "url": "" }
 }
