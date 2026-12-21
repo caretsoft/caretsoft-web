@@ -10,7 +10,7 @@
 //  - 비밀 값 ADMIN_KEY (관리자 비밀번호. 코드·저장소에는 절대 넣지 않음)
 //  - (선택) ADMIN_ID, 기본값 idoo21c
 
-const APPS = ["CaretCapture", "CaretImage", "CaretPDF", "CaretZip", "CaretCare"];
+const APPS = ["CaretCapture", "CaretImage", "CaretPDF", "CaretZip", "CaretCare", "CaretView"];
 const SESSION_HOURS = 12;
 const enc = new TextEncoder();
 
@@ -37,7 +37,8 @@ const SCHEMA = [
 ];
 const RELEASE = "https://github.com/caretsoft/caretsoft-web/releases/latest/download/";
 const SLUG = { caretcapture: "CaretCapture", capture: "CaretCapture", caretimage: "CaretImage", image: "CaretImage",
-  caretpdf: "CaretPDF", pdf: "CaretPDF", caretzip: "CaretZip", zip: "CaretZip", caretcare: "CaretCare", care: "CaretCare" };
+  caretpdf: "CaretPDF", pdf: "CaretPDF", caretzip: "CaretZip", zip: "CaretZip", caretcare: "CaretCare", care: "CaretCare",
+  caretview: "CaretView", view: "CaretView" };
 let schemaReady = false;
 
 async function db(env) {
@@ -168,8 +169,37 @@ function publicConfig(cfg, origin) {
   return out;
 }
 
+// 버전 비교: "1.0.10" > "1.0.9"
+function vcmp(a, b) {
+  const x = String(a || "0").split(".").map(Number), y = String(b || "0").split(".").map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] || 0) - (y[i] || 0);
+    if (d) return d > 0 ? 1 : -1;
+  }
+  return 0;
+}
+
+// 관리자에서 저장한 설정이 있어도, 저장소 파일(api/apps.json)의 최신 버전이 더 높으면 그것을 쓴다.
+// (프로그램을 새로 낼 때 저장소만 고치면 업데이트 알림이 나가게)
+async function withRepoVersions(cfg, req, env) {
+  const st = await staticConfig(req, env);
+  cfg.apps = cfg.apps || {};
+  for (const name of APPS) {
+    const s = (st.apps || {})[name];
+    if (!s || !s.latest) continue;
+    const a = cfg.apps[name] = cfg.apps[name] || {};
+    if (vcmp(s.latest, a.latest) > 0) {
+      a.latest = s.latest;
+      if (s.notes) a.notes = s.notes;
+    }
+    if (s.force_below && vcmp(s.force_below, a.force_below) > 0) a.force_below = s.force_below;
+  }
+  return cfg;
+}
+
 async function appsJson(req, env) {
-  const { cfg } = await currentConfig(req, env);
+  let { cfg, source } = await currentConfig(req, env);
+  if (source === "admin") cfg = await withRepoVersions(cfg, req, env);
   return new Response(JSON.stringify(publicConfig(cfg, new URL(req.url).origin)), {
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300" },
   });
@@ -338,7 +368,8 @@ async function getConfig(req, env) {
 }
 
 // 프로그램 배너가 연결할 수 있는 곳: 칼렛스토어(기본 자리), 마이마이미(옆 자리)
-const BANNER_TARGET = /^https:\/\/(([a-z0-9-]+\.)*caretstore\.co\.kr|(www\.)?mymyme\.app)\//;
+const BANNER_TARGET = /^https:\/\/(([a-z0-9-]+\.)*caretstore\.co\.kr|(www\.)?mymyme\.app|(www\.)?caretsoft\.co\.kr)\//;
+const BANNER_SLOTS = ["main", "side", "third"]; // 프로그램 하단 배너 3칸
 const URL_RE = /^(https:\/\/|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/)[^\s"'<>]+$/; // 로컬 개발 서버 주소 허용
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const VER_RE = /^\d+(\.\d+){0,3}$/;
@@ -355,7 +386,7 @@ function validate(cfg) {
     ids.add(id);
     if (!clip(b.title, 80).trim()) errs.push(`${at}: 제목을 적어 주세요.`);
     const target = clip(b.target || b.url, 600).trim();
-    if (!BANNER_TARGET.test(target)) errs.push(`${at}: 연결 주소는 caretstore.co.kr 또는 mymyme.app 주소만 쓸 수 있어요.`);
+    if (!BANNER_TARGET.test(target)) errs.push(`${at}: 연결 주소는 caretstore.co.kr · mymyme.app · caretsoft.co.kr 주소만 쓸 수 있어요.`);
     if (b.image && !URL_RE.test(b.image)) errs.push(`${at}: 이미지 주소가 https로 시작하지 않아요.`);
     if (b.start && !DATE_RE.test(b.start)) errs.push(`${at}: 시작일 형식은 2026-12-16처럼 적어 주세요.`);
     if (b.end && !DATE_RE.test(b.end)) errs.push(`${at}: 종료일 형식은 2027-03-31처럼 적어 주세요.`);
@@ -363,7 +394,7 @@ function validate(cfg) {
     const apps = Array.isArray(b.apps) && b.apps.length ? b.apps.filter((a) => a === "*" || APPS.includes(a)) : ["*"];
     return {
       id, title: clip(b.title, 80).trim(), sub: clip(b.sub, 120).trim(), image: clip(b.image, 600).trim(),
-      url: target, target, slot: b.slot === "side" ? "side" : "main", start: b.start || "", end: b.end || "", apps: apps.length ? apps : ["*"],
+      url: target, target, slot: BANNER_SLOTS.includes(b.slot) ? b.slot : "main", start: b.start || "", end: b.end || "", apps: apps.length ? apps : ["*"],
       weight: Math.max(1, Math.min(10, Number(b.weight) || 1)), enabled: b.enabled !== false,
       design: cleanDesign(b.design),
     };
@@ -659,7 +690,7 @@ Do not add logos, prices, discounts, numbers, people or any words other than the
 //  - 자리(slot)별로 최대 6개, 켜짐 + 기간 안의 것만 보인다. 링크는 쿠팡파트너스 주소만.
 //  - 카드 링크는 쿠팡 링크 그대로(중간 경유 없음). 클릭은 /api/aff/click 으로 따로 센다.
 // ---------------------------------------------------------------------------
-const AFF_SLOTS = { capture: "캡처 사용법", image: "이미지 사용법", pdf: "PDF 사용법", zip: "압축 사용법", care: "PC 점검 사용법", box: "박스 계산기", home: "홈", phone: "휴대폰 점검", calm: "칼렛멍 (끝 화면)", blog: "블로그 (목록·모든 글)" };
+const AFF_SLOTS = { capture: "캡처 사용법", image: "이미지 사용법", pdf: "PDF 사용법", zip: "압축 사용법", care: "PC 점검 사용법", view: "사진 뷰어 사용법", box: "박스 계산기", home: "홈", phone: "휴대폰 점검", calm: "칼렛멍 (끝 화면)", blog: "블로그 (목록·모든 글)" };
 const AFF_PER_SLOT = 6;
 const AFF_URL = /^https:\/\/(link\.coupang\.com|coupa\.ng)\/[A-Za-z0-9/_\-?=&.%]+$/;
 const AFF_IMG = /^(\/api\/banner\/[a-z0-9-]{1,60}\.(png|jpg|webp)|https:\/\/[a-z0-9.-]*coupangcdn\.com\/[^\s"'<>]+)$/;

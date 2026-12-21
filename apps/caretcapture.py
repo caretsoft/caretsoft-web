@@ -40,7 +40,7 @@ except Exception:  # pragma: no cover
 APP = "CaretCapture"
 APP_KO = "칼렛캡처"
 BRAND = "caretsoft"
-VERSION = "3.0.2"
+VERSION = "3.0.3"
 IS_WIN = sys.platform == "win32"
 HOME_URL = "https://caretsoft.co.kr"
 
@@ -1818,6 +1818,13 @@ BUILTIN_BANNERS = [
     {"id": "mymyme", "slot": "side", "title": "나를 알아가는 지도, 마이마이미",
      "sub": "사주 × 성향 무료 테스트 · 손금 · 관상 · 신년운세", "image": "banners/mymyme.png",
      "url": "https://mymyme.app/", "weight": 1},
+
+    {"id": "calm", "slot": "third", "title": "혼자 멍 때리는 시간, 칼렛멍",
+     "sub": "불멍·싱잉볼·목탁·파도·우주 · 무료 웹", "image": "banners/calm.png",
+     "url": "https://caretsoft.co.kr/calm?from=app", "weight": 1},
+    {"id": "phone", "slot": "third", "title": "내 휴대폰 3분 점검, 칼렛소프트",
+     "sub": "보안·개인정보·용량 정리 · 무료", "image": "banners/phone.png",
+     "url": "https://caretsoft.co.kr/phone?from=app", "weight": 1},
 ]
 
 
@@ -2370,9 +2377,9 @@ class App:
             return
         for w in box.winfo_children():
             w.destroy()
-        # 홈 화면이 좁아 한 자리에서 기본 배너 → 기본 배너 → 옆 자리(마이마이미) 순으로 돌린다
+        # 홈 화면이 좁아(약 400px) 세 칸을 나란히 두면 글씨가 안 보인다. 한 자리에서 기본 → 옆 → 세 번째 자리를 차례로 돌린다
         self._bturn = (getattr(self, "_bturn", -1) + 1) if rotate or getattr(self, "_bturn", None) is None else self._bturn
-        slot = "side" if self._bturn % 3 == 2 else "main"
+        slot = ("main", "side", "third")[self._bturn % 3]
         b = self.remote.pick_banner(exclude=(self.banner or {}).get("id") if rotate else None, slot=slot) or self.remote.pick_banner()
         self.banner = b
         if not b:

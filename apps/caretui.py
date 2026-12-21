@@ -48,6 +48,13 @@ BUILTIN_BANNERS = [
      "sub": "오늘의 포장 하나로 친환경 한걸음", "image": "banners/stepfornetzero.png",
      "url": "https://www.caretstore.co.kr/search/?garo=&sero=&high=&erange=&search=%EC%8A%A4%ED%85%9D%ED%8F%AC%EB%84%B7%EC%A0%9C%EB%A1%9C", "weight": 1},
 
+    {"id": "calm", "slot": "third", "title": "혼자 멍 때리는 시간, 칼렛멍",
+     "sub": "불멍·싱잉볼·목탁·파도·우주 · 무료 웹", "image": "banners/calm.png",
+     "url": "https://caretsoft.co.kr/calm?from=app", "weight": 1},
+    {"id": "phone", "slot": "third", "title": "내 휴대폰 3분 점검, 칼렛소프트",
+     "sub": "보안·개인정보·용량 정리 · 무료", "image": "banners/phone.png",
+     "url": "https://caretsoft.co.kr/phone?from=app", "weight": 1},
+
     {"id": "mymyme", "slot": "side", "title": "나를 알아가는 지도, 마이마이미",
      "sub": "사주 × 성향 무료 테스트 · 손금 · 관상 · 신년운세", "image": "banners/mymyme.png",
      "url": "https://mymyme.app/", "weight": 1},
@@ -177,8 +184,9 @@ def app_mark(png, size, fallback_color=None):
 class BannerBox(tk.Frame):
     """칼렛 하우스 배너. 원격 설정(apps.json)의 배너를 쓰고, 없으면 기본 배너. 20초마다 바뀜."""
 
-    def __init__(self, master, remote, height=None, slot="main", min_parent=0, ref=None, **kw):
+    def __init__(self, master, remote, height=None, slot="main", min_parent=0, ref=None, row=None, idx=0, **kw):
         super().__init__(master, bg=kw.pop("bg", C["bg"]), **kw)
+        self.row, self.idx = row, idx  # BannerRow 안이면 줄이 너비·보일 칸 수를 정한다
         self.ref = ref or master  # 너비를 잴 기준 (가운데 정렬용 안쪽 틀에 넣을 때는 바깥 틀)
         self.remote, self.cur, self._job, self._img, self.height = remote, None, None, None, height
         self.slot, self.min_parent = slot, min_parent  # min_parent: 창이 이보다 좁으면 이 자리는 숨김
@@ -199,6 +207,14 @@ class BannerBox(tk.Frame):
         if self.min_parent and (self.ref.winfo_width() or 0) < self.min_parent:
             self._schedule()
             return
+        fixed_w = None
+        if self.row:
+            n, fixed_w = self.row.geom()
+            if self.idx >= n:
+                self.grid_remove()
+                self._schedule()
+                return
+            self.grid()
         if not keep or not self.cur:
             self.cur = self.remote.pick_banner(exclude=(self.cur or {}).get("id") if rotate else None, slot=self.slot)
         b = self.cur
@@ -207,7 +223,7 @@ class BannerBox(tk.Frame):
         url = self.remote.banner_url(b)
         go = lambda e: webbrowser.open(url)
         path = self.remote.banner_image(b)
-        w = max(240, self.ref.winfo_width() or 600)
+        w = fixed_w or max(240, self.ref.winfo_width() or 600)
         if path:
             try:
                 im = Image.open(path).convert("RGB")
@@ -224,8 +240,10 @@ class BannerBox(tk.Frame):
                 return
             except Exception:
                 pass
-        ad = tk.Frame(self, bg=C["panel"], cursor="hand2")
+        ad = tk.Frame(self, bg=C["panel"], cursor="hand2", width=fixed_w or 0, height=self.height or 0)
         ad.pack(fill="x")
+        if fixed_w:
+            ad.pack_propagate(False)
         t = tk.Label(ad, text="광고", bg=C["surf2"], fg=C["sub"], font=(FONT, 7), padx=4)
         t.pack(side="left", padx=(10, 6), pady=10)
         a = tk.Label(ad, text=b.get("title", ""), bg=C["panel"], fg=C["text"], font=(FONT, 9, "bold"))
@@ -243,6 +261,36 @@ class BannerBox(tk.Frame):
             except Exception:
                 pass
         self._job = self.after(20000, lambda: self.show(rotate=True))
+
+
+BANNER_SLOTS = ("main", "side", "third")  # 기본(칼렛스토어) · 옆(마이마이미) · 세 번째(칼렛소프트 서비스 등)
+
+
+class BannerRow(tk.Frame):
+    """하단 배너 3칸을 가운데에 나란히. 창이 좁으면 2칸·1칸으로 줄인다. 각 칸은 5:1 비율, 높이는 height 이하."""
+
+    def __init__(self, master, remote, height=56, gap=10, slots=BANNER_SLOTS, **kw):
+        super().__init__(master, bg=kw.pop("bg", master["bg"]), **kw)
+        self.ref, self.height, self.gap = master, height, gap
+        self.boxes = []
+        for i, s in enumerate(slots):
+            bx = BannerBox(self, remote, height=height, slot=s, ref=master, row=self, idx=i, bg=self["bg"])
+            bx.grid(row=0, column=i, padx=(gap if i else 0, 0))
+            self.boxes.append(bx)
+
+    def geom(self):
+        """(보일 칸 수, 칸 너비)"""
+        W = max(240, (self.ref.winfo_width() or 0) - 2 * self.gap)
+        cell = round(self.height * 5)  # 배너 원본 720×144 = 5:1
+        n = len(self.boxes)
+        while n > 1 and (W - (n - 1) * self.gap) / n < cell * 0.62:
+            n -= 1
+        w = min(cell, int((W - (n - 1) * self.gap) / n))
+        return n, max(160, w)
+
+    def show(self, keep=True, rotate=False):
+        for b in self.boxes:
+            b.show(keep=keep, rotate=rotate)
 
 
 # ---------------------------------------------------------------------------
