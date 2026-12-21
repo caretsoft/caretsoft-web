@@ -2,11 +2,11 @@
  * 사용: <a class="cta" data-dlmenu href="...">  */
 (function () {
   var APPS = [
-    ["capture", "CaretCapture", "화면 캡처 · 글자 복사 · GIF 녹화"],
-    ["image", "CaretImage", "사진 크기·용량 한 번에 줄이기"],
-    ["pdf", "CaretPDF", "PDF 합치기·나누기·줄이기"],
+    ["capture", "CaretCapture", "칼렛캡처 · 화면 캡처 · 글자 복사 · GIF 녹화"],
+    ["image", "CaretImage", "칼렛이미지 · 사진 크기·용량 한 번에 줄이기"],
+    ["pdf", "CaretPDF", "칼렛PDF · PDF 합치기·나누기·줄이기"],
     ["zip", "CaretZip", "칼렛압축 · 압축 풀기·압축하기, 한글 깨짐 해결"],
-    ["care", "CaretCare", "PC 보안 점검·용량 정리"]
+    ["care", "CaretCare", "칼렛케어 · PC 보안 점검·용량 정리"]
   ];
   var ua = navigator.userAgent || "";
   var plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
@@ -33,7 +33,7 @@
       (mobile ? "어떤 프로그램이 필요하세요? (Windows PC용)" : "어떤 프로그램을 받을까요? · Windows 10·11") + "</h4>";
     APPS.forEach(function (a) {
       var href = mobile ? "/" + a[0] : "/download/" + a[0] + "?from=menu";
-      h += '<a class="it" href="' + href + '"><img src="/brand/' + a[1].toLowerCase() + '.svg" alt=""><div><b>' + a[1] +
+      h += '<a class="it" href="' + href + '"><img src="/brand/' + "caret" + a[0] + '.svg" alt=""><div><b>' + a[1] +
         "</b><span>" + a[2] + "</span></div><em>" + (mobile ? "보기 →" : "↓ 받기") + "</em></a>";
     });
     if (mobile) {

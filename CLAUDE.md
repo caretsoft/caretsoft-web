@@ -1,5 +1,6 @@
 # caretsoft-web 작업 규칙
 
+- 대표 이름은 영문(CaretCapture·CaretImage·CaretPDF·CaretZip·CaretCare·CaretBox·CaretCalm)으로 쓰고, 국문 이름(칼렛캡처·칼렛이미지·칼렛PDF·칼렛압축·칼렛케어·칼렛박스·칼렛멍)은 부연 설명 줄에 붙인다(홈 카드 '칼렛캡처 · 화면 캡처 · Windows', 프로그램 머리글 아랫줄, 다운로드 메뉴 설명). 해외 언어판도 같은 방식(대표 영문 + 그 나라 말 설명). 프로그램 안에서는 `APP`·`APP_KO`. 설치 이름·다운로드 주소·집계 키·데이터는 영문 그대로 유지한다.
 - 사이트 반영은 main에 바로 올리지 않는다. `claude/...` 브랜치로 PR만 만든다.
 - 합치기(merge)는 샘이 '합쳐'라고 할 때만 한다. main에 합쳐지면 Cloudflare Workers가 자동 배포한다.
 - 공유 이미지(og_*.jpg)를 바꾸면 카카오 공유 디버거에서 캐시를 초기화해야 카톡 미리보기가 바뀐다.

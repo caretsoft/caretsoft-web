@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>휴대폰 점검 체크리스트 — 보안·용량·개인정보 10분 점검 | 칼렛소프트 caretsoft</title>
+<title>휴대폰 점검 체크리스트 — 보안·용량·개인정보 10분 점검 | caretsoft 칼렛소프트</title>
 <meta name="description" content="앱 설치 없이 10분이면 끝나는 휴대폰 점검. 보안 업데이트, 출처 모를 앱, 접근성 권한, 저장공간 정리에 배터리 성능 확인, 개발자 옵션 애니메이션 꿀팁까지 안드로이드·아이폰별로 알려드려요.">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="칼렛소프트 caretsoft">
+<meta property="og:site_name" content="caretsoft 칼렛소프트">
 <meta property="og:title" content="휴대폰 점검, 10분이면 끝 — 칼렛소프트">
 <meta property="og:description" content="앱 설치 없이 체크리스트로. 보안·용량·개인정보를 안드로이드·아이폰별로 하나씩 점검해요.">
 <meta property="og:image" content="https://caretsoft.co.kr/og_main.jpg">
@@ -92,7 +92,7 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 </head>
 <body>
 <header><div class="in">
-<a href="/"><img src="/brand/caretsoft_wordmark.svg" alt="칼렛소프트 caretsoft" height="40"></a>
+<a href="/"><img src="/brand/caretsoft_wordmark.svg" alt="caretsoft 칼렛소프트" height="40"></a>
 <nav><a href="/">프로그램</a><a href="/blog/">블로그</a><a href="/care">PC 점검</a><a class="cta" data-dlmenu="short" href="/#tools">무료 다운로드</a></nav>
 </div></header>
 
@@ -296,7 +296,7 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
   document.getElementById("reset").onclick = function () { st.done = {}; save(); render(); };
   document.getElementById("share").onclick = function () {
     var url = "https://caretsoft.co.kr/care?from=phone", b = this;
-    if (navigator.share) navigator.share({ title: "CaretCare — 무료 PC 점검", text: "PC에서 열어 설치하세요", url: url }).catch(function () {});
+    if (navigator.share) navigator.share({ title: "CaretCare 칼렛케어 — 무료 PC 점검", text: "PC에서 열어 설치하세요", url: url }).catch(function () {});
     else { try { navigator.clipboard.writeText(url); b.textContent = "주소를 복사했어요"; } catch (x) {} }
   };
   render();

@@ -29,7 +29,8 @@ import caretui as ui
 from caretui import C, FONT, FlatButton
 
 APP = "CaretCare"
-VERSION = "1.1.2"
+APP_KO = "칼렛케어"
+VERSION = "1.1.3"
 ICON = "banners/caretcare_icon.png"
 HELP_URL = "https://caretsoft.co.kr/care"
 SPEC = ui.AppSpec(APP, VERSION, "PC 보안 점검·최적화", ICON,
@@ -180,8 +181,10 @@ class App:
         tk.Label(head, image=self._mark, bg=C["bg"]).pack(side="left")
         tt = tk.Frame(head, bg=C["bg"])
         tt.pack(side="left", padx=P(10))
-        tk.Label(tt, text=APP, bg=C["bg"], fg=C["text"], font=(FONT, 15, "bold")).pack(anchor="w")
-        tk.Label(tt, text="PC 보안 점검 · 용량 정리 · 시작 프로그램, 가볍게 한 번에", bg=C["bg"], fg=C["sub"],
+        nm = tk.Frame(tt, bg=C["bg"])  # 영문 이름 + 한글 이름
+        nm.pack(anchor="w")
+        tk.Label(nm, text=APP, bg=C["bg"], fg=C["text"], font=(FONT, 15, "bold")).pack(side="left")
+        tk.Label(tt, text=f"{APP_KO} · PC 보안 점검 · 용량 정리 · 시작 프로그램, 가볍게 한 번에", bg=C["bg"], fg=C["sub"],
                  font=(FONT, 9)).pack(anchor="w")
         FlatButton(head, text="설정", command=self.open_settings, font=(FONT, 9)).pack(side="right")
         FlatButton(head, text="사용법", command=lambda: webbrowser.open(HELP_URL), font=(FONT, 9)).pack(side="right", padx=P(6))

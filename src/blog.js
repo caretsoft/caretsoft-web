@@ -11,7 +11,7 @@ export const BLOG_SCHEMA = [
 ];
 export const CATS = { capture: "캡처", image: "이미지", pdf: "PDF", zip: "압축", care: "PC·휴대폰 점검", box: "택배·포장", tip: "업무 팁", news: "칼렛소프트 소식" };
 const SITE = "https://caretsoft.co.kr";
-const APPS = { capture: ["CaretCapture", "무료 화면 캡처"], image: ["CaretImage", "사진 크기·용량 한 번에"], pdf: ["CaretPDF", "내 PC에서 PDF 편집"], zip: ["칼렛압축 (CaretZip)", "압축 풀기·압축하기, 한글 깨짐 해결"], care: ["CaretCare", "PC 보안 점검·용량 정리"] };
+const APPS = { capture: ["CaretCapture", "칼렛캡처 · 무료 화면 캡처"], image: ["CaretImage", "칼렛이미지 · 사진 크기·용량 한 번에"], pdf: ["CaretPDF", "칼렛PDF · 내 PC에서 PDF 편집"], zip: ["CaretZip", "칼렛압축 · 압축 풀기·압축하기, 한글 깨짐 해결"], care: ["CaretCare", "칼렛케어 · PC 보안 점검·용량 정리"] };
 const DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
 const kst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -152,7 +152,7 @@ function page({ title, desc, url, body, image, type = "website", ld }) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <meta property="og:type" content="${type}">
-<meta property="og:site_name" content="칼렛소프트 caretsoft">
+<meta property="og:site_name" content="caretsoft 칼렛소프트">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${esc(image || SITE + "/og_main.jpg")}">
@@ -168,7 +168,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
 </head>
 <body>
 <header><div class="in">
-<a href="/"><img src="/brand/caretsoft_wordmark.svg" alt="칼렛소프트 caretsoft" height="40"></a>
+<a href="/"><img src="/brand/caretsoft_wordmark.svg" alt="caretsoft 칼렛소프트" height="40"></a>
 <nav><a href="/">프로그램</a><a href="/blog/">블로그</a><a href="/box">박스 계산기</a><a class="cta" data-dlmenu="short" href="/#tools">무료 다운로드</a></nav>
 </div></header>
 ${body}
@@ -230,7 +230,7 @@ async function blogPost(req, env, ctx, slug) {
   const rel = [...others.filter((q) => q.category === p.category), ...others.filter((q) => q.category !== p.category)].slice(0, 3);
   const ld = { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.description,
     datePublished: p.published, dateModified: p.updated_day || p.published, image: fullImg(p.image) || SITE + "/og_main.jpg", url, inLanguage: "ko",
-    keywords: p.keywords || undefined, author: { "@type": "Organization", name: "칼렛소프트 caretsoft" },
+    keywords: p.keywords || undefined, author: { "@type": "Organization", name: "caretsoft 칼렛소프트" },
     publisher: { "@type": "Organization", name: "caretsoft (㈜칼렛바이오)", url: SITE } };
   const body = `<main>${live ? "" : '<div class="warn"><p><b>미리보기</b> · 아직 발행되지 않은 글이에요. 이 주소는 다른 사람과 나누지 마세요.</p></div>'}
 <div class="crumb"><a href="/blog/">블로그</a> · <a href="/blog/?c=${p.category}">${CATS[p.category] || ""}</a></div>

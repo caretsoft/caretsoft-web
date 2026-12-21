@@ -29,7 +29,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretZip"
 APP_KO = "칼렛압축"
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 ICON = "banners/caretzip_icon.png"
 HELP_URL = "https://caretsoft.co.kr/zip"
 SPEC = ui.AppSpec(APP, VERSION, "압축 풀기·압축하기", ICON, sendto=True,
@@ -133,7 +133,7 @@ def done_message(n_ok, n_fix):
 class App:
     def __init__(self, files=None, mode=None, demo=False):
         self.root = r = tk.Tk()
-        r.title(f"{APP_KO} {APP}  ·  {ui.BRAND}")
+        r.title(f"{APP}  ·  {ui.BRAND}")
         r.configure(bg=C["bg"])
         self.demo = demo
         self.k = ui.ui_scale(r)
@@ -204,9 +204,8 @@ class App:
         tt.pack(side="left", padx=P(10))
         nm = tk.Frame(tt, bg=C["bg"])
         nm.pack(anchor="w")
-        tk.Label(nm, text=APP_KO, bg=C["bg"], fg=C["text"], font=(FONT, 15, "bold")).pack(side="left")
-        tk.Label(nm, text=APP, bg=C["bg"], fg=C["mute"], font=(FONT, 10)).pack(side="left", padx=(8, 0), pady=(6, 0))
-        tk.Label(tt, text="압축 풀기 · 압축하기, 한글 파일명 깨짐은 알아서 바로잡아요", bg=C["bg"], fg=C["sub"],
+        tk.Label(nm, text=APP, bg=C["bg"], fg=C["text"], font=(FONT, 15, "bold")).pack(side="left")
+        tk.Label(tt, text=f"{APP_KO} · 압축 풀기 · 압축하기, 한글 파일명 깨짐은 알아서 바로잡아요", bg=C["bg"], fg=C["sub"],
                  font=(FONT, 9)).pack(anchor="w")
         FlatButton(head, text="설정", command=self.open_settings, font=(FONT, 9)).pack(side="right")
         FlatButton(head, text="사용법", command=lambda: webbrowser.open(HELP_URL), font=(FONT, 9)).pack(side="right", padx=P(6))
@@ -737,7 +736,7 @@ class App:
     # --- 설정 ---
     def open_settings(self):
         win = tk.Toplevel(self.root)
-        win.title(f"{APP_KO} 설정")
+        win.title(f"{APP} 설정")
         win.configure(bg=C["bg"])
         win.transient(self.root)
         win.resizable(False, False)
@@ -833,7 +832,7 @@ class App:
 # ---------------------------------------------------------------------------
 def quick_extract(path, mode):
     root = tk.Tk()
-    root.title(APP_KO)
+    root.title(APP)
     root.configure(bg=C["bg"])
     root.resizable(False, False)
     k = ui.ui_scale(root)
