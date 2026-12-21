@@ -591,11 +591,11 @@ def ad_windows(signers=True):
             rc = RECT()
             u32.GetWindowRect(hwnd, ctypes.byref(rc))
             w, h = rc.r - rc.l, rc.b - rc.t
-            if not (120 <= w <= 900 and 60 <= h <= 760):
+            if not (120 <= w <= AD_MAX_W and 60 <= h <= AD_MAX_H):
                 return True
-            near_bottom = rc.b >= work.b - 90 and rc.b <= work.b + 40
+            near_bottom = rc.b >= work.b - 140 and rc.b <= work.b + 60
             right = rc.r >= work.r - 90 or (vw and rc.r >= vw - 90)
-            left = rc.l <= work.l + 90
+            left = rc.l <= work.l + 90 or rc.l <= u32.GetSystemMetrics(76) + 90  # SM_XVIRTUALSCREEN
             if not near_bottom or not (right or left):
                 return True
             buf = ctypes.create_unicode_buffer(256)
@@ -629,6 +629,199 @@ def ad_windows(signers=True):
     if signers:
         _add_signers(out)
     return out
+
+
+WEB_CLASSES = ("Internet Explorer_Server", "Shell Embedding", "Shell DocObject View", "Chrome_WidgetWin", "Chrome_RenderWidgetHostHWND",
+               "CefBrowserWindow", "WebViewHost", "Intermediate D3D Window", "AtlAxWin", "MozillaWindowClass")
+AD_MAX_W, AD_MAX_H = 1100, 900
+
+
+def _win_api():
+    import ctypes
+    from ctypes import wintypes
+    u32 = ctypes.windll.user32
+
+    class RECT(ctypes.Structure):
+        _fields_ = [("l", ctypes.c_long), ("t", ctypes.c_long), ("r", ctypes.c_long), ("b", ctypes.c_long)]
+
+    def rect(h):
+        rc = RECT()
+        u32.GetWindowRect(h, ctypes.byref(rc))
+        return rc.l, rc.t, rc.r, rc.b
+
+    def cls(h):
+        buf = ctypes.create_unicode_buffer(256)
+        u32.GetClassNameW(h, buf, 256)
+        return buf.value
+
+    def text(h):
+        buf = ctypes.create_unicode_buffer(256)
+        u32.GetWindowTextW(h, buf, 256)
+        return buf.value
+
+    def pid(h):
+        d = wintypes.DWORD()
+        u32.GetWindowThreadProcessId(h, ctypes.byref(d))
+        return d.value
+    return ctypes, wintypes, u32, rect, cls, text, pid
+
+
+def _proc(pid_):
+    try:
+        import psutil
+        p = psutil.Process(pid_)
+        return p.name(), p.exe()
+    except Exception:
+        return "", ""
+
+
+def _is_web(c):
+    import re
+    return (any(c.startswith(w) for w in WEB_CLASSES) or bool(re.search(r"(?i)advert|banner", c))
+            or bool(re.search(r"Ad[A-Z0-9_]|Ad$|AD[A-Z_]|(^|[_\W])ad([_\W\d]|$)", c)))
+
+
+def inapp_ads(signers=True):
+    """다른 프로그램 창 안쪽 아래 구석에 붙은 광고 칸(웹 화면으로 띄우는 것)을 찾는다.
+    프로그램을 끄지 않고 그 칸만 숨길 수 있다. 반환 항목에 kind="inapp", root(바깥 창)."""
+    if not IS_WIN:
+        return []
+    ctypes, wintypes, u32, rect, cls, text, pid = _win_api()
+    me = os.getpid()
+    windir = os.environ.get("WINDIR", r"C:\Windows").lower()
+    out = []
+    roots = []
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def top(h, _):
+        try:
+            if u32.IsWindowVisible(h) and not u32.IsIconic(h):
+                l, t, r, b = rect(h)
+                if (r - l) > AD_MAX_W or (b - t) > AD_MAX_H:  # 큰 창(프로그램 본 창)만
+                    roots.append(int(h))
+        except Exception:
+            pass
+        return True
+    u32.EnumWindows(top, 0)
+    for root in roots:
+        try:
+            if cls(root) in SAFE_CLASSES or pid(root) == me:
+                continue
+            name, exe = _proc(pid(root))
+            if name.lower() in SAFE_PROCS or exe.lower().startswith(windir):
+                continue
+            rl, rt, rr, rb = rect(root)
+            found = []
+
+            @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+            def child(h, _):
+                try:
+                    if not u32.IsWindowVisible(h):
+                        return True
+                    l, t, r, b = rect(h)
+                    w, hh = r - l, b - t
+                    if not (150 <= w <= AD_MAX_W * 0.6 and 90 <= hh <= AD_MAX_H * 0.8):
+                        return True
+                    if w > (rr - rl) * 0.5:  # 창 너비의 절반을 넘으면 본문일 가능성
+                        return True
+                    if not _is_web(cls(h)):
+                        return True
+                    near_b = b >= rb - 160
+                    left, right = l <= rl + 60, r >= rr - 60
+                    if near_b and (left or right):
+                        found.append((int(h), l, t, r, b, "왼쪽 아래" if left else "오른쪽 아래"))
+                except Exception:
+                    pass
+                return True
+            u32.EnumChildWindows(root, child, 0)
+            # 안쪽에 겹친 것은 바깥 것 하나만
+            found.sort(key=lambda x: -((x[3] - x[1]) * (x[4] - x[2])))
+            kept = []
+            for f in found:
+                if any(k[1] <= f[1] and k[2] <= f[2] and k[3] >= f[3] and k[4] >= f[4] for k in kept):
+                    continue
+                kept.append(f)
+            for h, l, t, r, b, corner in kept:
+                out.append({"hwnd": h, "root": root, "kind": "inapp", "title": text(root), "cls": cls(h), "pid": pid(root),
+                            "exe": exe, "name": name or "?", "corner": "창 안 " + corner, "w": r - l, "h": b - t, "topmost": False})
+        except Exception:
+            continue
+    if signers:
+        _add_signers(out)
+    return out
+
+
+def all_ads(signers=True):
+    """구석에 떠 있는 광고 창 + 프로그램 안 광고 칸."""
+    a = ad_windows(signers=False)
+    try:
+        a += inapp_ads(signers=False)
+    except Exception:
+        pass
+    if signers:
+        _add_signers(a)
+    return a
+
+
+def window_at_cursor():
+    """마우스가 올라가 있는 창을 광고 후보로 돌려준다(클릭하지 않는다).
+    작은 바깥 창이면 그 창(닫기 가능), 큰 프로그램 창 안이면 광고 크기의 가장 바깥 칸(숨기기)."""
+    if not IS_WIN:
+        return None
+    ctypes, wintypes, u32, rect, cls, text, pid = _win_api()
+
+    class POINT(ctypes.Structure):
+        _fields_ = [("x", ctypes.c_long), ("y", ctypes.c_long)]
+    pt = POINT()
+    u32.GetCursorPos(ctypes.byref(pt))
+    u32.WindowFromPoint.argtypes = [POINT]
+    u32.WindowFromPoint.restype = wintypes.HWND
+    u32.GetAncestor.argtypes = [wintypes.HWND, ctypes.c_uint]
+    u32.GetAncestor.restype = wintypes.HWND
+    u32.GetParent.argtypes = [wintypes.HWND]
+    u32.GetParent.restype = wintypes.HWND
+    h = u32.WindowFromPoint(pt)
+    if not h:
+        return None
+    root = u32.GetAncestor(h, 2)  # GA_ROOT
+    if not root:
+        return None
+    if pid(root) == os.getpid() or cls(root) in SAFE_CLASSES:
+        return {"error": "self"}
+    name, exe = _proc(pid(root))
+    windir = os.environ.get("WINDIR", r"C:\Windows").lower()
+    if name.lower() in SAFE_PROCS or exe.lower().startswith(windir):
+        return {"error": "system", "name": name}
+    l, t, r, b = rect(root)
+    if (r - l) <= AD_MAX_W and (b - t) <= AD_MAX_H:
+        res = {"hwnd": int(root), "kind": "popup", "corner": "직접 고름", "w": r - l, "h": b - t,
+               "title": text(root), "cls": cls(root), "pid": pid(root), "exe": exe, "name": name or "?", "topmost": False}
+    else:
+        best = None
+        cur = h
+        while cur and int(cur) != int(root):
+            cl, ct, cr, cb = rect(cur)
+            if (cr - cl) <= AD_MAX_W * 0.6 and (cb - ct) <= AD_MAX_H * 0.8 and (cr - cl) <= (r - l) * 0.5:
+                best = cur
+            else:
+                break
+            cur = u32.GetParent(cur)
+        if not best:
+            return {"error": "big", "name": name}
+        cl, ct, cr, cb = rect(best)
+        res = {"hwnd": int(best), "root": int(root), "kind": "inapp", "corner": "직접 고름(창 안)", "w": cr - cl, "h": cb - ct,
+               "title": text(root), "cls": cls(best), "pid": pid(root), "exe": exe, "name": name or "?", "topmost": False}
+    _add_signers([res])
+    return res
+
+
+def hide_window(hwnd):
+    """다른 프로그램 안의 광고 칸을 숨긴다(파일은 건드리지 않음, 프로그램을 다시 켜면 다시 보일 수 있음)."""
+    if not IS_WIN:
+        return False
+    import ctypes
+    ctypes.windll.user32.ShowWindow(hwnd, 0)  # SW_HIDE
+    return True
 
 
 def close_window(hwnd):

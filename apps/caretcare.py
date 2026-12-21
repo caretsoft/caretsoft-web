@@ -30,7 +30,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretCare"
 APP_KO = "칼렛케어"
-VERSION = "1.1.3"
+VERSION = "1.1.4"
 ICON = "banners/caretcare_icon.png"
 HELP_URL = "https://caretsoft.co.kr/care"
 SPEC = ui.AppSpec(APP, VERSION, "PC 보안 점검·최적화", ICON,
@@ -581,14 +581,17 @@ class App:
         watching = time.time() < self.ad_watch_until
         row = tk.Frame(f, bg=C["panel"])
         row.pack(fill="x", pady=(P(12), 0))
-        label(row, "알툴즈·무료 프로그램이 오른쪽·왼쪽 아래에 띄우는 광고 창을 찾아요. 광고가 떠 있을 때 [지금 찾기], 언제 뜰지 모르면 [기다렸다 잡기]를 누르세요.",
+        label(row, "무료 프로그램이 화면 구석이나 프로그램 창 안 구석에 띄우는 광고를 찾아요. 광고가 떠 있을 때 [지금 찾기], 못 찾으면 [마우스로 잡기], 언제 뜰지 모르면 [기다렸다 잡기].",
               size=9).pack(side="left", fill="x", expand=True)
         bb = tk.Frame(f, bg=C["panel"])
         bb.pack(fill="x", pady=(P(8), 0))
-        FlatButton(bb, text="찾는 중…" if "ads" in self.busy else "지금 찾기", command=lambda: self.work("ads", E.ad_windows),
+        FlatButton(bb, text="찾는 중…" if "ads" in self.busy else "지금 찾기", command=lambda: self.work("ads", E.all_ads),
                    bg=C["acc"], hover=C["acc_h"], fg="white", font=(FONT, 9, "bold")).pack(side="left")
         FlatButton(bb, text=(f"기다리는 중 · {int((self.ad_watch_until - time.time()) // 60) + 1}분 남음 (멈추기)" if watching else "기다렸다 잡기 (30분)"),
                    command=self.toggle_ad_watch, font=(FONT, 9)).pack(side="left", padx=(P(6), 0))
+        pk = getattr(self, "_pick_left", 0)
+        FlatButton(bb, text=(f"광고 위에 마우스를 올려 두세요 · {pk}" if pk else "마우스로 잡기"), command=self.pick_ad,
+                   font=(FONT, 9)).pack(side="left", padx=(P(6), 0))
         label(bb, "CaretCare 창이 켜져 있는 동안만 지켜봐요.", size=8, fg=C["mute"]).pack(side="right")
         if ads is None or isinstance(ads, Exception):
             label(f, "아직 찾지 않았어요." if ads is None else f"찾지 못했어요: {ads}", size=10).pack(fill="x", pady=(P(20), 0))
@@ -598,7 +601,7 @@ class App:
             return
         bar = tk.Frame(f, bg=C["panel"])
         bar.pack(side="bottom", fill="x", pady=(P(10), 0))
-        tv = self._tree(f, [("name", "프로그램", 150, "w"), ("pub", "만든 곳", 150, "w"), ("where", "위치·크기", 150, "center"), ("title", "창 제목", 130, "w"), ("exe", "파일", 260, "w")])
+        tv = self._tree(f, [("name", "프로그램", 150, "w"), ("pub", "만든 곳", 150, "w"), ("where", "위치·크기", 190, "center"), ("title", "창 제목", 130, "w"), ("exe", "파일", 260, "w")])
         for i, a in enumerate(ads):
             pub = a.get("publisher") or ("서명 없음" if a.get("signed") is False else "-")
             tv.insert("", "end", iid=str(i), values=(a["name"], pub, f'{a["corner"]} · {a["w"]}×{a["h"]}', a["title"] or "-", a["exe"]),
@@ -610,17 +613,32 @@ class App:
             return [ads[int(i)] for i in tv.selection()]
 
         def close_only():
-            for a in sel():
+            s = sel()
+            for a in s:
                 if not self.demo:
-                    E.close_window(a["hwnd"])
-            self.data["ads"] = [a for a in ads if a not in sel()]
-            self.ad_msg = "창을 닫았어요. 다시 뜨면 [다시 안 뜨게]를 눌러 주세요."
+                    (E.hide_window if a.get("kind") == "inapp" else E.close_window)(a["hwnd"])
+            self.data["ads"] = [a for a in ads if a not in s]
+            self.ad_msg = ("광고를 숨겼어요. 다시 뜨면 [다시 안 뜨게]를 눌러 주세요." if any(a.get("kind") != "inapp" for a in s)
+                           else "프로그램 안 광고 칸을 숨겼어요. 그 프로그램을 다시 켜면 다시 보일 수 있어요.")
             self.show()
 
         def block():
             s = sel()
             if not s:
                 return
+            inapp = [a for a in s if a.get("kind") == "inapp"]
+            if inapp:  # 프로그램 안 광고는 그 프로그램(예: PDF 뷰어)을 끄면 안 되니 칸만 숨긴다
+                for a in inapp:
+                    if not self.demo:
+                        E.hide_window(a["hwnd"])
+                s = [a for a in s if a not in inapp]
+                self.data["ads"] = [a for a in ads if a not in inapp]
+                names = ", ".join(sorted({a["name"] for a in inapp}))
+                self.ad_msg = (f"{names} 창 안의 광고 칸을 숨겼어요. 프로그램은 끄지 않았어요. "
+                               "다시 켜면 또 보일 수 있으니, 광고 없는 다른 프로그램(예: CaretPDF)으로 바꾸는 것도 방법이에요.")
+                if not s:
+                    self.show()
+                    return
             names = ", ".join(sorted({a["name"] for a in s}))
             if not messagebox.askyesno(APP, f"{names}\\n\\n이 프로그램을 끄고, PC를 켤 때나 예약 작업으로 다시 켜지지 않게 할까요?\\n"
                                             "프로그램은 지우지 않아요. 그 프로그램의 자동 업데이트가 같이 멈출 수 있어요.\\n"
@@ -650,6 +668,36 @@ class App:
         FlatButton(bar, text="파일 위치 열기", command=lambda: [ui.reveal(a["exe"]) for a in sel()[:1] if a["exe"]], font=(FONT, 9)).pack(side="left", padx=(P(6), 0))
         label(bar, "광고가 아닌 창(메신저 알림 등)이면 그냥 두세요.", size=8, fg=C["mute"]).pack(side="right")
 
+    def pick_ad(self):
+        """3초 동안 광고 위에 마우스를 올려 두면 그 창을 잡는다(클릭하면 광고가 열리니 누르지 않게)."""
+        if getattr(self, "_pick_left", 0):
+            return
+        self._pick_left = 3
+        self.show()
+
+        def step():
+            self._pick_left -= 1
+            if self._pick_left > 0:
+                self.show() if self.page.get() == "ad" else None
+                self.root.after(1000, step)
+                return
+            self._pick_left = 0
+            a = None if self.demo else E.window_at_cursor()
+            if not a or a.get("error"):
+                why = (a or {}).get("error")
+                self.ad_msg = {"self": "CaretCare 창 위에 있었어요. 버튼을 누른 뒤 3초 안에 광고 위로 마우스를 옮겨 주세요.",
+                               "system": "Windows 화면이라 잡지 않았어요.",
+                               "big": f"{(a or {}).get('name') or '그 프로그램'} 본 화면이라 광고 칸을 구분하지 못했어요. 광고 그림 한가운데에 올려 주세요."}.get(
+                    why, "마우스 아래에서 창을 찾지 못했어요.")
+            else:
+                cur = self.data["ads"] if isinstance(self.data["ads"], list) else []
+                self.data["ads"] = [a] + [c for c in cur if c["hwnd"] != a["hwnd"]]
+                self.ad_msg = f"{a['name']}의 창을 잡았어요. 광고가 맞으면 [다시 안 뜨게]나 [창만 닫기]를 누르세요."
+            self.ad_tab = "pop"
+            ui.bring_to_front(self.root)
+            self.show()
+        self.root.after(1000, step)
+
     def toggle_ad_watch(self):
         if time.time() < self.ad_watch_until:
             self.ad_watch_until = 0
@@ -673,7 +721,7 @@ class App:
 
         def run():
             try:
-                found = E.ad_windows(signers=False) if not self.demo else []
+                found = E.all_ads(signers=False) if not self.demo else []
                 new = [a for a in found if a["hwnd"] not in self.ad_seen]
                 if new:
                     E._add_signers(new)
@@ -910,6 +958,7 @@ def selftest():
         assert rows and tot["total"] > 0
         assert isinstance(E.recent_installs(), list)
         assert isinstance(E.ad_windows(), list) and isinstance(E.scheduled_tasks(), list)
+        assert isinstance(E.all_ads(), list) and isinstance(E.inapp_ads(), list) and callable(E.window_at_cursor) and callable(E.hide_window)
         assert len(E.win_ads_state()) == len(E.WIN_ADS)
         assert ui.app_mark(ICON, 32).size == (32, 32)
         r = tk.Tk()
