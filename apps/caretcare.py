@@ -29,7 +29,7 @@ import caretui as ui
 from caretui import C, FONT, FlatButton
 
 APP = "CaretCare"
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 ICON = "banners/caretcare_icon.png"
 HELP_URL = "https://caretsoft.co.kr/care"
 SPEC = ui.AppSpec(APP, VERSION, "PC 보안 점검·최적화", ICON,
@@ -142,8 +142,7 @@ class App:
             pass
         self._style()
         self.build()
-        r.minsize(self.P(960), self.P(620))
-        r.geometry(f"{self.P(1080)}x{self.P(700)}")
+        ui.fit_window(r, self.P(1080), self.P(700), self.P(960), self.P(620))
         r.protocol("WM_DELETE_WINDOW", self.close)
         r.after(100, self.poll)
         if demo:
@@ -205,10 +204,12 @@ class App:
         self.content.grid(row=0, column=1, sticky="nsew")
         foot = tk.Frame(r, bg=C["bg"])
         foot.grid(row=3, column=0, sticky="ew", padx=P(20), pady=(P(10), P(12)))
-        self.banner = ui.BannerBox(foot, self.remote, height=P(76))
-        self.banner.pack(side="left", anchor="w")
-        self.banner2 = ui.BannerBox(foot, self.remote, height=P(76), slot="side", min_parent=P(820))
-        self.banner2.pack(side="left", anchor="w", padx=(P(12), 0))
+        mid = tk.Frame(foot, bg=foot["bg"])  # 배너 두 개를 가운데로
+        mid.pack(anchor="center")
+        self.banner = ui.BannerBox(mid, self.remote, height=P(76), ref=foot)
+        self.banner.pack(side="left")
+        self.banner2 = ui.BannerBox(mid, self.remote, height=P(76), slot="side", min_parent=P(820), ref=foot)
+        self.banner2.pack(side="left", padx=(P(12), 0))
 
     def render_topbar(self):
         for w in self.topbar.winfo_children():
@@ -540,22 +541,36 @@ class App:
             st = self.data["winads"] = (E.win_ads_state() if not self.demo else [{"label": a[0], "on": i % 3 != 0} for i, a in enumerate(E.WIN_ADS)])
         on = sum(1 for x in st if x["on"])
         label(f, f"Windows가 시작 메뉴·잠금 화면·설정·탐색기에 보여 주는 광고와 추천이에요. 지금 {on}개가 켜져 있어요." if on else
-              "✓ Windows 광고·추천이 모두 꺼져 있어요.", size=10, fg=C["text"] if on else GOOD).pack(fill="x", pady=(P(12), 0))
+              "✓ Windows 광고·추천이 모두 꺼져 있어요. 다시 보고 싶은 항목만 골라 켤 수 있어요.", size=10, fg=C["text"] if on else GOOD).pack(fill="x", pady=(P(12), 0))
         bar = tk.Frame(f, bg=C["panel"])
         bar.pack(side="bottom", fill="x", pady=(P(10), 0))
         tv = self._tree(f, [("label", "항목", 360, "w"), ("state", "상태", 140, "center")])
         for i, x in enumerate(st):
             tv.insert("", "end", iid=str(i), values=(x["label"], "켜짐 (광고 보임)" if x["on"] else "꺼짐"), tags=("warn" if x["on"] else "off",))
 
-        def apply(off):
-            n = E.set_win_ads(off) if not self.demo else len(st)
-            self.data["winads"] = None
-            self.ad_msg = (f"✓ Windows 광고·추천 {n}개를 껐어요. 일부는 로그아웃하거나 PC를 다시 켜면 적용돼요." if off else "원래대로 되돌렸어요.")
+        def apply(off, picked):
+            only = [int(i) for i in tv.selection()] if picked else None
+            if picked and not only:
+                messagebox.showinfo(APP, "목록에서 바꿀 항목을 골라 주세요. Ctrl이나 Shift를 누르고 누르면 여러 개를 고를 수 있어요.", parent=self.root)
+                return
+            if self.demo:
+                for i in (only if only is not None else range(len(st))):
+                    st[i]["on"] = not off
+                n = len(only) if only is not None else len(st)
+            else:
+                n = E.set_win_ads(off, only)
+                self.data["winads"] = None
+            what = f"고른 {n}개" if picked else f"{n}개"
+            self.ad_msg = (f"✓ Windows 광고·추천 {what}를 껐어요. 일부는 로그아웃하거나 PC를 다시 켜면 적용돼요." if off else f"✓ {what}를 원래대로(켜짐) 돌렸어요.")
             cc.ping(APP, VERSION, self.settings.get("telemetry", True), event="ad_win" if off else "ad_win_undo")
             self.show()
-        FlatButton(bar, text="모두 끄기", command=lambda: apply(True), bg=C["acc"], hover=C["acc_h"], fg="white", font=(FONT, 9, "bold")).pack(side="left")
-        FlatButton(bar, text="되돌리기", command=lambda: apply(False), font=(FONT, 9)).pack(side="left", padx=(P(6), 0))
-        label(bar, "내 계정 설정만 바꿔요. 관리자 권한이 필요 없고 언제든 되돌릴 수 있어요.", size=8, fg=C["mute"]).pack(side="right")
+        tv.configure(selectmode="extended")
+        tv.bind("<Double-1>", lambda e: (lambda it: it and apply(st[int(it)]["on"], True))(tv.identify_row(e.y)))
+        FlatButton(bar, text="고른 것 끄기", command=lambda: apply(True, True), bg=C["acc"], hover=C["acc_h"], fg="white", font=(FONT, 9, "bold")).pack(side="left")
+        FlatButton(bar, text="고른 것 켜기", command=lambda: apply(False, True), font=(FONT, 9)).pack(side="left", padx=(P(6), 0))
+        FlatButton(bar, text="모두 끄기", command=lambda: apply(True, False), font=(FONT, 9)).pack(side="left", padx=(P(14), 0))
+        FlatButton(bar, text="모두 되돌리기", command=lambda: apply(False, False), font=(FONT, 9)).pack(side="left", padx=(P(6), 0))
+        label(bar, "줄을 두 번 누르면 그 항목만 켜고 꺼요. 관리자 권한이 필요 없어요.", size=8, fg=C["mute"]).pack(side="right")
 
     def _ad_pop(self, f):
         P = self.P

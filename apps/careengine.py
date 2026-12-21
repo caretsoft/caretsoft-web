@@ -739,53 +739,60 @@ def win_ads_state():
     return rows
 
 
-def set_win_ads(off=True):
-    """끄기 전 값을 저장해 두었다가 되돌리기에 쓴다."""
+def set_win_ads(off=True, only=None):
+    """Windows 광고·추천 끄기/되돌리기. only: WIN_ADS 번호 목록(없으면 전부).
+    끄기 전 값을 항목별로 저장해 두었다가 되돌리기에 쓴다."""
     if not IS_WIN:
         return 0
     import winreg
     bk = os.path.join(LOCAL, "caretsoft", "CaretCare", "winads_backup.json")
-    n = 0
-    if off:
+    try:
+        backup = json.load(open(bk, encoding="utf-8"))
+    except Exception:
         backup = {}
-        for lab, key, name, val in WIN_ADS:
-            try:
-                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as k:
-                    backup[key + "|" + name] = winreg.QueryValueEx(k, name)[0]
-            except OSError:
-                backup[key + "|" + name] = None
+    idx = range(len(WIN_ADS)) if only is None else [i for i in only if 0 <= i < len(WIN_ADS)]
+    n = 0
+    for i in idx:
+        lab, key, name, val = WIN_ADS[i]
+        bkey = key + "|" + name
+        if off:
+            if bkey not in backup:
+                try:
+                    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as k:
+                        backup[bkey] = winreg.QueryValueEx(k, name)[0]
+                except OSError:
+                    backup[bkey] = None
             try:
                 with winreg.CreateKey(winreg.HKEY_CURRENT_USER, key) as k:
                     winreg.SetValueEx(k, name, 0, winreg.REG_DWORD, val)
                 n += 1
             except OSError:
                 pass
-        if not os.path.exists(bk):
-            os.makedirs(os.path.dirname(bk), exist_ok=True)
-            json.dump(backup, open(bk, "w", encoding="utf-8"))
-    else:
-        try:
-            backup = json.load(open(bk, encoding="utf-8"))
-        except Exception:
-            backup = {}
-        for lab, key, name, val in WIN_ADS:
-            old = backup.get(key + "|" + name, None)
+        else:
+            old = backup.pop(bkey, None)
             try:
                 with winreg.CreateKey(winreg.HKEY_CURRENT_USER, key) as k:
-                    if old is None:
+                    if old is None or old == val:
+                        # 원래 값이 없었거나 이미 꺼져 있었으면 Windows 기본값(켜짐)으로
                         try:
                             winreg.DeleteValue(k, name)
                         except OSError:
                             pass
+                        if old == val:
+                            winreg.SetValueEx(k, name, 0, winreg.REG_DWORD, 1)
                     else:
                         winreg.SetValueEx(k, name, 0, winreg.REG_DWORD, int(old))
                 n += 1
             except OSError:
                 pass
-        try:
+    try:
+        os.makedirs(os.path.dirname(bk), exist_ok=True)
+        if backup:
+            json.dump(backup, open(bk, "w", encoding="utf-8"))
+        elif os.path.exists(bk):
             os.remove(bk)
-        except OSError:
-            pass
+    except OSError:
+        pass
     return n
 
 
