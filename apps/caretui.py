@@ -177,11 +177,12 @@ def app_mark(png, size, fallback_color=None):
 class BannerBox(tk.Frame):
     """칼렛 하우스 배너. 원격 설정(apps.json)의 배너를 쓰고, 없으면 기본 배너. 20초마다 바뀜."""
 
-    def __init__(self, master, remote, height=None, slot="main", min_parent=0, **kw):
+    def __init__(self, master, remote, height=None, slot="main", min_parent=0, ref=None, **kw):
         super().__init__(master, bg=kw.pop("bg", C["bg"]), **kw)
+        self.ref = ref or master  # 너비를 잴 기준 (가운데 정렬용 안쪽 틀에 넣을 때는 바깥 틀)
         self.remote, self.cur, self._job, self._img, self.height = remote, None, None, None, height
         self.slot, self.min_parent = slot, min_parent  # min_parent: 창이 이보다 좁으면 이 자리는 숨김
-        master.bind("<Configure>", self._on_size, add="+")
+        self.ref.bind("<Configure>", self._on_size, add="+")
         self._last_w = 0
         self.after(50, self.show)
 
@@ -195,7 +196,7 @@ class BannerBox(tk.Frame):
             return
         for w in self.winfo_children():
             w.destroy()
-        if self.min_parent and (self.master.winfo_width() or 0) < self.min_parent:
+        if self.min_parent and (self.ref.winfo_width() or 0) < self.min_parent:
             self._schedule()
             return
         if not keep or not self.cur:
@@ -206,7 +207,7 @@ class BannerBox(tk.Frame):
         url = self.remote.banner_url(b)
         go = lambda e: webbrowser.open(url)
         path = self.remote.banner_image(b)
-        w = max(240, self.master.winfo_width() or 600)
+        w = max(240, self.ref.winfo_width() or 600)
         if path:
             try:
                 im = Image.open(path).convert("RGB")
@@ -616,3 +617,24 @@ def start_update(root, spec, upd, on_progress):
         except Exception as ex:
             root.after(0, on_progress, f"업데이트를 받지 못했어요: {str(ex)[:80]}")
     threading.Thread(target=work, daemon=True).start()
+
+
+def fit_window(win, w, h, minw, minh):
+    """창 크기를 화면에 맞춘다. 고해상도·배율 큰 화면에서 창이 화면보다 커져
+    '이전 크기로'를 눌러도 줄지 않던 문제를 막는다: 크기는 작업 영역의 90%, 최소 크기는 60%를 넘지 않게."""
+    win.update_idletasks()
+    sw, sh, x0, y0 = win.winfo_screenwidth(), win.winfo_screenheight(), 0, 0
+    if sys.platform == "win32":
+        try:
+            import ctypes
+
+            class R(ctypes.Structure):
+                _fields_ = [("l", ctypes.c_long), ("t", ctypes.c_long), ("r", ctypes.c_long), ("b", ctypes.c_long)]
+            rc = R()
+            if ctypes.windll.user32.SystemParametersInfoW(0x30, 0, ctypes.byref(rc), 0):  # 작업 표시줄 뺀 영역
+                x0, y0, sw, sh = rc.l, rc.t, rc.r - rc.l, rc.b - rc.t
+        except Exception:
+            pass
+    w, h = min(w, int(sw * 0.9)), min(h, int(sh * 0.9))
+    win.minsize(min(minw, int(sw * 0.6)), min(minh, int(sh * 0.6)))
+    win.geometry(f"{w}x{h}+{x0 + (sw - w) // 2}+{y0 + max(0, (sh - h) // 3)}")

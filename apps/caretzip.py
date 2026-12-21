@@ -14,6 +14,7 @@ import json
 import os
 import queue
 import sys
+import subprocess
 import threading
 import tkinter as tk
 import webbrowser
@@ -27,12 +28,13 @@ import zipengine as Z
 from caretui import C, FONT, FlatButton
 
 APP = "CaretZip"
-VERSION = "1.0.2"
+APP_KO = "칼렛압축"
+VERSION = "1.0.3"
 ICON = "banners/caretzip_icon.png"
 HELP_URL = "https://caretsoft.co.kr/zip"
 SPEC = ui.AppSpec(APP, VERSION, "압축 풀기·압축하기", ICON, sendto=True,
                   tips=["압축파일을 창에 끌어다 놓으면 바로 풀 준비가 돼요.",
-                        "파일 오른쪽 클릭 → 'CaretZip: 여기에 풀기'로 창 없이 바로 풀 수도 있어요."],
+                        "파일 오른쪽 클릭 → '칼렛압축: 여기에 풀기'로 창 없이 바로 풀 수도 있어요."],
                   privacy="파일은 PC 밖으로 전송되지 않아요.")
 
 
@@ -131,7 +133,7 @@ def done_message(n_ok, n_fix):
 class App:
     def __init__(self, files=None, mode=None, demo=False):
         self.root = r = tk.Tk()
-        r.title(f"{APP}  ·  {ui.BRAND}")
+        r.title(f"{APP_KO} {APP}  ·  {ui.BRAND}")
         r.configure(bg=C["bg"])
         self.demo = demo
         self.k = ui.ui_scale(r)
@@ -152,8 +154,7 @@ class App:
         self._style()
         self.mode = tk.StringVar(value=mode or "extract")
         self.build()
-        r.minsize(self.P(940), self.P(600))
-        r.geometry(f"{self.P(1060)}x{self.P(700)}")
+        ui.fit_window(r, self.P(1060), self.P(700), self.P(940), self.P(600))
         r.protocol("WM_DELETE_WINDOW", self.close)
         r.bind("<Delete>", lambda e: None if isinstance(e.widget, tk.Entry) else self.remove_sel())
         r.bind("<Control-o>", lambda e: self.pick_files())
@@ -181,7 +182,7 @@ class App:
                      bordercolor=C["panel"], borderwidth=0, rowheight=P(28), font=(FONT, 9))
         st.configure("Z.Treeview.Heading", background=C["surf"], foreground=C["sub"], relief="flat",
                      borderwidth=0, font=(FONT, 9), padding=(P(6), P(5)))
-        st.map("Z.Treeview", background=[("selected", C["surf2"])], foreground=[("selected", C["text"])])
+        st.map("Z.Treeview", background=[("selected", "#1f5f4a")], foreground=[("selected", "white")])
         st.map("Z.Treeview.Heading", background=[("active", C["surf2"])])
         st.layout("Z.Treeview", [("Z.Treeview.treearea", {"sticky": "nswe"})])
         st.configure("Z.Vertical.TScrollbar", background=C["surf2"], troughcolor=C["panel"], borderwidth=0,
@@ -201,7 +202,10 @@ class App:
         tk.Label(head, image=self._mark, bg=C["bg"]).pack(side="left")
         tt = tk.Frame(head, bg=C["bg"])
         tt.pack(side="left", padx=P(10))
-        tk.Label(tt, text=APP, bg=C["bg"], fg=C["text"], font=(FONT, 15, "bold")).pack(anchor="w")
+        nm = tk.Frame(tt, bg=C["bg"])
+        nm.pack(anchor="w")
+        tk.Label(nm, text=APP_KO, bg=C["bg"], fg=C["text"], font=(FONT, 15, "bold")).pack(side="left")
+        tk.Label(nm, text=APP, bg=C["bg"], fg=C["mute"], font=(FONT, 10)).pack(side="left", padx=(8, 0), pady=(6, 0))
         tk.Label(tt, text="압축 풀기 · 압축하기, 한글 파일명 깨짐은 알아서 바로잡아요", bg=C["bg"], fg=C["sub"],
                  font=(FONT, 9)).pack(anchor="w")
         FlatButton(head, text="설정", command=self.open_settings, font=(FONT, 9)).pack(side="right")
@@ -220,10 +224,12 @@ class App:
 
         foot = tk.Frame(r, bg=C["bg"])
         foot.grid(row=3, column=0, sticky="ew", padx=P(20), pady=(P(10), P(12)))
-        self.banner = ui.BannerBox(foot, self.remote, height=P(76))
-        self.banner.pack(side="left", anchor="w")
-        self.banner2 = ui.BannerBox(foot, self.remote, height=P(76), slot="side", min_parent=P(820))
-        self.banner2.pack(side="left", anchor="w", padx=(P(12), 0))
+        mid = tk.Frame(foot, bg=foot["bg"])  # 배너 두 개를 가운데로
+        mid.pack(anchor="center")
+        self.banner = ui.BannerBox(mid, self.remote, height=P(76), ref=foot)
+        self.banner.pack(side="left")
+        self.banner2 = ui.BannerBox(mid, self.remote, height=P(76), slot="side", min_parent=P(820), ref=foot)
+        self.banner2.pack(side="left", padx=(P(12), 0))
 
     def render_topbar(self):
         for w in self.topbar.winfo_children():
@@ -296,7 +302,7 @@ class App:
         pbox.grid(row=3, column=0, sticky="nsew")
         pbox.grid_columnconfigure(0, weight=1)
         pbox.grid_rowconfigure(0, weight=1)
-        self.pv = ttk.Treeview(pbox, style="Z.Treeview", show="tree headings", columns=("size", "date"), selectmode="none")
+        self.pv = ttk.Treeview(pbox, style="Z.Treeview", show="tree headings", columns=("size", "date"), selectmode="extended")
         self.pv.heading("#0", text="안에 든 파일", anchor="w")
         self.pv.heading("size", text="크기", anchor="e")
         self.pv.heading("date", text="날짜", anchor="w")
@@ -308,6 +314,9 @@ class App:
         sb2 = ttk.Scrollbar(pbox, orient="vertical", command=self.pv.yview, style="Z.Vertical.TScrollbar")
         sb2.grid(row=0, column=1, sticky="ns")
         self.pv.configure(yscrollcommand=sb2.set)
+        self.pv.bind("<<TreeviewSelect>>", lambda e: self.refresh_action())
+        self.pv.bind("<Double-1>", self.open_inner)
+        self.pv_names, self.pv_arch = {}, None
         self.pv_box = pbox
 
     def build_right(self, body):
@@ -517,9 +526,42 @@ class App:
         self.show_preview()
         self.refresh_action()
 
+    def picked_inner(self):
+        """미리보기에서 고른 파일(압축 안 이름). 고른 게 없으면 빈 목록"""
+        if self.mode.get() != "extract" or not self.pv_arch:
+            return []
+        names = [self.pv_names[i] for i in self.pv.selection() if i in self.pv_names]
+        # 폴더와 그 안 파일을 같이 골랐으면 폴더만
+        return [n for n in names if not any(n != o and n.startswith(o + "/") for o in names)]
+
+    def open_inner(self, e):
+        """안에 든 파일을 두 번 누르면 임시 폴더에 풀어 바로 연다"""
+        iid = self.pv.identify_row(e.y)
+        name = self.pv_names.get(iid)
+        p = self.pv_arch
+        if not name or not p or (self.infos.get(p) or {}).get("need_pw") and not self.passwords.get(p):
+            return
+        ent = next((x for x in (self.infos.get(p) or {}).get("entries", []) if x["name"] == name), None)
+        if ent and ent["dir"]:
+            return
+        import tempfile
+        tmp = tempfile.mkdtemp(prefix="CaretZip-")
+
+        def work():
+            try:
+                got = []
+                Z.extract(p, tmp, "here", self.passwords.get(p), only=[name], moved_out=got)
+                if got:
+                    self.root.after(0, lambda: ui.open_path(got[0]))
+            except Exception as ex:  # noqa: BLE001
+                msg = f"열지 못했어요: {ex}"
+                self.root.after(0, lambda: messagebox.showwarning(APP, msg, parent=self.root))
+        threading.Thread(target=work, daemon=True).start()
+
     def show_preview(self):
         ext = self.mode.get() == "extract"
         self.pv.delete(*self.pv.get_children())
+        self.pv_names, self.pv_arch = {}, None
         lf = self.pv_box.master
         if not ext:
             self.pv_title.config(text="")
@@ -538,8 +580,10 @@ class App:
             self.pv_title.config(text=f"{os.path.basename(p)}  ·  " + ("암호를 넣어야 안을 볼 수 있어요" if info and info.get("need_pw") else "안을 볼 수 없어요" if info else "살펴보는 중…"))
             return
         ents = info["entries"]
+        self.pv_arch = p
         self.pv_title.config(text=f"{os.path.basename(p)} 안의 파일  ·  {len([e for e in ents if not e['dir']]):,}개"
-                                  + ("  ·  노란색은 깨진 한글을 바로잡은 이름" if info["fixed"] else ""))
+                                  + ("  ·  노란색은 깨진 한글을 바로잡은 이름" if info["fixed"] else "")
+                                  + "  ·  골라서 일부만 풀 수 있어요 (Ctrl·Shift로 여러 개, 두 번 누르면 열기)")
         nodes = {"": ""}
         for e in sorted(ents, key=lambda x: x["name"].lower())[:3000]:
             parts = e["name"].split("/")
@@ -547,6 +591,7 @@ class App:
                 key = "/".join(parts[:i])
                 if key not in nodes:
                     nodes[key] = self.pv.insert(nodes["/".join(parts[:i - 1])], "end", text="📁 " + parts[i - 1], open=len(ents) < 200)
+                    self.pv_names[nodes[key]] = key
             key = e["name"]
             if key in nodes:
                 continue
@@ -554,6 +599,7 @@ class App:
             nodes[key] = self.pv.insert(parent, "end", text=("📁 " if e["dir"] else "") + parts[-1],
                                         values=("" if e["dir"] else Z.human(e["size"]), e["mtime"]),
                                         tags=("fixed",) if e.get("fixed") else (), open=len(ents) < 200)
+            self.pv_names[nodes[key]] = key
 
     def refresh_action(self):
         for w in self.after_row.winfo_children():
@@ -569,6 +615,9 @@ class App:
                            command=lambda: ui.open_path(self.last_out if os.path.isdir(self.last_out) else os.path.dirname(self.last_out))).pack(side="left")
         elif not lst:
             self.summary.config(text="왼쪽에 " + ("압축파일을" if ext else "파일·폴더를") + " 끌어다 놓으세요.", fg=C["sub"])
+        elif ext and self.picked_inner():
+            k = len(self.picked_inner())
+            self.summary.config(text=f"{os.path.basename(self.pv_arch)} 안에서 고른 {k}개만 " + ("옆에" if self.v["x_where"].get() == "beside" else "고른 폴더에") + " 풀어요.", fg=C["sub"])
         elif ext:
             n = len(lst)
             self.summary.config(text=f"압축파일 {n}개를 " + ("각각 옆에" if self.v["x_where"].get() == "beside" else "고른 폴더에") + " 풀어요.", fg=C["sub"])
@@ -579,7 +628,8 @@ class App:
                     tot += os.path.getsize(p)
             self.summary.config(text=f"{len(lst)}개를 {self.v['c_name'].get() or '압축'}.{self.v['c_fmt'].get()} 하나로 묶어요."
                                 + (f"  (파일 {Z.human(tot)})" if tot else ""), fg=C["sub"])
-        self.go.config(text=("풀기" if ext else "압축하기") + (f"  ({len(lst)})" if ext and lst else ""))
+        picked = self.picked_inner() if ext and not self.result_msg else []
+        self.go.config(text=(f"고른 {len(picked)}개만 풀기" if picked else ("풀기" if ext else "압축하기") + (f"  ({len(lst)})" if ext and lst else "")))
         self.go.set_enabled(bool(lst))
         self.go.restyle(bg=C["acc"] if lst else C["surf"], hover=C["acc_h"] if lst else C["surf"],
                         fg="white" if lst else C["mute"])
@@ -613,7 +663,8 @@ class App:
         self.pbar.pack(fill="x", before=self.go, pady=(0, self.P(8)))
         self.pbar["value"] = 0
         if ext:
-            threading.Thread(target=self._do_extract, daemon=True).start()
+            only = self.picked_inner()
+            threading.Thread(target=self._do_extract, args=(only, self.pv_arch if only else None), daemon=True).start()
         else:
             threading.Thread(target=self._do_compress, args=(name,), daemon=True).start()
 
@@ -627,10 +678,10 @@ class App:
         ev.wait()
         return box.get("pw")
 
-    def _do_extract(self):
+    def _do_extract(self, only=None, only_arch=None):
         v = self.v
         ok, fixed, last, errors = 0, 0, None, []
-        lst = list(self.archives)
+        lst = [only_arch] if only_arch else list(self.archives)
         for i, p in enumerate(lst):
             if self.cancel_flag:
                 break
@@ -641,7 +692,7 @@ class App:
                 try:
                     out = Z.extract(p, dest, v["x_mode"].get(), self.passwords.get(p),
                                     progress=lambda f, i=i: self.q.put(("pct", (i + f) / len(lst))),
-                                    cancel=lambda: self.cancel_flag)
+                                    cancel=lambda: self.cancel_flag, only=only or None)
                     info = self.infos.get(p) or {}
                     fixed += info.get("fixed", 0)
                     ok += 1
@@ -686,7 +737,7 @@ class App:
     # --- 설정 ---
     def open_settings(self):
         win = tk.Toplevel(self.root)
-        win.title(f"{APP} 설정")
+        win.title(f"{APP_KO} 설정")
         win.configure(bg=C["bg"])
         win.transient(self.root)
         win.resizable(False, False)
@@ -707,7 +758,7 @@ class App:
         drow = tk.Frame(f, bg=C["bg"])
         drow.pack(fill="x", pady=(14, 0))
         is_def = default_handler(".zip")
-        tk.Label(drow, text=("✔ ZIP 파일을 CaretZip으로 열고 있어요" if is_def else "압축 파일을 두 번 누르면 CaretZip으로 열리게 하기"),
+        tk.Label(drow, text=("✔ ZIP 파일을 칼렛압축으로 열고 있어요" if is_def else "압축 파일을 두 번 누르면 칼렛압축으로 열리게 하기"),
                  bg=C["bg"], fg=C["sub"], font=(FONT, 9)).pack(side="left")
         if not is_def:
             FlatButton(drow, text="기본 압축 프로그램으로 설정", command=open_default_apps, font=(FONT, 9)).pack(side="right")
@@ -755,7 +806,7 @@ class App:
                         self.summary.config(text=(msg + "\n" if msg else "") + "\n".join(errors[:4]), fg=C["danger"] if not msg else C["warn"])
                     if out and open_after and not self.demo:
                         try:
-                            ui.open_path(out) if os.path.isdir(out) else ui.reveal(out)
+                            open_new_window(out) if os.path.isdir(out) else ui.reveal(out)
                         except Exception:
                             pass
                 elif kind == "remote":
@@ -782,7 +833,7 @@ class App:
 # ---------------------------------------------------------------------------
 def quick_extract(path, mode):
     root = tk.Tk()
-    root.title(APP)
+    root.title(APP_KO)
     root.configure(bg=C["bg"])
     root.resizable(False, False)
     k = ui.ui_scale(root)
@@ -791,7 +842,9 @@ def quick_extract(path, mode):
         root.iconphoto(True, ImageTk.PhotoImage(ui.app_mark(ICON, 64)))
     except Exception:
         pass
-    root.geometry(f"{P(420)}x{P(130)}")
+    root.geometry(f"{P(420)}x{P(130)}+{(root.winfo_screenwidth() - P(420)) // 2}+{(root.winfo_screenheight() - P(130)) // 3}")
+    root.attributes("-topmost", True)
+    root.after(1500, lambda: root.attributes("-topmost", False))
     f = tk.Frame(root, bg=C["bg"])
     f.pack(fill="both", expand=True, padx=P(18), pady=P(16))
     t1 = tk.Label(f, text=f"푸는 중 · {os.path.basename(path)}", bg=C["bg"], fg=C["text"], font=(FONT, 10, "bold"), anchor="w")
@@ -814,10 +867,11 @@ def quick_extract(path, mode):
         while True:
             try:
                 info = Z.list_archive(path, pw)
+                got = []
                 out = Z.extract(path, os.path.dirname(path), mode, pw, progress=lambda x: q.put(("pct", x)),
-                                cancel=lambda: state["cancel"])
+                                cancel=lambda: state["cancel"], moved_out=got)
                 cc.ping(APP, VERSION, s.get("telemetry", True), event="extract")
-                q.put(("ok", (out, info.get("fixed", 0))))
+                q.put(("ok", (out, info.get("fixed", 0), got)))
                 return
             except Z.NeedPassword:
                 ev, box = threading.Event(), {}
@@ -838,16 +892,14 @@ def quick_extract(path, mode):
                 if kind == "pct":
                     bar["value"] = int(val * 1000)
                 elif kind == "ok":
-                    out, fixed = val
+                    out, fixed, got = val
                     bar["value"] = 1000
-                    t1.config(text="다 풀었어요 ✓")
+                    t1.config(text="다 풀었어요 ✓  새 창으로 열어 드려요")
                     t2.config(text=os.path.basename(out) + (f"  ·  깨진 한글 이름 {fixed}개 바로잡음" if fixed else ""))
-                    if s.get("x_open", True):
-                        try:
-                            ui.open_path(out)
-                        except Exception:
-                            pass
-                    root.after(1600, root.destroy)
+                    # 오른쪽 클릭으로 풀면 결과가 눈에 보이도록 항상 새 탐색기 창으로 연다.
+                    # '여기에 풀기'처럼 지금 폴더에 풀었으면 풀린 항목을 골라 둔 채로 연다.
+                    open_new_window(out, select=got[0] if got and os.path.normcase(out) == os.path.normcase(os.path.dirname(path)) else None)
+                    root.after(1800, root.destroy)
                 elif kind == "err":
                     t1.config(text="풀지 못했어요", fg=C["danger"])
                     t2.config(text=val, wraplength=P(380))
@@ -860,6 +912,19 @@ def quick_extract(path, mode):
     threading.Thread(target=work, daemon=True).start()
     root.after(80, poll)
     root.mainloop()
+
+
+def open_new_window(folder, select=None):
+    """탐색기 새 창으로 연다. select가 있으면 그 항목을 골라 둔 채로."""
+    if sys.platform != "win32":
+        return ui.open_path(folder)
+    try:
+        if select and os.path.exists(select):
+            subprocess.Popen(["explorer.exe", "/select,", os.path.normpath(select)])
+        else:
+            subprocess.Popen(["explorer.exe", os.path.normpath(folder)])
+    except Exception:
+        ui.open_path(folder)
 
 
 def default_handler(ext=".zip"):
@@ -884,9 +949,9 @@ def open_default_apps():
             break
         except OSError:
             continue
-    messagebox.showinfo(APP, "Windows 설정이 열려요.\n\nWindows 11: CaretZip 화면에서 .zip · .7z · .rar 등을 눌러 CaretZip을 고르세요.\n"
-                             "Windows 10: '파일 형식별 기본 앱 선택'에서 .zip 등을 CaretZip으로 바꾸세요.\n\n"
-                             "또는 압축 파일을 오른쪽 클릭 → 연결 프로그램 → 다른 앱 선택 → CaretZip → '항상'을 눌러도 돼요.")
+    messagebox.showinfo(APP, "Windows 설정이 열려요.\n\nWindows 11: 칼렛압축 화면에서 .zip · .7z · .rar 등을 눌러 칼렛압축을 고르세요.\n"
+                             "Windows 10: '파일 형식별 기본 앱 선택'에서 .zip 등을 칼렛압축으로 바꾸세요.\n\n"
+                             "또는 압축 파일을 오른쪽 클릭 → 연결 프로그램 → 다른 앱 선택 → 칼렛압축 → '항상'을 눌러도 돼요.")
 
 
 def selftest():
@@ -914,6 +979,11 @@ def selftest():
         # 2) ZIP 만들기 → 풀기
         z = Z.compress([src], os.path.join(d, "결과.zip"))
         assert Z.list_archive(z)["entries"]
+        got = []
+        part = os.path.join(d, "part")
+        os.makedirs(part, exist_ok=True)
+        Z.extract(z, part, "smart", only=[Z.list_archive(z)["entries"][-1]["name"]], moved_out=got)
+        assert len(got) == 1 and os.path.exists(got[0]), got  # 고른 파일만 풀기
         # 3) 7-Zip 엔진: 7Z 만들기 → 풀기, 암호
         assert Z.seven_zip(), "7-Zip 엔진 없음"
         s7 = Z.compress([src], os.path.join(d, "결과.7z"), fmt="7z", password="1234")

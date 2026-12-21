@@ -230,11 +230,17 @@ def single_top(entries):
     return None
 
 
-def extract(path, dest_root, mode="smart", password=None, progress=None, cancel=None):
+def extract(path, dest_root, mode="smart", password=None, progress=None, cancel=None, only=None, moved_out=None):
     """mode: smart(폴더 하나면 그대로, 여러 개면 '압축파일 이름' 폴더) · folder(항상 이름 폴더) · here(바로)
+    only: 안에 든 파일 중 고른 것만 풀기 (list_archive의 이름, 폴더를 고르면 그 안 전부)
+    moved_out: 넘기면 풀려 나온 맨 위 항목 경로를 채워 준다
     반환: 결과 폴더(또는 dest_root)"""
     info = list_archive(path, password)
-    if mode == "here":
+    only = [o.strip("/") for o in (only or []) if o and o.strip("/")]
+    if only:
+        # 고른 것만: 하나면 그 자리에 바로, 여러 개면 smart·folder는 '압축파일 이름' 폴더에
+        target = dest_root if (mode == "here" or len(only) == 1) else unique_path(os.path.join(dest_root, archive_stem(path)))
+    elif mode == "here":
         target = dest_root
     else:
         top = single_top(info["entries"]) if mode == "smart" else None
@@ -244,7 +250,7 @@ def extract(path, dest_root, mode="smart", password=None, progress=None, cancel=
     tmp = tempfile.mkdtemp(prefix=".caretzip-", dir=target)
     try:
         if info["kind"] == "ZIP" and not _needs_7z_path(path):
-            _extract_zip(path, tmp, password, progress, cancel)
+            _extract_zip(path, tmp, password, progress, cancel, only=only)
         else:
             _run7(["x", path, "-o" + tmp, "-sccUTF-8"], password=password, progress=progress, cancel=cancel)
             inner = os.listdir(tmp)
@@ -254,12 +260,26 @@ def extract(path, dest_root, mode="smart", password=None, progress=None, cancel=
                 os.remove(tar)
             _normalize_tree(tmp)
         moved = []
-        for name in os.listdir(tmp):
-            if JUNK.search(name + ("/" if os.path.isdir(os.path.join(tmp, name)) else "")):
-                continue
-            dst = unique_path(os.path.join(target, name))
-            shutil.move(os.path.join(tmp, name), dst)
-            moved.append(dst)
+        if only:
+            for o in only:
+                src = os.path.join(tmp, *[_ for _ in o.split("/") if _])
+                if not os.path.exists(src):
+                    nf = unicodedata.normalize("NFC", src)
+                    if not os.path.exists(nf):
+                        continue
+                    src = nf
+                dst = unique_path(os.path.join(target, os.path.basename(src)))
+                shutil.move(src, dst)
+                moved.append(dst)
+            if not moved:
+                raise EngineError("고른 파일을 찾지 못했어요.")
+        else:
+            for name in os.listdir(tmp):
+                if JUNK.search(name + ("/" if os.path.isdir(os.path.join(tmp, name)) else "")):
+                    continue
+                dst = unique_path(os.path.join(target, name))
+                shutil.move(os.path.join(tmp, name), dst)
+                moved.append(dst)
     except Exception:
         shutil.rmtree(tmp, ignore_errors=True)
         if made:
@@ -270,6 +290,10 @@ def extract(path, dest_root, mode="smart", password=None, progress=None, cancel=
         raise
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    if moved_out is not None:
+        moved_out.extend(moved)
+    if only:
+        return target
     if mode == "smart" and len(moved) == 1 and os.path.isdir(moved[0]):
         return moved[0]
     return target
@@ -280,9 +304,14 @@ def _needs_7z_path(path):
         return _zip_needs_7z(zf)
 
 
-def _extract_zip(path, out, password, progress, cancel):
+def _extract_zip(path, out, password, progress, cancel, only=None):
     with zipfile.ZipFile(path) as zf:
         items = [i for i in zf.infolist() if not JUNK.search(fix_name(i)[0])]
+        if only:
+            def picked(n):
+                n = n.strip("/")
+                return any(n == o or n.startswith(o + "/") for o in only)
+            items = [i for i in items if picked(fix_name(i)[0])]
         total = sum(i.file_size for i in items) or 1
         done = 0
         pw = password.encode("utf-8") if password else None

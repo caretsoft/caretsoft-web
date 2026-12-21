@@ -59,6 +59,8 @@ def context_menu(app):
     n = app["name"]
     lines = []
 
+    ko = app.get("name_ko") or n  # 오른쪽 클릭 메뉴에 보일 한글 이름 (예: 칼렛압축)
+
     def verb(base, key, text, args):
         sub = f"Software\\Classes\\{base}\\shell\\{n}.{key}"
         flags = "Tasks: contextmenu; Flags: uninsdeletekey"
@@ -68,11 +70,11 @@ def context_menu(app):
                      f'ValueData: """{exe}"" {args} ""%1"""; {flags}')
     for ext in ARCHIVE_EXTS:
         base = f"SystemFileAssociations\\{ext}"
-        verb(base, "smart", f"{n}로 풀기 (알아서)", "--extract-smart")
-        verb(base, "here", f"{n}: 여기에 풀기", "--extract-here")
-        verb(base, "open", f"{n}로 열기", "--open")
-    verb("*", "compress", f"{n}로 압축하기", "--compress")
-    verb("Directory", "compress", f"{n}로 압축하기", "--compress")
+        verb(base, "smart", f"{ko}으로 풀기 (알아서)", "--extract-smart")
+        verb(base, "here", f"{ko}: 여기에 풀기", "--extract-here")
+        verb(base, "open", f"{ko}으로 열기", "--open")
+    verb("*", "compress", f"{ko}으로 압축하기", "--compress")
+    verb("Directory", "compress", f"{ko}으로 압축하기", "--compress")
 
     # '연결 프로그램'과 Windows '기본 앱' 목록에 나오게 등록한다.
     # Windows 10·11은 프로그램이 몰래 기본 앱을 바꾸지 못하게 막아 두었으므로(UserChoice 보호),
@@ -81,13 +83,13 @@ def context_menu(app):
     pid = f"{n}.Archive"
     cap = f"Software\\caretsoft\\{n}\\Capabilities"
     a = "Flags: uninsdeletekey"
-    lines.append(f'Root: HKCU; Subkey: "Software\\Classes\\{pid}"; ValueType: string; ValueName: ""; ValueData: "압축 파일 ({n})"; {a}')
+    lines.append(f'Root: HKCU; Subkey: "Software\\Classes\\{pid}"; ValueType: string; ValueName: ""; ValueData: "압축 파일 ({ko})"; {a}')
     lines.append(f'Root: HKCU; Subkey: "Software\\Classes\\{pid}\\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{exe},0"; {a}')
     lines.append(f'Root: HKCU; Subkey: "Software\\Classes\\{pid}\\shell\\open\\command"; ValueType: string; ValueName: ""; ValueData: """{exe}"" ""%1"""; {a}')
     app_key = f"Software\\Classes\\Applications\\{n}.exe"
-    lines.append(f'Root: HKCU; Subkey: "{app_key}"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "{n}"; {a}')
+    lines.append(f'Root: HKCU; Subkey: "{app_key}"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "{ko}"; {a}')
     lines.append(f'Root: HKCU; Subkey: "{app_key}\\shell\\open\\command"; ValueType: string; ValueName: ""; ValueData: """{exe}"" ""%1"""; {a}')
-    lines.append(f'Root: HKCU; Subkey: "{cap}"; ValueType: string; ValueName: "ApplicationName"; ValueData: "{n}"; {a}')
+    lines.append(f'Root: HKCU; Subkey: "{cap}"; ValueType: string; ValueName: "ApplicationName"; ValueData: "{ko} ({n})"; {a}')
     lines.append(f'Root: HKCU; Subkey: "{cap}"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "무료 압축 프로그램 (한글 깨짐 자동 해결)"; {a}')
     lines.append(f'Root: HKCU; Subkey: "Software\\caretsoft\\{n}"; Flags: uninsdeletekeyifempty')
     lines.append(f'Root: HKCU; Subkey: "Software\\RegisteredApplications"; ValueType: string; ValueName: "{n}"; ValueData: "{cap}"; Flags: uninsdeletevalue')
@@ -106,7 +108,7 @@ def context_menu(app):
     lines.append("end;")
     lines.append("")
     lines.append("[Registry]")
-    run_lines = [f'Filename: "ms-settings:defaultapps?registeredAppUser={n}"; Description: "{n}를 기본 압축 프로그램으로 설정하기 (Windows 설정이 열려요)"; Flags: shellexec postinstall nowait skipifsilent']
+    run_lines = [f'Filename: "ms-settings:defaultapps?registeredAppUser={n}"; Description: "{ko}을 기본 압축 프로그램으로 설정하기 (Windows 설정이 열려요)"; Flags: shellexec postinstall nowait skipifsilent']
     rpath = os.path.join(WORK, f"{n}_run.iss")
     os.makedirs(WORK, exist_ok=True)
     open(rpath, "w", encoding="utf-8-sig").write("\n".join(run_lines) + "\n")

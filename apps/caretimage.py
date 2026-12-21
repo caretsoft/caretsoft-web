@@ -29,7 +29,7 @@ import imgengine as E
 from caretui import C, FONT, FlatButton
 
 APP = "CaretImage"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 ICON = "banners/caretimage_icon.png"
 HELP_URL = "https://caretsoft.co.kr/image"
 SPEC = ui.AppSpec(APP, VERSION, "사진 한 번에 줄이기·바꾸기", ICON, sendto=True,
@@ -174,8 +174,7 @@ class App:
         self._style()
         self._vars()
         self.build()
-        r.minsize(self.P(1040), self.P(680))
-        r.geometry(f"{self.P(1180)}x{self.P(760)}")
+        ui.fit_window(r, self.P(1180), self.P(760), self.P(1040), self.P(680))
         r.protocol("WM_DELETE_WINDOW", self.close)
         r.after(100, self.poll)
         if not demo:
@@ -295,10 +294,12 @@ class App:
 
         foot = tk.Frame(r, bg=C["bg"])
         foot.grid(row=3, column=0, sticky="ew", padx=P(20), pady=(P(10), P(12)))
-        self.banner = ui.BannerBox(foot, self.remote, height=P(76))
-        self.banner.pack(side="left", anchor="w")
-        self.banner2 = ui.BannerBox(foot, self.remote, height=P(76), slot="side", min_parent=P(820))
-        self.banner2.pack(side="left", anchor="w", padx=(P(12), 0))
+        mid = tk.Frame(foot, bg=foot["bg"])  # 배너 두 개를 가운데로
+        mid.pack(anchor="center")
+        self.banner = ui.BannerBox(mid, self.remote, height=P(76), ref=foot)
+        self.banner.pack(side="left")
+        self.banner2 = ui.BannerBox(mid, self.remote, height=P(76), slot="side", min_parent=P(820), ref=foot)
+        self.banner2.pack(side="left", padx=(P(12), 0))
         self.status = tk.Label(r, text="", bg=C["bg"], fg=C["mute"], font=(FONT, 8), anchor="w")
 
     def render_topbar(self):
