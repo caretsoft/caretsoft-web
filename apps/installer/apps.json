@@ -48,6 +48,7 @@
     },
     {
       "name": "CaretZip",
+      "name_ko": "칼렛압축",
       "script": "caretzip.py",
       "icon": "caretzip.ico",
       "desc": "압축 풀기·압축하기",

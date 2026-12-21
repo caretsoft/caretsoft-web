@@ -28,12 +28,13 @@ import zipengine as Z
 from caretui import C, FONT, FlatButton
 
 APP = "CaretZip"
+APP_KO = "칼렛압축"
 VERSION = "1.0.3"
 ICON = "banners/caretzip_icon.png"
 HELP_URL = "https://caretsoft.co.kr/zip"
 SPEC = ui.AppSpec(APP, VERSION, "압축 풀기·압축하기", ICON, sendto=True,
                   tips=["압축파일을 창에 끌어다 놓으면 바로 풀 준비가 돼요.",
-                        "파일 오른쪽 클릭 → 'CaretZip: 여기에 풀기'로 창 없이 바로 풀 수도 있어요."],
+                        "파일 오른쪽 클릭 → '칼렛압축: 여기에 풀기'로 창 없이 바로 풀 수도 있어요."],
                   privacy="파일은 PC 밖으로 전송되지 않아요.")
 
 
@@ -132,7 +133,7 @@ def done_message(n_ok, n_fix):
 class App:
     def __init__(self, files=None, mode=None, demo=False):
         self.root = r = tk.Tk()
-        r.title(f"{APP}  ·  {ui.BRAND}")
+        r.title(f"{APP_KO} {APP}  ·  {ui.BRAND}")
         r.configure(bg=C["bg"])
         self.demo = demo
         self.k = ui.ui_scale(r)
@@ -201,7 +202,10 @@ class App:
         tk.Label(head, image=self._mark, bg=C["bg"]).pack(side="left")
         tt = tk.Frame(head, bg=C["bg"])
         tt.pack(side="left", padx=P(10))
-        tk.Label(tt, text=APP, bg=C["bg"], fg=C["text"], font=(FONT, 15, "bold")).pack(anchor="w")
+        nm = tk.Frame(tt, bg=C["bg"])
+        nm.pack(anchor="w")
+        tk.Label(nm, text=APP_KO, bg=C["bg"], fg=C["text"], font=(FONT, 15, "bold")).pack(side="left")
+        tk.Label(nm, text=APP, bg=C["bg"], fg=C["mute"], font=(FONT, 10)).pack(side="left", padx=(8, 0), pady=(6, 0))
         tk.Label(tt, text="압축 풀기 · 압축하기, 한글 파일명 깨짐은 알아서 바로잡아요", bg=C["bg"], fg=C["sub"],
                  font=(FONT, 9)).pack(anchor="w")
         FlatButton(head, text="설정", command=self.open_settings, font=(FONT, 9)).pack(side="right")
@@ -733,7 +737,7 @@ class App:
     # --- 설정 ---
     def open_settings(self):
         win = tk.Toplevel(self.root)
-        win.title(f"{APP} 설정")
+        win.title(f"{APP_KO} 설정")
         win.configure(bg=C["bg"])
         win.transient(self.root)
         win.resizable(False, False)
@@ -754,7 +758,7 @@ class App:
         drow = tk.Frame(f, bg=C["bg"])
         drow.pack(fill="x", pady=(14, 0))
         is_def = default_handler(".zip")
-        tk.Label(drow, text=("✔ ZIP 파일을 CaretZip으로 열고 있어요" if is_def else "압축 파일을 두 번 누르면 CaretZip으로 열리게 하기"),
+        tk.Label(drow, text=("✔ ZIP 파일을 칼렛압축으로 열고 있어요" if is_def else "압축 파일을 두 번 누르면 칼렛압축으로 열리게 하기"),
                  bg=C["bg"], fg=C["sub"], font=(FONT, 9)).pack(side="left")
         if not is_def:
             FlatButton(drow, text="기본 압축 프로그램으로 설정", command=open_default_apps, font=(FONT, 9)).pack(side="right")
@@ -829,7 +833,7 @@ class App:
 # ---------------------------------------------------------------------------
 def quick_extract(path, mode):
     root = tk.Tk()
-    root.title(APP)
+    root.title(APP_KO)
     root.configure(bg=C["bg"])
     root.resizable(False, False)
     k = ui.ui_scale(root)
@@ -945,9 +949,9 @@ def open_default_apps():
             break
         except OSError:
             continue
-    messagebox.showinfo(APP, "Windows 설정이 열려요.\n\nWindows 11: CaretZip 화면에서 .zip · .7z · .rar 등을 눌러 CaretZip을 고르세요.\n"
-                             "Windows 10: '파일 형식별 기본 앱 선택'에서 .zip 등을 CaretZip으로 바꾸세요.\n\n"
-                             "또는 압축 파일을 오른쪽 클릭 → 연결 프로그램 → 다른 앱 선택 → CaretZip → '항상'을 눌러도 돼요.")
+    messagebox.showinfo(APP, "Windows 설정이 열려요.\n\nWindows 11: 칼렛압축 화면에서 .zip · .7z · .rar 등을 눌러 칼렛압축을 고르세요.\n"
+                             "Windows 10: '파일 형식별 기본 앱 선택'에서 .zip 등을 칼렛압축으로 바꾸세요.\n\n"
+                             "또는 압축 파일을 오른쪽 클릭 → 연결 프로그램 → 다른 앱 선택 → 칼렛압축 → '항상'을 눌러도 돼요.")
 
 
 def selftest():
