@@ -114,7 +114,7 @@ def label(master, text, fg=None, size=9, bold=False, **kw):
 class App:
     def __init__(self, files=None, demo=False):
         self.root = r = tk.Tk()
-        r.title(f"{APP} {APP_KO}  ·  {ui.BRAND}")
+        r.title(f"{APP}  ·  {ui.BRAND}")
         r.configure(bg=C["bg"])
         self.demo = demo
         self.k = ui.ui_scale(r)
@@ -173,8 +173,7 @@ class App:
         nm = tk.Frame(tt, bg=C["bg"])  # 영문 이름 + 한글 이름
         nm.pack(anchor="w")
         tk.Label(nm, text=APP, bg=C["bg"], fg=C["text"], font=(FONT, 15, "bold")).pack(side="left")
-        tk.Label(nm, text=APP_KO, bg=C["bg"], fg=C["sub"], font=(FONT, 15, "bold")).pack(side="left", padx=(6, 0))
-        tk.Label(tt, text="PDF 합치기 · 나누기 · 줄이기 · 도장 넣기, 인터넷에 올리지 않고 내 PC에서", bg=C["bg"],
+        tk.Label(tt, text=f"{APP_KO} · PDF 합치기 · 나누기 · 줄이기 · 도장 넣기, 인터넷에 올리지 않고 내 PC에서", bg=C["bg"],
                  fg=C["sub"], font=(FONT, 9)).pack(anchor="w")
         FlatButton(head, text="설정", command=self.open_settings, font=(FONT, 9)).pack(side="right")
         FlatButton(head, text="사용법", command=lambda: webbrowser.open(HELP_URL), font=(FONT, 9)).pack(side="right", padx=P(6))
@@ -852,7 +851,7 @@ class App:
     # --- 설정 ---
     def open_settings(self):
         win = tk.Toplevel(self.root)
-        win.title(f"{APP} {APP_KO} 설정")
+        win.title(f"{APP} 설정")
         win.configure(bg=C["bg"])
         win.transient(self.root)
         win.resizable(False, False)

@@ -2,11 +2,11 @@
  * 사용: <a class="cta" data-dlmenu href="...">  */
 (function () {
   var APPS = [
-    ["capture", "CaretCapture 칼렛캡처", "화면 캡처 · 글자 복사 · GIF 녹화"],
-    ["image", "CaretImage 칼렛이미지", "사진 크기·용량 한 번에 줄이기"],
-    ["pdf", "CaretPDF 칼렛PDF", "PDF 합치기·나누기·줄이기"],
-    ["zip", "CaretZip 칼렛압축", "압축 풀기·압축하기, 한글 깨짐 해결"],
-    ["care", "CaretCare 칼렛케어", "PC 보안 점검·용량 정리"]
+    ["capture", "CaretCapture", "칼렛캡처 · 화면 캡처 · 글자 복사 · GIF 녹화"],
+    ["image", "CaretImage", "칼렛이미지 · 사진 크기·용량 한 번에 줄이기"],
+    ["pdf", "CaretPDF", "칼렛PDF · PDF 합치기·나누기·줄이기"],
+    ["zip", "CaretZip", "칼렛압축 · 압축 풀기·압축하기, 한글 깨짐 해결"],
+    ["care", "CaretCare", "칼렛케어 · PC 보안 점검·용량 정리"]
   ];
   var ua = navigator.userAgent || "";
   var plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";

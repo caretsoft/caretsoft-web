@@ -1165,7 +1165,7 @@ class Editor(tk.Toplevel):
         self.size = app.settings.get("size", "M")
         self.scale, self.offx, self.offy = 1.0, 0, 0
         self.points, self.start, self.entry = [], None, None
-        self.title(f"{APP} {APP_KO} 편집기")
+        self.title(f"{APP} 편집기")
         self.configure(bg=C["bg"])
         sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
         w, h = int(min(1360, max(1100, sw * 0.8))), int(min(860, sh * 0.82))
@@ -1686,7 +1686,7 @@ class SettingsWindow(tk.Toplevel):
         super().__init__(app.root)
         self.app = app
         s = app.settings
-        self.title(f"{APP} {APP_KO} 설정")
+        self.title(f"{APP} 설정")
         self.configure(bg=C["bg"])
         self.resizable(False, False)
         self.transient(app.root)
@@ -2200,7 +2200,7 @@ class App:
     def __init__(self, start_hidden=False, demo=False):
         self.root = tk.Tk()
         self.root.withdraw()
-        self.root.title(f"{APP} {APP_KO}")
+        self.root.title(APP)
         self.root.configure(bg=C["bg"])
         self.root.resizable(False, False)
         self.settings = load_settings()
@@ -2246,8 +2246,7 @@ class App:
         nm = tk.Frame(tt, bg=C["bg"])  # 영문 이름 + 한글 이름
         nm.pack(anchor="w")
         tk.Label(nm, text=APP, bg=C["bg"], fg=C["text"], font=(FONT_FAMILY, 13, "bold")).pack(side="left")
-        tk.Label(nm, text=APP_KO, bg=C["bg"], fg=C["sub"], font=(FONT_FAMILY, 13, "bold")).pack(side="left", padx=(6, 0))
-        tk.Label(tt, text=f"by {BRAND}", bg=C["bg"], fg=C["mute"], font=(FONT_FAMILY, 8)).pack(anchor="w")
+        tk.Label(tt, text=f"{APP_KO} · by {BRAND}", bg=C["bg"], fg=C["sub"], font=(FONT_FAMILY, 9)).pack(anchor="w")
         g = FlatButton(head, icon=ic.get("gear", 18, C["sub"]), bg=C["bg"], hover=C["surf"],
                        command=lambda: SettingsWindow(self), padx=6, pady=6)
         g.pack(side="right")
