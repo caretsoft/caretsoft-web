@@ -125,11 +125,12 @@ table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(-
 th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}th{background:#fafbf9;font-size:14px;color:var(--mute);font-weight:500}
 kbd{background:#fff;border:1px solid #cfd2cc;border-bottom-width:3px;border-radius:7px;padding:1px 8px;font-family:inherit;font-size:.9em}
 code{background:#eef0ec;border-radius:6px;padding:1px 6px;font-size:.9em}
-/* 블로그 목록: 핀터레스트(Masonry)형 카드 피드 — CSS 다단(columns), 카드가 쪼개지지 않게 break-inside:avoid */
+/* 블로그 목록: 카드 피드 — 행 우선 CSS 그리드(4/3/2/1열). 시각적 읽기 순서 = DOM 순서라 제휴 카드 자리 계산(aff.js: planFeed)이 그대로 맞는다.
+   (CSS 다단 columns 는 세로로 먼저 채워져 첫 줄에 제휴 카드가 나란히 붙는 문제가 있어 그리드로 바꿨다.) */
 .feed-note{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:13px;color:var(--mute);line-height:1.6}
 .feed-note[hidden]{display:none}.feed-note b{display:inline-block;font-size:12px;letter-spacing:.2px;color:var(--sub);margin-right:8px}.feed-note p{margin:0}
-.feed{columns:4;column-gap:20px;margin-top:22px}
-.pin{display:block;width:100%;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;margin:0 0 20px;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;color:var(--ink);text-decoration:none;line-height:1.55;transition:border-color .15s,box-shadow .15s,transform .15s}
+.feed{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row;gap:20px;align-items:start;margin-top:22px}
+.pin{display:block;width:100%;margin:0;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;color:var(--ink);text-decoration:none;line-height:1.55;transition:border-color .15s,box-shadow .15s,transform .15s}
 .pin:hover{border-color:var(--mint);box-shadow:0 12px 28px rgba(18,20,23,.09);transform:translateY(-2px)}
 .pin-img{display:block;background:#eef0ec;line-height:0}
 .pin-img img{display:block;width:100%;height:auto}
@@ -151,9 +152,9 @@ code{background:#eef0ec;border-radius:6px;padding:1px 6px;font-size:.9em}
 .aff-pin .pin-t{font-size:16px;line-height:1.45}
 .aff-pin .pin-d{-webkit-line-clamp:3;font-size:13px;color:#3f454e}
 .aff-pin .pin-go{display:block;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--mint-d)}
-@media(max-width:1099px){.feed{columns:3}}
-@media(max-width:767px){main.wide{padding:28px 16px 72px}.feed{columns:2;column-gap:12px;margin-top:16px}.pin{margin-bottom:12px;border-radius:14px}.pin-body{padding:11px 12px 13px}.pin-t{font-size:15px;margin-top:6px}.pin-d{font-size:12.5px;line-height:1.55}.pin-m{font-size:11.5px;margin-top:9px}.pin-chips{gap:4px}.pin-chips .chip{font-size:10.5px;padding:1px 7px}.aff-pin .pin-t{font-size:14px}.aff-pin .pin-d{font-size:12px}.aff-pin .pin-go{font-size:12.5px;margin-top:9px;padding-top:8px}}
-@media(max-width:359px){.feed{columns:1}}
+@media(max-width:1099px){.feed{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){main.wide{padding:28px 16px 72px}.feed{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.pin{border-radius:14px}.pin-body{padding:11px 12px 13px}.pin-t{font-size:15px;margin-top:6px}.pin-d{font-size:12.5px;line-height:1.55}.pin-m{font-size:11.5px;margin-top:9px}.pin-chips{gap:4px}.pin-chips .chip{font-size:10.5px;padding:1px 7px}.aff-pin .pin-t{font-size:14px}.aff-pin .pin-d{font-size:12px}.aff-pin .pin-go{font-size:12.5px;margin-top:9px;padding-top:8px}}
+@media(max-width:359px){.feed{grid-template-columns:minmax(0,1fr)}}
 .cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.cats a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px;color:var(--sub);text-decoration:none}
 .cats a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .empty{background:#fff;border:1px dashed var(--line);border-radius:16px;padding:40px;text-align:center;color:var(--mute)}
@@ -285,7 +286,7 @@ async function blogIndex(req, env) {
   const posts = CATS[c] ? all.filter((p) => p.category === c) : all;
   const cats = Object.entries(CATS).filter(([k]) => all.some((p) => p.category === k))
     .map(([k, v]) => `<a href="/blog/?c=${k}"${c === k ? ' class="on"' : ""}>${v}</a>`).join("");
-  // 카드 사이에 제휴 상품 카드를 섞어 넣는다(aff.js): 2·3개마다 1장, 대가성 문구는 feedNote 에 자동으로 채워진다.
+  // 카드 사이에 제휴 상품 카드를 섞어 넣는다(aff.js): 2·3개마다 1장, 행 우선 그리드에서 가로·세로로 붙지 않는 자리에 놓고, 대가성 문구는 feedNote 에 자동으로 채워진다.
   // 피드 하단에 따로 두던 slot=blog 제휴 섹션은 중복이라 없앴다(글 상세 페이지 하단 배너는 그대로).
   const feed = posts.length
     ? `<div class="feed-note" id="feedNote" hidden></div>
