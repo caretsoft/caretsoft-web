@@ -105,7 +105,7 @@ header{position:sticky;top:0;z-index:5;background:rgba(246,247,245,.94);backdrop
 header .in{max-width:1100px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
 header nav a{color:var(--sub);text-decoration:none;font-size:15px;margin-left:20px}
 header nav a.cta{background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;font-weight:700}
-main{max-width:760px;margin:0 auto;padding:44px 24px 100px}
+main{max-width:760px;margin:0 auto;padding:44px 24px 100px}main.wide{max-width:1100px}
 .crumb{font-size:14px;color:var(--mute)}.crumb a{color:var(--mute);text-decoration:none}
 h1{font-size:36px;line-height:1.3;margin:10px 0 0;letter-spacing:-1px;font-weight:900}
 .meta{color:var(--mute);font-size:14px;margin-top:12px}
@@ -125,9 +125,35 @@ table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(-
 th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}th{background:#fafbf9;font-size:14px;color:var(--mute);font-weight:500}
 kbd{background:#fff;border:1px solid #cfd2cc;border-bottom-width:3px;border-radius:7px;padding:1px 8px;font-family:inherit;font-size:.9em}
 code{background:#eef0ec;border-radius:6px;padding:1px 6px;font-size:.9em}
-.list{display:grid;gap:16px;margin-top:30px}
-.card{display:block;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;color:var(--ink);text-decoration:none}
-.card:hover{border-color:var(--mint)}.card small{color:var(--mint-d);font-weight:700}.card h2{font-size:21px;margin:6px 0 4px;line-height:1.4}.card p{margin:0;color:var(--sub);font-size:15px}
+/* 블로그 목록: 핀터레스트(Masonry)형 카드 피드 — CSS 다단(columns), 카드가 쪼개지지 않게 break-inside:avoid */
+.feed-note{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:13px;color:var(--mute);line-height:1.6}
+.feed-note[hidden]{display:none}.feed-note b{display:inline-block;font-size:12px;letter-spacing:.2px;color:var(--sub);margin-right:8px}.feed-note p{margin:0}
+.feed{columns:4;column-gap:20px;margin-top:22px}
+.pin{display:block;width:100%;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;margin:0 0 20px;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;color:var(--ink);text-decoration:none;line-height:1.55;transition:border-color .15s,box-shadow .15s,transform .15s}
+.pin:hover{border-color:var(--mint);box-shadow:0 12px 28px rgba(18,20,23,.09);transform:translateY(-2px)}
+.pin-img{display:block;background:#eef0ec;line-height:0}
+.pin-img img{display:block;width:100%;height:auto}
+.pin-body{display:block;padding:14px 16px 16px}
+.pin-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pin-chips .chip{display:inline-block;font-size:11.5px;font-weight:700;line-height:1.5;border-radius:999px;padding:1px 9px;background:var(--mint-l);color:var(--mint-d);white-space:nowrap}
+.pin-chips .chip.prog{background:#f1f3ef;color:var(--sub);font-weight:500}
+.pin-chips .chip.ad{background:var(--ink);color:#fff;letter-spacing:.3px}
+.pin-chips .chip.adpick{background:var(--warn);color:#7a5a00}
+.pin-chips .chip.prov{background:#fff;border:1px solid var(--line);color:var(--sub);font-weight:500}
+.pin-t{display:block;font-size:17px;line-height:1.42;letter-spacing:-.4px;font-weight:800;margin:8px 0 0}
+.pin-d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:6px 0 0;font-size:13.5px;line-height:1.62;color:var(--sub)}
+.pin-m{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:12px;font-size:12.5px;color:var(--mute)}
+/* 피드에 섞여 들어오는 제휴 상품 카드 (aff.js 가 /api/aff?slot=blog 상품으로 만든다) */
+.pin.aff-pin{border-style:dashed;border-color:#cdd4cb;background:linear-gradient(180deg,#fff 0%,#f9fbf8 100%)}
+.pin.aff-pin:hover{border-color:var(--mint)}
+.aff-pin .pin-img{display:grid;place-items:center;aspect-ratio:1/1;background:#f4f5f3;overflow:hidden}
+.aff-pin .pin-img img{width:100%;height:100%;object-fit:contain}
+.aff-pin .pin-t{font-size:16px;line-height:1.45}
+.aff-pin .pin-d{-webkit-line-clamp:3;font-size:13px;color:#3f454e}
+.aff-pin .pin-go{display:block;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--mint-d)}
+@media(max-width:1099px){.feed{columns:3}}
+@media(max-width:767px){main.wide{padding:28px 16px 72px}.feed{columns:2;column-gap:12px;margin-top:16px}.pin{margin-bottom:12px;border-radius:14px}.pin-body{padding:11px 12px 13px}.pin-t{font-size:15px;margin-top:6px}.pin-d{font-size:12.5px;line-height:1.55}.pin-m{font-size:11.5px;margin-top:9px}.pin-chips{gap:4px}.pin-chips .chip{font-size:10.5px;padding:1px 7px}.aff-pin .pin-t{font-size:14px}.aff-pin .pin-d{font-size:12px}.aff-pin .pin-go{font-size:12.5px;margin-top:9px;padding-top:8px}}
+@media(max-width:359px){.feed{columns:1}}
 .cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.cats a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px;color:var(--sub);text-decoration:none}
 .cats a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .empty{background:#fff;border:1px dashed var(--line);border-radius:16px;padding:40px;text-align:center;color:var(--mute)}
@@ -242,17 +268,32 @@ export async function blogRoute(req, env, ctx, path) {
   return blogPost(req, env, ctx, m[1]);
 }
 
+// 목록 카드 한 장: 썸네일(있을 때만, 비율 그대로) → 분류·프로그램 칩 → 제목 → 2줄 요약 → 날짜·조회수
+function pinCard(p) {
+  const img = p.image ? `<div class="pin-img"><img src="${esc(p.image)}" width="1200" height="630" alt="" loading="lazy" decoding="async"></div>` : "";
+  const prog = APPS[p.category] ? `<span class="chip prog">${esc(APPS[p.category][0])}</span>` : "";
+  const views = p.views == null ? "" : `<span class="pin-v">조회 ${Number(p.views).toLocaleString("ko-KR")}</span>`;
+  return `<a class="pin" href="/blog/${p.slug}/">${img}<div class="pin-body">
+<div class="pin-chips"><span class="chip">${esc(CATS[p.category] || "")}</span>${prog}</div>
+<h2 class="pin-t">${esc(p.title)}</h2><p class="pin-d">${esc(p.description)}</p>
+<div class="pin-m"><time datetime="${esc(p.published)}">${esc(String(p.published || "").replace(/-/g, "."))}</time>${views}</div></div></a>`;
+}
+
 async function blogIndex(req, env) {
   const c = new URL(req.url).searchParams.get("c");
   const all = env.DB ? await published(env) : [];
   const posts = CATS[c] ? all.filter((p) => p.category === c) : all;
   const cats = Object.entries(CATS).filter(([k]) => all.some((p) => p.category === k))
     .map(([k, v]) => `<a href="/blog/?c=${k}"${c === k ? ' class="on"' : ""}>${v}</a>`).join("");
-  const cards = posts.map((p) => `<a class="card" href="/blog/${p.slug}/"><small>${CATS[p.category] || ""} · ${p.published.replace(/-/g, ".")}</small><h2>${esc(p.title)}</h2><p>${esc(p.description)}</p></a>`).join("")
-    || `<div class="empty">첫 글을 준비하고 있어요. 그동안 <a href="/capture">캡처</a> · <a href="/image">이미지</a> · <a href="/pdf">PDF</a> 사용법을 먼저 보세요.</div>`;
-  const body = `<main><h1>칼렛소프트 블로그</h1><p class="lead">캡처, 사진, PDF, 택배 포장까지. PC 업무를 빨리 끝내는 방법을 씁니다.</p>
-<div class="cats"><a href="/blog/"${CATS[c] ? "" : ' class="on"'}>전체</a>${cats}</div><div class="list">${cards}</div>
-<div class="aff" data-slot="blog"></div>
+  // 카드 사이에 제휴 상품 카드를 섞어 넣는다(aff.js): 2·3개마다 1장, 대가성 문구는 feedNote 에 자동으로 채워진다.
+  // 피드 하단에 따로 두던 slot=blog 제휴 섹션은 중복이라 없앴다(글 상세 페이지 하단 배너는 그대로).
+  const feed = posts.length
+    ? `<div class="feed-note" id="feedNote" hidden></div>
+<div class="feed" id="blogFeed" data-aff-slot="blog" data-aff-every="2,3" data-aff-note="feedNote">${posts.map(pinCard).join("")}</div>`
+    : `<div class="empty">첫 글을 준비하고 있어요. 그동안 <a href="/capture">캡처</a> · <a href="/image">이미지</a> · <a href="/pdf">PDF</a> 사용법을 먼저 보세요.</div>`;
+  const body = `<main class="wide"><h1>칼렛소프트 블로그</h1><p class="lead">캡처, 사진, PDF, 택배 포장까지. PC 업무를 빨리 끝내는 방법을 씁니다.</p>
+<div class="cats"><a href="/blog/"${CATS[c] ? "" : ' class="on"'}>전체</a>${cats}</div>
+${feed}
 ${house("blog_list")}</main>`;
   return html(page({ title: "칼렛소프트 블로그 — PC 업무 꿀팁과 무료 프로그램 사용법",
     desc: "캡처, 사진 용량 줄이기, PDF 합치기, 택배박스 고르기까지. 칼렛소프트가 PC 업무를 빨리 끝내는 방법을 알려드려요.",
