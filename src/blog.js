@@ -330,11 +330,16 @@ export async function rssXml(env, origin) {
 
 // ---------------------------------------------------------------- 관리자
 // 관리자 '블로그' 탭 목록 (GET /admin/api/blog, /admin/api/bootstrap 공용)
+// 정렬: 발행된 글(발행일 최신순) → 예약 글 → 초안(최근 수정순). 초안이 맨 위로 오지 않는다.
 export async function blogListData(env) {
+  const today = kst();
   const items = (await env.DB.prepare(`SELECT id, slug, title, description, category, status, published, updated_day, views, author, updated,
       (SELECT COUNT(*) FROM blog_comments c WHERE c.post_slug = blog_posts.slug AND c.is_deleted = 0) AS comments
-    FROM blog_posts ORDER BY COALESCE(published,'9999') DESC, id DESC`).all()).results;
-  return { items, cats: CATS, today: kst() };
+    FROM blog_posts
+    ORDER BY CASE WHEN status='published' AND published<=? THEN 0 WHEN status='published' THEN 1 ELSE 2 END,
+      CASE WHEN status='published' THEN COALESCE(published,'0000-00-00') ELSE '' END DESC,
+      COALESCE(updated,0) DESC, id DESC`).bind(today).all()).results;
+  return { items, cats: CATS, today };
 }
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export async function blogAdmin(req, env, route, role, HttpError, json) {

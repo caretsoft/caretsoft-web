@@ -25,7 +25,7 @@ button,input,select,textarea{font:inherit}
 #login h1{font-size:20px;margin:18px 0 4px}
 #login p{color:var(--mute);margin:0 0 20px;font-size:14px}
 label{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px;font-weight:500}
-input[type=text],input[type=password],input[type=url],input[type=date],input[type=number],select,textarea{width:100%;border:1px solid #d5d8d2;border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);outline:none}
+input[type=text],input[type=password],input[type=url],input[type=date],input[type=number],input[type=search],select,textarea{width:100%;border:1px solid #d5d8d2;border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--mint);box-shadow:0 0 0 3px var(--mint-l)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:10px 18px;background:var(--ink);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
 .btn.p{background:var(--mint)}.btn.p:hover{background:var(--mint-d)}
@@ -38,6 +38,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--mint);box-shadow:0 0 
 header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 header .in{max-width:1180px;margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;gap:26px}
 header img{height:28px}
+header a.brand{display:inline-flex;align-items:center;flex:none;border-radius:8px;text-decoration:none}
+header a.brand:hover img{opacity:.78}
+header a.brand:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 header nav{display:flex;gap:4px}
 header nav a{padding:8px 14px;border-radius:9px;color:var(--sub);text-decoration:none;font-weight:500;cursor:pointer;white-space:nowrap;flex:none}
 header nav a.on{background:var(--mint-l);color:var(--mint-d)}
@@ -94,7 +97,20 @@ table.dt td,table.dt th{text-align:right;white-space:nowrap;font-variant-numeric
 .scroll{overflow:auto;max-height:520px}
 .insight{background:#fff;border:1px solid var(--line);border-left:5px solid var(--mint);border-radius:12px;padding:12px 18px;margin:14px 0;font-size:14px;line-height:1.9}
 .hbar{display:inline-block;height:8px;background:var(--mint);border-radius:4px;vertical-align:middle;margin-right:6px}
-.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:12px;font-size:14px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.toastwrap{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:20;pointer-events:none;max-width:calc(100vw - 32px)}
+.toast{background:var(--ink);color:#fff;padding:11px 20px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);pointer-events:auto}
+.spin.dk{border-color:#c3c8c0;border-right-color:transparent}
+.loading{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--mute);font-size:14px;padding:26px 0}
+.flabel{display:block;font-size:13px;color:var(--sub);font-weight:500;margin:0}
+.listbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.listbar input[type=search]{flex:1 1 200px;min-width:160px;width:auto}
+.listbar select{width:auto;min-width:120px;max-width:100%}
+.restore{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--warn);border-radius:12px;padding:10px 14px;font-size:14px;margin-top:12px}
+.pvbox blockquote{margin:14px 0;padding:6px 14px;border-left:4px solid var(--mint);background:#f7f9f7;border-radius:0 10px 10px 0}
+.pvbox pre{background:#1b1d23;color:#e9ecef;border-radius:10px;padding:12px 14px;overflow:auto;font-size:13px;line-height:1.6}
+.pvbox code{background:#eef0ec;border-radius:5px;padding:1px 5px;font-size:.92em}.pvbox pre code{background:none;padding:0;color:inherit}
+.pvbox table{font-size:14px;margin:12px 0}.pvbox .ins{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;margin:14px 0;background:#fafbf9;font-size:14px}
+.pvbox .tok{display:inline-block;background:var(--warn);color:#8a5a00;border-radius:6px;padding:0 6px;font-size:13px}
 svg text{font-family:inherit}
 @media(max-width:900px){.k4,.k5{grid-template-columns:1fr 1fr}.k2,.banner-card{grid-template-columns:1fr}.r3,.r4{grid-template-columns:1fr 1fr}header nav a{padding:8px 8px}}
 
@@ -147,12 +163,12 @@ th,td{padding:7px 5px}
 
 <div id="app" class="hide">
 <header><div class="in">
-<img src="/brand/caretsoft_wordmark.svg" alt="caretsoft">
+<a class="brand" href="/" aria-label="칼렛소프트 홈으로" title="홈으로"><img src="/brand/caretsoft_wordmark.svg" alt="caretsoft"></a>
 <nav>
 <a data-tab="dash" class="on">대시보드</a>
 <a data-tab="ana">분석</a>
 <a data-tab="banners">배너</a>
-<a data-tab="blog">블로그</a>
+<a data-tab="blog">블로그 <span class="pill on hide" id="cmBadge" style="padding:0 7px;font-size:11px;margin-left:2px"></span></a>
 <a data-tab="aff">쿠팡 상품</a>
 <a data-tab="versions">버전 · 공지</a>
 <a data-tab="inq">문의 <span class="pill on hide" id="inqBadge"></span></a>
@@ -194,6 +210,7 @@ th,td{padding:7px 5px}
 <span id="anaRange" style="display:flex;gap:6px"></span>
 <span class="muted" id="anaAsof" style="margin-left:auto"></span></div>
 <p class="sub" style="margin-top:6px">방문·다운로드는 쿠키·IP 없이 하루마다 바뀌는 익명 값으로, 설치 사용자는 프로그램의 무작위 설치 번호로 셉니다. 방문 기록은 이번 업데이트부터 쌓여요.</p>
+<div class="loading hide" id="anaLoading" role="status"><span class="spin dk" aria-hidden="true"></span> 분석 데이터를 불러오는 중…</div>
 <div class="grid k5" id="anaKpi"></div>
 <div class="insight" id="anaInsight"></div>
 <div class="card"><h3>일자별 흐름 <span class="muted">방문자 · 다운로드 · 첫 실행</span></h3><div class="legend" id="anaLegend"></div><div id="anaChart"></div></div>
@@ -226,8 +243,8 @@ th,td{padding:7px 5px}
 <!-- 블로그 -->
 <section data-page="blog" class="hide">
 <div id="blogListView">
-<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">블로그</h2><a class="btn g sm" href="/blog/" target="_blank">블로그 열기 ↗</a><button class="btn p" id="bNew" style="margin-left:auto">＋ 새 글 쓰기</button></div>
-<p class="sub" style="margin-top:6px">caretsoft.co.kr/blog 에 올라가는 글이에요. 발행하면 바로 사이트·사이트맵·RSS에 들어가고, 3시간 안에 네이버·빙에 자동으로 알려요. 발행일을 앞으로 잡으면 그날 아침에 공개돼요.</p>
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">블로그</h2><span class="pill on hide" id="cmNewBadge" style="cursor:pointer" title="댓글로 이동"></span><a class="btn g sm" href="/blog/" target="_blank">블로그 열기 ↗</a><button class="btn p" id="bNew" style="margin-left:auto">＋ 새 글 쓰기</button></div>
+<p class="sub" style="margin-top:6px">caretsoft.co.kr/blog 에 올라가는 글이에요. 발행하면 바로 사이트·사이트맵·RSS에 들어가고, 3시간 안에 네이버·빙에 자동으로 알려요. 발행일을 앞으로 잡으면 그날 0시(한국 시간)부터 공개돼요.</p>
 <div class="card hide" id="digestCard" style="margin-bottom:14px">
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">오늘 마감 요약</h3><span class="muted" id="digestDay"></span><span class="muted" style="margin-left:auto">건수만 표시 · 개인정보 없음</span></div>
 <div class="grid k5" id="digestKpi" style="margin-top:10px"></div>
@@ -241,27 +258,37 @@ th,td{padding:7px 5px}
 · '국내 1위'는 칼렛스토어·리펄프테이프에만. 출시 전 프로그램(압축·3D 등)은 쓰지 않기<br>
 · 경쟁 프로그램 깎아내리기·남의 그림 쓰기·개인정보 노출 금지 · 쿠팡 링크는 샘 확인 후
 </div></details>
-<div class="card"><div id="blogList"></div></div>
-<div class="card" style="margin-top:14px">
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">블로그 댓글</h3><span class="muted" id="cmAdminCount"></span><button class="btn g sm" id="cmAdminReload" style="margin-left:auto">새로고침</button></div>
-<p class="muted" style="margin:6px 0 10px">최근 댓글이에요. 지우면 블로그에서 바로 안 보여요.</p>
+<div class="card">
+<div class="listbar" id="blogTools">
+<input type="search" id="blogSearch" placeholder="제목·주소(slug) 검색" aria-label="블로그 글 검색" autocomplete="off">
+<select id="blogCatFilter" aria-label="분류 필터"><option value="">분류 전체</option></select>
+<div id="blogStFilter" role="group" aria-label="상태 필터" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+<span class="muted" id="blogCount" style="margin-left:auto"></span>
+</div>
+<div id="blogList"></div>
+</div>
+<div class="card" style="margin-top:14px" id="cmCard">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">블로그 댓글</h3><span class="muted" id="cmAdminCount"></span><span class="pill on hide" id="cmNewPill"></span><button class="btn g sm hide" id="cmSeenBtn">모두 확인</button><button class="btn g sm" id="cmAdminReload" style="margin-left:auto">새로고침</button></div>
+<p class="muted" style="margin:6px 0 10px">최근 댓글이에요. 지우면 블로그에서 바로 안 보여요. <span id="cmSeenInfo"></span></p>
+<div class="listbar"><select id="cmPostFilter" aria-label="글별 댓글 필터"><option value="">글 전체</option></select></div>
 <div class="scroll" id="cmAdminList"><div class="empty">불러오는 중…</div></div>
 </div>
 </div>
 <div id="blogEditView" class="hide">
-<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="btn g sm" id="bBack">← 목록</button><h2 style="margin:0" id="bHead">새 글</h2><span class="pill" id="bState"></span><span class="pill hide" id="bDirty" style="background:#fff4d6;color:#8a5a00">저장하지 않은 변경</span>
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="btn g sm" id="bBack">← 목록</button><h2 style="margin:0" id="bHead">새 글</h2><span class="pill" id="bState"></span><span class="pill hide" id="bDirty" style="background:#fff4d6;color:#8a5a00">저장하지 않은 변경</span><span class="muted" id="bAuto"></span>
 <span style="margin-left:auto;display:flex;gap:8px"><a class="btn g sm hide" id="bPreviewLink" target="_blank">미리보기 페이지 ↗</a><button class="btn r sm hide" id="bDel">삭제</button></span></div>
+<div class="restore hide" id="bRestore" role="status"><span id="bRestoreText"></span><span style="margin-left:auto;display:flex;gap:6px"><button class="btn p sm" id="bRestoreYes">복구</button><button class="btn g sm" id="bRestoreNo">버리기</button></span></div>
 <div class="card" style="margin-top:12px">
 <div class="row r2">
-<div><label>제목 <span class="cnt" id="cTitle"></span></label><input type="text" id="bTitle" maxlength="60" placeholder="PDF 합치기 무료로, 인터넷에 안 올리고 하는 법"></div>
-<div class="row r3"><div><label>분류</label><select id="bCat"></select></div><div><label>주소 (slug)</label><input type="text" id="bSlug" placeholder="pdf-merge-free"></div><div><label>발행일</label><input type="date" id="bDate"></div></div>
+<div><label for="bTitle">제목 <span class="cnt" id="cTitle"></span></label><input type="text" id="bTitle" maxlength="60" placeholder="PDF 합치기 무료로, 인터넷에 안 올리고 하는 법"></div>
+<div class="row r3"><div><label for="bCat">분류</label><select id="bCat"></select></div><div><label for="bSlug">주소 (slug)</label><input type="text" id="bSlug" placeholder="pdf-merge-free"></div><div><label for="bDate">발행일</label><input type="date" id="bDate"></div></div>
 </div>
 <div class="row r2">
-<div><label>요약 · 검색 결과 설명 <span class="cnt" id="cDesc"></span></label><input type="text" id="bDesc" maxlength="160" placeholder="계약서 PDF 여러 개를 한 파일로. 업로드 없이 내 PC에서 30초면 끝나요."></div>
-<div><label>검색 키워드 (쉼표로, 200자까지) <span class="cnt" id="cKw"></span></label><input type="text" id="bKw" maxlength="200" placeholder="PDF 합치기, PDF 합치기 무료, PDF 병합"></div>
+<div><label for="bDesc">요약 · 검색 결과 설명 <span class="cnt" id="cDesc"></span></label><input type="text" id="bDesc" maxlength="160" placeholder="계약서 PDF 여러 개를 한 파일로. 업로드 없이 내 PC에서 30초면 끝나요."></div>
+<div><label for="bKw">검색 키워드 (쉼표로, 200자까지) <span class="cnt" id="cKw"></span></label><input type="text" id="bKw" maxlength="200" placeholder="PDF 합치기, PDF 합치기 무료, PDF 병합"></div>
 </div>
 <div class="row r3" style="align-items:end">
-<div><label>대표 이미지 (공유 미리보기 1200×630, 선택)</label><input type="text" id="bImg" readonly placeholder="없으면 사이트 기본 그림"></div>
+<div><label for="bImg">대표 이미지 (공유 미리보기 1200×630, 선택)</label><input type="text" id="bImg" readonly placeholder="없으면 사이트 기본 그림"></div>
 <div><label class="btn g" style="margin:0;cursor:pointer">대표 이미지 올리기<input type="file" id="bImgFile" accept="image/png,image/jpeg,image/webp" class="hide"></label></div>
 <div><img id="bImgPrev" alt="" style="height:52px;border-radius:6px;visibility:hidden"></div>
 </div>
@@ -272,8 +299,8 @@ th,td{padding:7px 5px}
 <button class="btn g sm" data-ins="[[box]]">📦 박스 계산기</button><button class="btn g sm" data-ins="[[tip:**팁** 내용]]">💡 팁 상자</button><button class="btn g sm" data-ins="## 소제목">H 소제목</button>
 <button class="btn g sm" data-ins="| 항목 | 내용 |\n|---|---|\n| | |">표</button><span class="muted" style="align-self:center">키보드 키는 &lt;kbd&gt;Ctrl&lt;/kbd&gt;</span>
 </div>
-<div class="editor"><div><label>본문 (마크다운) <span class="cnt" id="cBody"></span></label><textarea id="bBody" placeholder="도입 2~3문장 → [[download:pdf]] → ## 방법 → 1. 2. 3. → ## 자주 묻는 질문 → 마무리"></textarea></div>
-<div><label>미리보기</label><div class="pvbox" id="bPv"></div></div></div>
+<div class="editor"><div><label for="bBody">본문 (마크다운) <span class="cnt" id="cBody"></span></label><textarea id="bBody" placeholder="도입 2~3문장 → [[download:pdf]] → ## 방법 → 1. 2. 3. → ## 자주 묻는 질문 → 마무리"></textarea></div>
+<div><div style="display:flex;align-items:center;gap:8px"><span class="flabel" id="bPvLbl" style="margin:12px 0 5px">미리보기</span><button class="btn g sm" id="bPvSrv" type="button" style="margin-left:auto;margin-top:7px" title="서버 변환 결과와 똑같이 맞는지 확인">서버 결과로 확인</button></div><div class="pvbox" id="bPv" aria-labelledby="bPvLbl"></div></div></div>
 <div class="bar"><button class="btn g" id="bDraft">임시 저장</button><button class="btn p" id="bPub">발행</button><span class="sub" style="margin:0" id="bHint">임시 저장한 글은 사이트에 보이지 않아요.</span></div>
 </div>
 </section>
@@ -338,6 +365,7 @@ th,td{padding:7px 5px}
 </section>
 </main>
 </div>
+<div class="toastwrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
 
 <script>
 const $ = (s, el = document) => el.querySelector(s);
@@ -360,8 +388,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const fmt = (n) => Number(n || 0).toLocaleString("ko-KR");
 
 function toast(t) {
-  const d = document.createElement("div"); d.className = "toast"; d.textContent = t;
-  document.body.appendChild(d); setTimeout(() => d.remove(), 2600);
+  const w = $("#toastWrap"), d = document.createElement("div"); d.className = "toast"; d.textContent = t;
+  (w || document.body).appendChild(d); setTimeout(() => d.remove(), 2600);
 }
 
 async function api(path, opt = {}) {
@@ -957,7 +985,10 @@ function group(rows, key, val = (r) => r.n) {
 async function loadAna() {
   $("#anaRange").innerHTML = [7, 30, 90].map((d) => `<button class="btn ${ANA_DAYS === d ? "p" : "g"} sm" data-d="${d}">${d}일</button>`).join("");
   $$("#anaRange button").forEach((b) => b.onclick = () => { ANA_DAYS = +b.dataset.d; loadAna(); });
-  try { ANA = await api("analytics?days=" + ANA_DAYS); } catch (e) { toast(e.message); return; }
+  const loadEl = $("#anaLoading"); loadEl.classList.remove("hide");
+  $("#anaKpi").innerHTML = ""; $("#anaInsight").classList.add("hide");
+  try { ANA = await api("analytics?days=" + ANA_DAYS); } catch (e) { loadEl.classList.add("hide"); toast(e.message); return; }
+  loadEl.classList.add("hide");
   const A = ANA, by = (arr, day, app) => arr.filter((r) => r.day === day && (!app || r.app === app)).reduce((s, r) => s + (r.n ?? 0), 0);
   $("#anaAsof").textContent = `${A.days[0]} ~ ${A.today}`;
   const tot = (arr, f = () => true, k = "n") => arr.filter(f).reduce((s, r) => s + (r[k] || 0), 0);
@@ -981,6 +1012,7 @@ async function loadAna() {
   if (dlSrc.length) tips.push(`다운로드가 가장 많이 나온 곳은 '${dlSrc[0].k}'(${pct(dlSrc[0].n, dl)})예요.`);
   if (A.pvRefs.length) tips.push(`밖에서 가장 많이 들어온 곳은 ${A.pvRefs[0].ref}(방문자 ${fmt(A.pvRefs[0].uv)})예요.`);
   $("#anaInsight").innerHTML = tips.length ? tips.map((x) => "· " + esc(x)).join("<br>") : "아직 판단할 만큼 데이터가 쌓이지 않았어요. 며칠 뒤에 다시 보세요.";
+  $("#anaInsight").classList.remove("hide");
   // 차트
   const SER = [["방문자", "#4263eb", (d) => tot(A.pv.filter((r) => r.day === d), undefined, "uv")], ["다운로드", "#12b886", (d) => by(A.dl, d)], ["첫 실행", "#f03e3e", (d) => by(A.inst, d)]];
   $("#anaLegend").innerHTML = SER.map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("");
@@ -1016,7 +1048,8 @@ async function loadAna() {
 }
 async function loadAnaUsers() {
   const app = $("#anaUApp").value;
-  try { ANA_USERS = (await api(`analytics/users?days=${ANA_DAYS}${app ? "&app=" + app : ""}`)).users; } catch (e) { toast(e.message); return; }
+  $("#anaUsers").innerHTML = `<div class="loading"><span class="spin dk" aria-hidden="true"></span> 설치 사용자를 불러오는 중…</div>`;
+  try { ANA_USERS = (await api(`analytics/users?days=${ANA_DAYS}${app ? "&app=" + app : ""}`)).users; } catch (e) { $("#anaUsers").innerHTML = `<div class="empty">${esc(e.message)}</div>`; toast(e.message); return; }
   const evs = (o) => Object.entries(o).map(([k, v]) => `${EV_LABEL[k] || k} ${v}`).join(" · ");
   $("#anaUsers").innerHTML = ANA_USERS.length ? `<table class="dt"><tr><th>설치 번호</th><th>프로그램</th><th>첫 실행</th><th>마지막</th><th>사용일 수</th><th>버전</th><th>Windows</th><th>국가·언어</th><th style="text-align:left">기능 (쓴 날 수)</th></tr>${ANA_USERS.map((u) => `<tr><td><code>${esc(u.id)}</code></td><td>${SHORT(u.app)}</td><td>${u.installed || u.first}</td><td>${u.last}</td><td>${fmt(u.days)}</td><td>${esc(u.ver)}</td><td>${esc(u.os)}</td><td>${esc(u.country)} ${esc(u.lang)}</td><td style="text-align:left">${esc(evs(u.evs)) || '<span class="muted">-</span>'}</td></tr>`).join("")}</table><p class="muted">${fmt(ANA_USERS.length)}명 (최근 사용 순, 최대 1,000명)</p>` : `<div class="empty">이 기간에 프로그램을 켠 사용자가 없어요.</div>`;
 }
@@ -1026,9 +1059,13 @@ $("#anaUCsv").onclick = () => csv(`caretsoft_users_${ANA_DAYS}d.csv`, ["설치�
 
 // --- 블로그 ---
 let BLOG = { items: [], cats: {} }, BEDIT = null, pvTimer = null;
+let BLOG_Q = "", BLOG_CAT = "", BLOG_ST = "";
+function blogStatusKey(x) { if (x.status !== "published") return "draft"; return x.published > BLOG.today ? "scheduled" : "published"; }
 function applyBlog(d) {
   BLOG = d;
   $("#bCat").innerHTML = Object.entries(BLOG.cats).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+  const cf = $("#blogCatFilter");
+  if (cf) { cf.innerHTML = `<option value="">분류 전체</option>` + Object.entries(BLOG.cats).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join(""); cf.value = BLOG_CAT; }
 }
 async function loadBlog() {
   // 목록·댓글·마감 요약을 한 번에 병렬로
@@ -1042,14 +1079,25 @@ function blogState(x) {
 }
 function renderBlogList() {
   $("#blogListView").classList.remove("hide"); $("#blogEditView").classList.add("hide");
-  $("#blogList").innerHTML = BLOG.items.length ? `<table><tr><th>제목</th><th>분류</th><th>상태</th><th>발행일</th><th style="text-align:right"><span title="누적 열람 수(봇 포함 가능). 분석 탭의 '블로그 조회'는 봇을 걸러 낸 숫자라 다를 수 있어요">조회 ⓘ</span></th><th></th></tr>` +
-    BLOG.items.map((x) => { const [s, c] = blogState(x); return `<tr><td><b>${esc(x.title)}</b><div class="muted">/blog/${esc(x.slug)}/${x.author === "blog" ? " · 피클" : ""}${x.comments ? ` · 댓글 ${fmt(x.comments)}` : ""}</div></td>
+  // 상태 필터 버튼 (발행·예약·초안)
+  const STF = [["", "전체"], ["published", "발행"], ["scheduled", "예약"], ["draft", "초안"]];
+  $("#blogStFilter").innerHTML = STF.map(([k, v]) => `<button type="button" class="btn ${BLOG_ST === k ? "p" : "g"} sm" data-bst="${k}" aria-pressed="${BLOG_ST === k}">${v}</button>`).join("");
+  $$("#blogStFilter button").forEach((b) => b.onclick = () => { BLOG_ST = b.dataset.bst; renderBlogList(); });
+  const q = BLOG_Q.trim().toLowerCase();
+  const list = BLOG.items.filter((x) => (!BLOG_CAT || x.category === BLOG_CAT) && (!BLOG_ST || blogStatusKey(x) === BLOG_ST)
+    && (!q || String(x.title || "").toLowerCase().includes(q) || String(x.slug || "").toLowerCase().includes(q)));
+  const filtered = BLOG_Q.trim() || BLOG_CAT || BLOG_ST;
+  $("#blogCount").textContent = BLOG.items.length ? `${filtered ? fmt(list.length) + " / " : ""}${fmt(BLOG.items.length)}편` : "";
+  $("#blogList").innerHTML = list.length ? `<table><tr><th>제목</th><th>분류</th><th>상태</th><th>발행일</th><th style="text-align:right"><span title="누적 열람 수(봇 포함 가능). 분석 탭의 '블로그 조회'는 봇을 걸러 낸 숫자라 다를 수 있어요">조회 ⓘ</span></th><th></th></tr>` +
+    list.map((x) => { const [s, c] = blogState(x); return `<tr><td><b>${esc(x.title)}</b><div class="muted">/blog/${esc(x.slug)}/${x.author === "blog" ? " · 피클" : ""}${x.comments ? ` · 댓글 ${fmt(x.comments)}` : ""}</div></td>
 <td>${esc(BLOG.cats[x.category] || x.category)}</td><td><span class="pill ${c}">${s}</span></td><td>${x.published || "-"}${x.updated_day ? `<div class="muted">수정 ${x.updated_day}</div>` : ""}</td>
 <td class="n">${fmt(x.views)}</td><td style="text-align:right;white-space:nowrap">${c === "on" ? `<a class="btn g sm" href="/blog/${esc(x.slug)}/" target="_blank">보기</a> ` : ""}<button class="btn g sm" data-bedit="${x.id}">고치기</button></td></tr>`; }).join("") +
     `</table><p class="muted" style="margin:8px 0 0">조회 ⓘ = 이 글을 연 누적 횟수예요(봇 포함 가능). 분석 탭의 '블로그 조회'는 봇을 걸러 낸 방문자 기준이라 숫자가 다를 수 있어요.</p>`
-    : `<div class="empty">아직 글이 없어요. 오른쪽 위 [새 글 쓰기]로 시작하세요.</div>`;
+    : (BLOG.items.length ? `<div class="empty">조건에 맞는 글이 없어요. 검색어나 필터를 바꿔 보세요.</div>` : `<div class="empty">아직 글이 없어요. 오른쪽 위 [새 글 쓰기]로 시작하세요.</div>`);
   $$("#blogList [data-bedit]").forEach((b) => b.onclick = () => openBlog(+b.dataset.bedit));
 }
+$("#blogSearch").oninput = () => { BLOG_Q = $("#blogSearch").value; renderBlogList(); };
+$("#blogCatFilter").onchange = () => { BLOG_CAT = $("#blogCatFilter").value; renderBlogList(); };
 // 오늘 마감 요약 (GET /admin/api/digest — 건수만 오고 개인정보는 없어요)
 function applyDigest(dg) {
   if (!dg || !dg.day) { $("#digestCard").classList.add("hide"); return; }
@@ -1069,22 +1117,48 @@ function applyDigest(dg) {
 async function loadDigest() {
   try { applyDigest(await api("digest")); } catch { $("#digestCard").classList.add("hide"); }
 }
-let BLOG_CM = [];
+let BLOG_CM = [], CM_POST = "", CM_SEEN = 0;
+try { CM_SEEN = Number(localStorage.getItem("cs_cm_seen") || 0) || 0; } catch {}
+function cmUnseen() { return BLOG_CM.filter((x) => Number(x.created_at || 0) > CM_SEEN); }
+function renderCmBadge() {
+  const n = cmUnseen().length;
+  const set = (sel, txt) => { const el = $(sel); if (!el) return; el.textContent = txt; el.classList.toggle("hide", !n); };
+  set("#cmBadge", String(n)); set("#cmNewBadge", `새 댓글 ${n}`); set("#cmNewPill", `미확인 ${n}`);
+  const btn = $("#cmSeenBtn"); if (btn) btn.classList.toggle("hide", !n);
+  const info = $("#cmSeenInfo"); if (info) info.textContent = CM_SEEN ? `· 마지막 확인: ${new Date(CM_SEEN).toLocaleString("ko-KR")}` : "· 아직 확인한 적 없음";
+}
+function markCommentsSeen() {
+  CM_SEEN = Date.now();
+  try { localStorage.setItem("cs_cm_seen", String(CM_SEEN)); } catch {}
+  renderCmBadge(); toast("새 댓글을 확인 처리했어요.");
+}
+$("#cmSeenBtn").onclick = markCommentsSeen;
+$("#cmNewBadge").onclick = () => $("#cmCard").scrollIntoView({ behavior: "smooth", block: "start" });
+$("#cmPostFilter").onchange = () => { CM_POST = $("#cmPostFilter").value; applyComments(BLOG_CM); };
 function applyComments(items) {
   BLOG_CM = items || [];
-  $("#cmAdminCount").textContent = BLOG_CM.length ? `· ${fmt(BLOG_CM.length)}개` : "";
+  // 글별 필터 선택지 (댓글이 있는 글만, 쓴 글 제목·개수 표시)
+  const posts = new Map();
+  for (const x of BLOG_CM) { const k = x.post_slug; if (!posts.has(k)) posts.set(k, { slug: k, title: x.post_title || k, n: 0 }); posts.get(k).n++; }
+  if (CM_POST && !posts.has(CM_POST)) CM_POST = "";
+  const pf = $("#cmPostFilter");
+  pf.innerHTML = `<option value="">글 전체 (${fmt(BLOG_CM.length)})</option>` + [...posts.values()].map((p) => `<option value="${esc(p.slug)}">${esc(p.title)} (${fmt(p.n)})</option>`).join("");
+  pf.value = CM_POST;
+  const list = CM_POST ? BLOG_CM.filter((x) => x.post_slug === CM_POST) : BLOG_CM;
+  $("#cmAdminCount").textContent = BLOG_CM.length ? `· ${CM_POST ? `${fmt(list.length)} / ` : ""}${fmt(BLOG_CM.length)}개` : "";
   // author·content는 서버에서 HTML 이스케이프돼 온다. 글 제목(post_title)은 여기서 이스케이프한다.
-  $("#cmAdminList").innerHTML = BLOG_CM.length ? `<table><tr><th>글</th><th>댓글</th><th>작성</th><th></th></tr>` +
-    BLOG_CM.map((x) => `<tr><td style="white-space:nowrap"><a href="/blog/${esc(x.post_slug)}/" target="_blank">${esc(x.post_title || x.post_slug)}</a></td>` +
+  $("#cmAdminList").innerHTML = list.length ? `<table><tr><th>글</th><th>댓글</th><th>작성</th><th></th></tr>` +
+    list.map((x) => `<tr><td style="white-space:nowrap"><a href="/blog/${esc(x.post_slug)}/" target="_blank">${esc(x.post_title || x.post_slug)}</a></td>` +
       `<td style="white-space:pre-wrap"><b>${x.author}</b> ${x.content}</td>` +
       `<td class="muted" style="white-space:nowrap">${new Date(x.created_at).toLocaleString("ko-KR")}</td>` +
       `<td style="text-align:right;white-space:nowrap"><button class="btn r sm" data-cmdel="${Number(x.id)}">삭제</button></td></tr>`).join("") + `</table>`
-    : `<div class="empty">아직 댓글이 없어요.</div>`;
+    : `<div class="empty">${BLOG_CM.length ? "이 글에는 댓글이 없어요." : "아직 댓글이 없어요."}</div>`;
   $$("#cmAdminList [data-cmdel]").forEach((b) => b.onclick = async () => {
     if (!confirm("이 댓글을 지울까요?")) return;
     try { await api("blog/comments?id=" + Number(b.dataset.cmdel), { method: "DELETE" }); toast("댓글을 지웠어요."); loadBlogComments(); }
     catch (e) { alert(e.message); }
   });
+  renderCmBadge();
 }
 async function loadBlogComments() {
   try { applyComments((await api("blog/comments")).items || []); }
@@ -1111,9 +1185,127 @@ function confirmLeaveBlogEdit() {
   return confirm("저장하지 않은 내용이 있어요. 저장하지 않고 나갈까요?");
 }
 window.addEventListener("beforeunload", (e) => { if (isBlogDirty()) { e.preventDefault(); e.returnValue = ""; return ""; } });
-function schedulePv() { clearTimeout(pvTimer); pvTimer = setTimeout(async () => {
-  try { $("#bPv").innerHTML = (await api("blog/preview", { method: "POST", body: JSON.stringify({ body: $("#bBody").value }) })).html || '<p class="muted">본문을 쓰면 여기에 보여요.</p>'; } catch {}
-}, 400); }
+// --- 편집기 미리보기: 서버 왕복 없이 브라우저에서 바로 렌더(src/blog.js의 markdown()과 같은 규칙) ---
+const BLOG_APPS = {
+  capture: ["CaretCapture", "칼렛캡처 · 무료 화면 캡처"], image: ["CaretImage", "칼렛이미지 · 사진 크기·용량 한 번에"],
+  pdf: ["CaretPDF", "칼렛PDF · 내 PC에서 PDF 편집"], zip: ["CaretZip", "칼렛압축 · 압축 풀기·압축하기, 한글 깨짐 해결"],
+  care: ["CaretCare", "칼렛케어 · PC 보안 점검·용량 정리"], view: ["CaretView", "칼렛뷰 · 광고 없는 사진 뷰어·편집·인쇄"],
+};
+const BLOG_DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+function mdSafeUrl(u) { u = String(u || "").trim(); return /^(https?:\/\/|\/(?!\/)|#)/i.test(u) ? u.replace(/"/g, "%22") : "#"; }
+function mdInline(s) {
+  const codes = [];
+  s = String(s ?? "").replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
+  s = esc(s);
+  s = s.replace(/&lt;kbd&gt;(.+?)&lt;\/kbd&gt;/g, "<kbd>$1</kbd>");
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, a, u) => `<img src="${mdSafeUrl(u.replace(/&amp;/g, "&"))}" alt="${a}" loading="lazy">`);
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => `<a href="${mdSafeUrl(u.replace(/&amp;/g, "&")).replace(/&/g, "&amp;")}" target="_blank" rel="noopener">${t}</a>`);
+  s = s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>");
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[+i])}</code>`);
+}
+function mdShortcode(name, arg) {
+  if (name === "download" && BLOG_APPS[arg]) return `<div class="dl"><div><b>${BLOG_APPS[arg][0]}</b> · ${BLOG_APPS[arg][1]}<br><small>윈도우 10·11 · 개인·기업 모두 무료 · 회원가입 없음</small></div><span class="btn" aria-hidden="true">무료 다운로드</span></div>`;
+  if (name === "guide" && BLOG_APPS[arg]) return `<div class="ins"><span class="pill on">가이드 링크</span><b>${BLOG_APPS[arg][0]} 자세한 사용법 보기 →</b><span class="muted" style="margin-left:auto">/${arg}</span></div>`;
+  if (name === "phone") return `<div class="dl"><div><b>휴대폰 점검 체크리스트</b><br><small>안드로이드·아이폰 · 설치 없이 10분 · 무료</small></div><span class="btn" aria-hidden="true">점검 시작</span></div>`;
+  if (name === "box") return `<div class="dl"><div><b>CaretBox 택배박스 계산기</b><br><small>상품 크기만 넣으면 딱 맞는 박스를 찾아드려요 · 설치 없음</small></div><span class="btn" aria-hidden="true">박스 찾기</span></div>`;
+  if (name === "tip" || name === "warn") return `<div class="${name}"><p>${mdInline(arg)}</p></div>`;
+  return `<p><span class="tok">[[${esc(name)}${arg ? ":" + esc(arg) : ""}]]</span> <span class="muted">알 수 없는 단축 토큰이에요 (발행 화면에는 글자 그대로 나와요)</span></p>`;
+}
+function mdRender(src) {
+  const lines = String(src || "").replace(/\r/g, "").split("\n");
+  const out = []; let i = 0;
+  while (i < lines.length) {
+    const l = lines[i]; if (!l.trim()) { i++; continue; }
+    let m;
+    if ((m = l.match(/^\s*\[\[([a-z]+)(?::(.*))?\]\]\s*$/))) { out.push(mdShortcode(m[1], (m[2] || "").trim())); i++; continue; }
+    if (l.startsWith("```")) {
+      const buf = []; i++;
+      while (i < lines.length && !lines[i].startsWith("```")) buf.push(lines[i++]);
+      i++; out.push(`<pre><code>${esc(buf.join("\n"))}</code></pre>`); continue;
+    }
+    if ((m = l.match(/^(#{2,4})\s+(.*)$/))) { const n = m[1].length; out.push(`<h${n}>${mdInline(m[2])}</h${n}>`); i++; continue; }
+    if (/^\s*>/.test(l)) {
+      const buf = [];
+      while (i < lines.length && /^\s*>/.test(lines[i])) buf.push(lines[i++].replace(/^\s*>\s?/, ""));
+      out.push(`<blockquote><p>${buf.map(mdInline).join("<br>")}</p></blockquote>`); continue;
+    }
+    if (/^\|.*\|\s*$/.test(l) && i + 1 < lines.length && /^\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
+      const row = (x) => x.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const head = row(l); i += 2; const body = [];
+      while (i < lines.length && /^\|.*\|\s*$/.test(lines[i])) body.push(row(lines[i++]));
+      out.push(`<table><thead><tr>${head.map((c) => `<th>${mdInline(c)}</th>`).join("")}</tr></thead><tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${mdInline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`); continue;
+    }
+    if ((m = l.match(/^\s*([-*]|\d+\.)\s+/))) {
+      const ol = /\d/.test(m[1]); const items = [];
+      while (i < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i])) {
+        let it = lines[i++].replace(/^\s*([-*]|\d+\.)\s+/, "");
+        while (i < lines.length && /^\s{2,}\S/.test(lines[i]) && !/^\s*([-*]|\d+\.)\s+/.test(lines[i])) it += " " + lines[i++].trim();
+        items.push(`<li>${mdInline(it)}</li>`);
+      }
+      out.push(`<${ol ? "ol" : "ul"}>${items.join("")}</${ol ? "ol" : "ul"}>`); continue;
+    }
+    const buf = [];
+    while (i < lines.length && lines[i].trim() && !/^(#{2,4}\s|```|\s*>|\s*([-*]|\d+\.)\s+|\s*\[\[)/.test(lines[i]) && !/^\|.*\|\s*$/.test(lines[i])) buf.push(lines[i++]);
+    out.push(`<p>${buf.map(mdInline).join("<br>")}</p>`);
+  }
+  let html = out.join("\n");
+  if (/coupang\.com|coupa\.ng/.test(html)) html = `<p class="disc">${BLOG_DISCLOSURE}</p>\n` + html;
+  return html;
+}
+function renderPreview() {
+  const v = $("#bBody").value;
+  $("#bPv").innerHTML = v.trim() ? mdRender(v) : '<p class="muted">본문을 쓰면 여기에 보여요.</p>';
+}
+function schedulePv() { clearTimeout(pvTimer); pvTimer = setTimeout(renderPreview, 90); }
+$("#bPvSrv").onclick = async () => {
+  const b = $("#bPvSrv"); b.disabled = true; const old = b.textContent; b.textContent = "확인 중…";
+  try { const d = await api("blog/preview", { method: "POST", body: JSON.stringify({ body: $("#bBody").value }) });
+    $("#bPv").innerHTML = d.html || '<p class="muted">본문을 쓰면 여기에 보여요.</p>'; toast("서버 결과로 확인했어요."); }
+  catch (e) { toast(e.message); }
+  b.disabled = false; b.textContent = old;
+};
+// --- 편집 중 10초 자동 백업(localStorage) · 재진입 시 복구 안내 ---
+const draftKey = (id) => "cs_blog_draft_" + (id || "new");
+let bAutoSaved = "", bRestoreData = null;
+function draftPayload() { const o = { at: Date.now() }; B_FIELDS.forEach((id) => o[id] = $("#" + id).value); return o; }
+const draftSig = (d) => JSON.stringify(B_FIELDS.map((k) => d[k] ?? ""));
+function clearDraftLocal(id) { try { localStorage.removeItem(draftKey(id)); } catch {} bAutoSaved = ""; const el = $("#bAuto"); if (el) el.textContent = ""; }
+function runAutosave() {
+  if (!isBlogEditing() || !isBlogDirty()) return;
+  const d = draftPayload(), sig = draftSig(d);
+  if (sig === bAutoSaved) return;
+  try {
+    localStorage.setItem(draftKey(BEDIT), JSON.stringify(d)); bAutoSaved = sig;
+    const el = $("#bAuto"); if (el) el.textContent = `자동 백업 ${new Date(d.at).toLocaleTimeString("ko-KR", { hour12: false })}`;
+  } catch {}
+}
+setInterval(runAutosave, 10000);
+function setupRestore(id) {
+  const bar = $("#bRestore"); bRestoreData = null; bar.classList.add("hide");
+  let raw = null; try { raw = localStorage.getItem(draftKey(id)); } catch {}
+  if (!raw) return;
+  try {
+    const d = JSON.parse(raw);
+    if (!d || typeof d !== "object") return;
+    const diff = B_FIELDS.filter((k) => typeof d[k] === "string" && d[k] !== $("#" + k).value);
+    if (!diff.length) { clearDraftLocal(id); return; }
+    bRestoreData = d;
+    $("#bRestoreText").innerHTML = `📝 <b>10초 자동 백업본</b>이 있어요 · ${new Date(d.at || Date.now()).toLocaleString("ko-KR")} · 바뀐 칸 ${diff.length}개`;
+    bar.classList.remove("hide");
+  } catch { try { localStorage.removeItem(draftKey(id)); } catch {} }
+}
+$("#bRestoreYes").onclick = () => {
+  if (!bRestoreData) return;
+  B_FIELDS.forEach((k) => { if (typeof bRestoreData[k] === "string" && $("#" + k)) $("#" + k).value = bRestoreData[k]; });
+  if ($("#bImg").value) { $("#bImgPrev").src = $("#bImg").value; $("#bImgPrev").style.visibility = "visible"; }
+  bRestoreData = null; $("#bRestore").classList.add("hide");
+  markDirty(); cnt(); schedulePv();
+  toast("자동 백업본을 불러왔어요. 아직 저장되지 않아요.");
+};
+$("#bRestoreNo").onclick = () => {
+  clearDraftLocal(BEDIT); bRestoreData = null; $("#bRestore").classList.add("hide");
+  toast("자동 백업본을 버렸어요.");
+};
 async function openBlog(id) {
   let p = { title: "", slug: "", category: "capture", description: "", keywords: "", image: "", body: "", status: "draft", published: BLOG.today }, link = "";
   if (id) { try { const d = await api("blog/post?id=" + id); p = d.post; link = d.previewUrl; } catch (e) { alert(e.message); return; } }
@@ -1131,7 +1323,8 @@ async function openBlog(id) {
   $("#bPreviewLink").classList.toggle("hide", !link); if (link) $("#bPreviewLink").href = link;
   $("#bDel").classList.toggle("hide", !id);
   B_SNAP = bSnap(); markDirty();
-  cnt(); schedulePv(); window.scrollTo(0, 0);
+  $("#bAuto").textContent = ""; bAutoSaved = "";
+  cnt(); schedulePv(); setupRestore(id || null); window.scrollTo(0, 0);
 }
 // 발행 전 간단 체크: 고칠 수 있는 것은 경고만 하고, 사용자가 확인하면 그대로 발행한다(서버 규칙은 그대로)
 function lintPost() {
@@ -1153,7 +1346,7 @@ function lintPost() {
 }
 async function saveBlog(status) {
   if (status === "published") {
-    let msg = $("#bDate").value > BLOG.today ? `${$("#bDate").value} 아침에 공개되도록 예약할까요?` : "지금 사이트에 발행할까요?";
+    let msg = $("#bDate").value > BLOG.today ? `${$("#bDate").value} 0시(한국 시간)에 공개되도록 예약할까요?` : "지금 사이트에 발행할까요?";
     const w = lintPost();
     if (w.length) msg = "발행 전 확인이 필요해요:\n· " + w.join("\n· ") + "\n\n" + msg;
     if (!confirm(msg)) return;
@@ -1161,6 +1354,7 @@ async function saveBlog(status) {
   const body = { id: BEDIT, title: $("#bTitle").value, slug: $("#bSlug").value, category: $("#bCat").value, description: $("#bDesc").value,
     keywords: $("#bKw").value, image: $("#bImg").value, body: $("#bBody").value, status, published: $("#bDate").value };
   try { const d = await api("blog", { method: "POST", body: JSON.stringify(body) });
+    clearDraftLocal(BEDIT); clearDraftLocal(d.id); clearDraftLocal(null);
     toast(status === "published" ? "발행했어요. 5분 안에 사이트에 보여요." : "임시 저장했어요."); await loadBlog(); openBlog(d.id); }
   catch (e) { alert(e.message); }
 }
@@ -1180,7 +1374,7 @@ $("#bBack").onclick = () => { if (confirmLeaveBlogEdit()) loadBlog(); };
 $("#bDraft").onclick = () => saveBlog("draft");
 $("#bPub").onclick = () => saveBlog("published");
 $("#bDel").onclick = async () => { if (!confirm("이 글을 지울까요? 되돌릴 수 없어요.")) return;
-  try { await api("blog?id=" + BEDIT, { method: "DELETE" }); toast("지웠어요."); loadBlog(); } catch (e) { alert(e.message); } };
+  try { await api("blog?id=" + BEDIT, { method: "DELETE" }); clearDraftLocal(BEDIT); toast("지웠어요."); loadBlog(); } catch (e) { alert(e.message); } };
 ["bTitle", "bDesc"].forEach((id) => $("#" + id).oninput = cnt);
 $("#bBody").oninput = () => { cnt(); schedulePv(); markDirty(); };
 $("#bTitle").addEventListener("change", () => { if (!$("#bSlug").value && /^[\x00-\x7f]+$/.test($("#bTitle").value)) { $("#bSlug").value = $("#bTitle").value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); markDirty(); } });
