@@ -36,8 +36,9 @@ ok((html.match(/<a class="pin" href="\/blog\//g) || []).length === 3, "글 카�
 ok(html.includes('id="feedNote" hidden'), "대가성 문구 자리(feedNote)는 처음에 숨김");
 ok(!html.includes('<div class="aff" data-slot="blog">'), "목록 하단의 중복 slot=blog 섹션 없음");
 ok(html.includes("utm_campaign=blog_list"), "하단 칼렛스토어 배너는 유지");
-ok(html.includes("columns:4") && html.includes("break-inside:avoid"), "핀터레스트 다단 CSS(columns + break-inside:avoid)");
-ok(html.includes("@media(max-width:1099px){.feed{columns:3}}") && html.includes(".feed{columns:2;") && html.includes("@media(max-width:359px){.feed{columns:1}}"), "반응형 4/3/2/1열");
+ok(html.includes(".feed{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row;gap:20px;align-items:start;margin-top:22px}"), "행 우선 CSS 그리드(4열, grid-auto-flow:row, align-items:start)");
+ok(!html.includes("columns:4") && !html.includes("break-inside:avoid") && !html.includes("column-gap"), "세로 우선 다단(columns) 제거 — 시각적 순서 = DOM 순서");
+ok(html.includes("@media(max-width:1099px){.feed{grid-template-columns:repeat(3,minmax(0,1fr))}}") && html.includes(".feed{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}") && html.includes("@media(max-width:359px){.feed{grid-template-columns:minmax(0,1fr)}}"), "반응형 4/3/2/1열 그리드");
 ok(html.includes('<main class="wide">'), "목록 본문은 넓은 폭(main.wide)");
 ok(html.includes('width="1200" height="630" alt="" loading="lazy"'), "썸네일(비율 유지, lazy)");
 ok(html.includes('<span class="chip">PDF</span><span class="chip prog">CaretPDF</span>'), "분류·프로그램 칩");
@@ -60,6 +61,61 @@ ok(postRes.status === 200 && post.includes('<div class="aff" data-slot="blog"></
 ok(post.includes("<h1>첫 글 &lt;제목&gt;</h1>") && post.includes("본문 <b>굵게</b>"), "상세 페이지 본문 렌더 유지");
 ok(!post.includes('id="blogFeed"') && !post.includes("data-aff-slot"), "상세 페이지에는 피드 컨테이너 없음");
 ok(post.includes('<section class="comments" id="comments" data-slug="post-a">'), "상세 페이지 댓글 영역 유지");
+
+// ---------------------------------------------------------------- 시각적 비인접 검증
+// 피드는 행 우선 CSS 그리드(grid-auto-flow:row): DOM 위치 i → 행 floor(i/cols), 열 i%cols (0부터).
+// aff.js 의 planFeed(nPosts, nAff, cols, gaps) 결과로 최종 DOM 순서를 만들고, 제휴 카드 쌍이
+// 가로(같은 행·바로 옆 열) 또는 세로(같은 열·바로 위아래 행)로 인접한 쌍이 0건인지 확인한다.
+await import("../aff.js");
+const planFeed = globalThis.__affFeedPlan;
+ok(typeof planFeed === "function", "aff.js: 피드 배치 함수(planFeed) 노출");
+
+function feedLayout(nPosts, nAff, cols, gaps = [2, 3]) {
+  const plan = planFeed(nPosts, nAff, cols, gaps);
+  const seq = []; // "P" 글 / "A" 제휴
+  let pi = 0;
+  for (let p = 1; p <= nPosts; p++) {
+    seq.push("P");
+    while (pi < plan.length && plan[pi] === p) { seq.push("A"); pi++; }
+  }
+  const ads = seq.map((t, i) => ({ t, i, row: Math.floor(i / cols), col: i % cols })).filter((c) => c.t === "A");
+  const adjacent = [];
+  for (let a = 0; a < ads.length; a++) for (let b = a + 1; b < ads.length; b++) {
+    const x = ads[a], y = ads[b];
+    const horiz = x.row === y.row && Math.abs(x.col - y.col) === 1;
+    const vert = x.col === y.col && Math.abs(x.row - y.row) === 1;
+    if (horiz || vert) adjacent.push({ a: x.i, b: y.i, dir: horiz ? "가로" : "세로" });
+  }
+  return { plan, seq, ads, adjacent, len: seq.length };
+}
+
+// 1) 라이브 데이터 기준(글 9편·제휴 6종): 4열/3열/2열/1열 모두 인접 0건, 제휴 3장 유지
+for (const cols of [4, 3, 2, 1]) {
+  const L = feedLayout(9, 6, cols);
+  ok(L.adjacent.length === 0, `${cols}열(글 9·제휴 3): 가로·세로 인접 제휴 쌍 0건 (${L.seq.join("")} / ${L.adjacent.map((x) => x.dir + x.a + "-" + x.b).join(",") || "없음"})`);
+  ok(L.ads.length === 3 && L.seq[0] === "P" && L.seq[L.len - 1] === "P", `${cols}열: 제휴 3장, 처음·마지막은 글`);
+}
+// 2) 여러 글 수·열 수에서도 인접 0건
+const bad = [];
+for (const n of [2, 3, 4, 5, 6, 8, 9, 12, 17, 25]) for (const cols of [4, 3, 2, 1]) {
+  const L = feedLayout(n, 6, cols);
+  if (L.adjacent.length) bad.push(`글${n}·${cols}열:${JSON.stringify(L.adjacent)}`);
+  if (L.seq.length && (L.seq[0] !== "P" || L.seq[L.len - 1] !== "P")) bad.push(`글${n}·${cols}열:끝이 제휴`);
+}
+ok(bad.length === 0, "글 수 2~25편 × 4/3/2/1열: 인접 제휴 쌍 0건" + (bad.length ? " — " + bad.join(" / ") : ""));
+// 3) 기본 간격(2·3개마다) 유지: 세로 이웃이 되는 간격만 한 칸 벌린다
+ok(feedLayout(9, 6, 4).plan.join(",") === "2,6,8", `4열 글 9편: 2,6,8 뒤(글 사이 3은 세로 이웃이라 4로 벌림) → ${feedLayout(9, 6, 4).plan.join(",")}`);
+ok(feedLayout(9, 6, 3).plan.join(",") === "2,5,8", `3열 글 9편: 2,5,8 뒤(글 사이 2는 세로 이웃이라 3으로 벌림) → ${feedLayout(9, 6, 3).plan.join(",")}`);
+ok(feedLayout(9, 6, 2).plan.join(",") === "2,5,7", `2열 글 9편: 기본 2,3 간격 유지 → ${feedLayout(9, 6, 2).plan.join(",")}`);
+// 4) 글 3편(테스트 목록 HTML) → 4열·3열·2열 모두 제휴 1장, 인접 0건, 마지막 글 뒤 아님
+for (const cols of [4, 3, 2]) {
+  const L = feedLayout(3, 6, cols);
+  ok(L.ads.length === 1 && L.adjacent.length === 0 && L.seq[L.len - 1] === "P", `${cols}열 글 3편: 제휴 1장, 인접 0건`);
+}
+// 5) aff.js 가 같은 규칙을 쓰는지(소스 확인): 카드 rel·클릭 집계·note·배치 함수 호출
+const affSrc = await (await import("node:fs/promises")).readFile(new URL("../aff.js", import.meta.url), "utf8");
+ok(affSrc.includes("rel = \"sponsored noopener noreferrer\"") && affSrc.includes('navigator.sendBeacon("/api/aff/click"'), "aff.js: 제휴 링크 rel·클릭 집계 유지");
+ok(affSrc.includes("planFeed(posts.length, queue.length, cols, gaps)") && affSrc.includes('addEventListener("resize"'), "aff.js: 열 수 기준 재배치(planFeed) + resize 대응");
 
 console.log("\nFAIL 수:", failed);
 process.exit(failed ? 1 : 0);
