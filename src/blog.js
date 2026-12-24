@@ -16,6 +16,8 @@ export const CATS = { capture: "캡처", image: "이미지", pdf: "PDF", zip: "�
 const SITE = "https://caretsoft.co.kr";
 const APPS = { capture: ["CaretCapture", "칼렛캡처 · 무료 화면 캡처"], image: ["CaretImage", "칼렛이미지 · 사진 크기·용량 한 번에"], pdf: ["CaretPDF", "칼렛PDF · 내 PC에서 PDF 편집"], zip: ["CaretZip", "칼렛압축 · 압축 풀기·압축하기, 한글 깨짐 해결"], care: ["CaretCare", "칼렛케어 · PC 보안 점검·용량 정리"], view: ["CaretView", "칼렛뷰 · 광고 없는 사진 뷰어·편집·인쇄"] };
 const DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+const DISCLOSURE_TOSS = "이 포스팅은 토스쇼핑 쉐어링크 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+const TOSS_LINK = /https:\/\/(toss\.im\/_m\/|toss\.shopping\/)/;
 const kst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -35,7 +37,7 @@ function inline(s) {
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => {
     const href = safeUrl(u.replace(/&amp;/g, "&"));
     const ext = /^https?:\/\//.test(href) && !href.startsWith(SITE);
-    const sp = /coupang\.com|coupa\.ng/.test(href) ? "sponsored noopener" : "noopener";
+    const sp = /coupang\.com|coupa\.ng/.test(href) || TOSS_LINK.test(href) ? "sponsored noopener" : "noopener";
     return `<a href="${href.replace(/&/g, "&amp;")}"${ext ? ` target="_blank" rel="${sp}"` : ""}>${t}</a>`;
   });
   s = s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>");
@@ -90,6 +92,7 @@ export function markdown(src) {
     out.push(`<p>${buf.map(inline).join("<br>")}</p>`);
   }
   let html = out.join("\n");
+  if (TOSS_LINK.test(html)) html = `<p class="disc">${DISCLOSURE_TOSS}</p>\n` + html;
   if (/coupang\.com|coupa\.ng/.test(html)) html = `<p class="disc">${DISCLOSURE}</p>\n` + html;
   return html;
 }

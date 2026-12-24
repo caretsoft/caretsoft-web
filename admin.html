@@ -169,7 +169,7 @@ th,td{padding:7px 5px}
 <a data-tab="ana">분석</a>
 <a data-tab="banners">배너</a>
 <a data-tab="blog">블로그 <span class="pill on hide" id="cmBadge" style="padding:0 7px;font-size:11px;margin-left:2px"></span></a>
-<a data-tab="aff">쿠팡 상품</a>
+<a data-tab="aff">제휴 상품</a>
 <a data-tab="versions">버전 · 공지</a>
 <a data-tab="inq">문의 <span class="pill on hide" id="inqBadge"></span></a>
 <a data-tab="log">기록</a>
@@ -305,11 +305,11 @@ th,td{padding:7px 5px}
 </div>
 </section>
 
-<!-- 쿠팡파트너스 -->
+<!-- 제휴 상품: 쿠팡파트너스 · 토스쇼핑 쉐어링크 -->
 <section data-page="aff" class="hide">
-<h2>쿠팡 상품 (쿠팡파트너스)</h2>
+<h2>제휴 상품 (쿠팡파트너스 · 토스쇼핑 쉐어링크)</h2>
 <p class="sub">사이트의 '함께 쓰면 좋은 제품' 카드예요. 자리마다 켜진 상품 중 순서가 앞선 <b id="affPerSlot">6개</b>까지 보여요. 하나도 없으면 그 자리는 통째로 숨어요. 저장하면 2분 안에 사이트에 반영돼요.</p>
-<div class="note">링크는 쿠팡파트너스에서 만든 <b>link.coupang.com</b> 또는 <b>coupa.ng</b> 주소만 받아요. 대가성 문구는 카드 위에 자동으로 붙어요. 칼렛스토어가 파는 상품(박스·테이프·완충재·택배봉투)은 넣지 마세요.</div>
+<div class="note">링크는 쿠팡파트너스에서 만든 <b>link.coupang.com</b>·<b>coupa.ng</b> 주소, 또는 토스쇼핑 앱 상품 화면의 <b>[쉐어링크 공유하기]</b>로 만든 <b>toss.im/_m/…</b>·<b>toss.shopping/…</b> 주소만 받아요(일반 상품 주소는 수익이 안 잡혀요). 대가성 문구는 제휴사별로 카드 위에 자동으로 붙어요. 토스쇼핑 사진은 자르거나 고치지 말고, 상세에 '이미지 사용 금지'가 있는 상품은 사진 대신 [자동 이미지 만들기]를 쓰세요. 가격은 적지 않아요(자주 바뀌고, 가격 나열은 쉐어링크 정책상 안 돼요). 칼렛스토어가 파는 상품(박스·테이프·완충재·택배봉투)은 넣지 마세요.</div>
 <div id="affList"></div>
 <div class="card" id="affForm" style="margin-top:14px">
 <h3 id="affFormTitle">상품 추가</h3>
@@ -320,10 +320,10 @@ th,td{padding:7px 5px}
 </div>
 <div class="row r2">
 <div><label>추천 이유 한 줄 (60자, 사실만)</label><input type="text" id="aReason" maxlength="60" placeholder="예: 캡처하며 보던 화면을 옆 모니터에 띄워 두세요"></div>
-<div><label>쿠팡파트너스 링크 <span class="muted" id="aLook"></span></label><input type="url" id="aUrl" placeholder="https://link.coupang.com/a/… 붙여 넣으면 이름·사진을 자동으로 채워요"></div>
+<div><label>제휴 링크 (쿠팡파트너스 · 토스쇼핑 쉐어링크) <span class="muted" id="aLook"></span></label><input type="url" id="aUrl" placeholder="https://link.coupang.com/a/… 또는 https://toss.im/_m/… 붙여 넣으면 이름·사진을 채워요"></div>
 </div>
 <div class="row r3" style="align-items:end">
-<div><label>상품 사진 (비워 두면 저장할 때 자동으로 만들어요)</label><input type="url" id="aImg" placeholder="https://…coupangcdn.com/… 또는 파일 선택"></div>
+<div><label>상품 사진 (비워 두면 저장할 때 자동으로 만들어요)</label><input type="url" id="aImg" placeholder="상품 사진 주소 또는 파일 선택"></div>
 <div><label>&nbsp;</label><button class="btn g" id="aGen" type="button">자동 이미지 만들기</button> <label class="btn g" style="margin:0;cursor:pointer">사진 파일 고르기<input type="file" id="aFile" accept="image/png,image/jpeg,image/webp" class="hide"></label></div>
 <div style="display:flex;gap:10px;align-items:center"><img id="aPrev" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:8px;background:#f4f5f3;border:1px solid var(--line)"><span class="muted">카드에는 정사각형으로 보여요</span></div>
 </div>
@@ -476,7 +476,7 @@ function renderStats(s) {
     ["오늘 사용자", todayDau, perApp(s.dau.filter((r) => r.day === s.today))],
     ["최근 7일 사용자", wau, perApp(s.wau)],
     ["누적 설치 (처음 실행)", total, `최근 7일 새로 ${fmt(new7)}`],
-    ["배너 클릭 (7일)", clicks7, `쿠팡 상품 클릭 ${fmt(s.aff7 || 0)}` + (wau ? ` · 사용자 100명당 배너 ${(clicks7 / wau * 100).toFixed(1)}회` : "")],
+    ["배너 클릭 (7일)", clicks7, `제휴 상품 클릭 ${fmt(s.aff7 || 0)}` + (wau ? ` · 사용자 100명당 배너 ${(clicks7 / wau * 100).toFixed(1)}회` : "")],
   ].map(([l, v, sub]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${fmt(v)}</div><div class="s">${esc(sub)}</div></div>`).join("");
   $("#legend").innerHTML = APPS.map((a) => `<span><i style="background:${COLORS[a]}"></i>${a}</span>`).join("");
   $("#chart").innerHTML = lineChart(s.days, APPS.map((a) => ({ name: a, color: HEX[a], values: s.days.map((d) => (s.dau.find((r) => r.day === d && r.app === a) || {}).n || 0) })));
@@ -999,7 +999,7 @@ async function loadAna() {
     ["다운로드", dl, `방문자 대비 ${pct(dl, uv)}`],
     ["첫 실행 (설치)", inst, `다운로드 대비 ${pct(inst, dl)}`],
     ["2일 이상 다시 씀", back, `첫 실행 대비 ${pct(back, instF)}`],
-    ["블로그 조회", tot(A.blog), `쿠팡 클릭 ${fmt(tot(A.aff))} · 배너 클릭 ${fmt(tot(A.clk))}`],
+    ["블로그 조회", tot(A.blog), `제휴 상품 클릭 ${fmt(tot(A.aff))} · 배너 클릭 ${fmt(tot(A.clk))}`],
   ].map(([l, v, s]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${fmt(v)}</div><div class="s">${esc(s)}</div></div>`).join("");
   // 자동 요약
   const dlDev = group(A.dlBy, (r) => r.os || "기록 전"), dlSrc = group(A.dlBy, (r) => r.src || "-");
@@ -1018,7 +1018,7 @@ async function loadAna() {
   $("#anaLegend").innerHTML = SER.map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("");
   $("#anaChart").innerHTML = lineChart(A.days, SER.map(([name, color, f]) => ({ name, color, values: A.days.map(f) })));
   // 일자별 표
-  const head = ["날짜", "방문자", "페이지뷰", ...A.apps.map((a) => "다운 " + SHORT(a)), "다운 합", "첫 실행", "활성 사용자", "블로그 조회", "배너 클릭", "쿠팡 클릭", "문의"];
+  const head = ["날짜", "방문자", "페이지뷰", ...A.apps.map((a) => "다운 " + SHORT(a)), "다운 합", "첫 실행", "활성 사용자", "블로그 조회", "배너 클릭", "제휴 상품 클릭", "문의"];
   const rows = [...A.days].reverse().map((d) => {
     const p = A.pv.find((r) => r.day === d) || {};
     return [d, p.uv || 0, p.pv || 0, ...A.apps.map((a) => by(A.dl, d, a)), by(A.dl, d), by(A.inst, d), by(A.dau, d), by(A.blog, d), by(A.clk, d), by(A.aff, d), by(A.inq, d)];
@@ -1089,7 +1089,7 @@ function renderBlogList() {
   const filtered = BLOG_Q.trim() || BLOG_CAT || BLOG_ST;
   $("#blogCount").textContent = BLOG.items.length ? `${filtered ? fmt(list.length) + " / " : ""}${fmt(BLOG.items.length)}편` : "";
   $("#blogList").innerHTML = list.length ? `<table><tr><th>제목</th><th>분류</th><th>상태</th><th>발행일</th><th style="text-align:right"><span title="누적 열람 수(봇 포함 가능). 분석 탭의 '블로그 조회'는 봇을 걸러 낸 숫자라 다를 수 있어요">조회 ⓘ</span></th><th></th></tr>` +
-    list.map((x) => { const [s, c] = blogState(x); return `<tr><td><b>${esc(x.title)}</b><div class="muted">/blog/${esc(x.slug)}/${x.author === "blog" ? " · 피클" : ""}${x.comments ? ` · 댓글 ${fmt(x.comments)}` : ""}</div></td>
+    list.map((x) => { const [s, c] = blogState(x); return `<tr><td><b>${esc(x.title)}</b> <span class="pill">${/^https:\/\/(toss\.im\/_m\/|toss\.shopping\/)/.test(x.url) ? "토스" : "쿠팡"}</span><div class="muted">/blog/${esc(x.slug)}/${x.author === "blog" ? " · 피클" : ""}${x.comments ? ` · 댓글 ${fmt(x.comments)}` : ""}</div></td>
 <td>${esc(BLOG.cats[x.category] || x.category)}</td><td><span class="pill ${c}">${s}</span></td><td>${x.published || "-"}${x.updated_day ? `<div class="muted">수정 ${x.updated_day}</div>` : ""}</td>
 <td class="n">${fmt(x.views)}</td><td style="text-align:right;white-space:nowrap">${c === "on" ? `<a class="btn g sm" href="/blog/${esc(x.slug)}/" target="_blank">보기</a> ` : ""}<button class="btn g sm" data-bedit="${x.id}">고치기</button></td></tr>`; }).join("") +
     `</table><p class="muted" style="margin:8px 0 0">조회 ⓘ = 이 글을 연 누적 횟수예요(봇 포함 가능). 분석 탭의 '블로그 조회'는 봇을 걸러 낸 방문자 기준이라 숫자가 다를 수 있어요.</p>`
@@ -1108,7 +1108,7 @@ function applyDigest(dg) {
   const cards = [
     ["방문자", dg.visitors || 0, `페이지뷰 ${fmt(dg.pageviews)} · 블로그 글 조회 ${fmt(dg.blogViews)}`],
     ["다운로드", dl.total || 0, `블로그 경유 ${fmt(dl.fromBlog)}${apps ? " · " + apps : ""}`],
-    ["배너 클릭", dg.bannerClicks || 0, `쿠팡 상품 클릭 ${fmt(dg.affClicks)}`],
+    ["배너 클릭", dg.bannerClicks || 0, `제휴 상품 클릭 ${fmt(dg.affClicks)}`],
     ["블로그 글", bg.published || 0, `발행 ${fmt(bg.published)} · 예약 ${fmt(bg.scheduled)} · 초안 ${fmt(bg.drafts)} · 누적 조회 ${fmt(bg.views)}`],
     ["새 댓글", dg.commentsNew || 0, `오늘 새 문의 ${fmt(iq.day)} · 처리 전 문의 ${fmt(iq.new)}`],
   ];
@@ -1192,6 +1192,7 @@ const BLOG_APPS = {
   care: ["CaretCare", "칼렛케어 · PC 보안 점검·용량 정리"], view: ["CaretView", "칼렛뷰 · 광고 없는 사진 뷰어·편집·인쇄"],
 };
 const BLOG_DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+const BLOG_DISCLOSURE_TOSS = "이 포스팅은 토스쇼핑 쉐어링크 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
 function mdSafeUrl(u) { u = String(u || "").trim(); return /^(https?:\/\/|\/(?!\/)|#)/i.test(u) ? u.replace(/"/g, "%22") : "#"; }
 function mdInline(s) {
   const codes = [];
@@ -1249,6 +1250,7 @@ function mdRender(src) {
     out.push(`<p>${buf.map(mdInline).join("<br>")}</p>`);
   }
   let html = out.join("\n");
+  if (/https:\/\/(toss\.im\/_m\/|toss\.shopping\/)/.test(html)) html = `<p class="disc">${BLOG_DISCLOSURE_TOSS}</p>\n` + html;
   if (/coupang\.com|coupa\.ng/.test(html)) html = `<p class="disc">${BLOG_DISCLOSURE}</p>\n` + html;
   return html;
 }
@@ -1394,7 +1396,7 @@ $("#bImgFile").onchange = async (e) => {
   e.target.value = "";
 };
 
-// --- 쿠팡 상품 ---
+// --- 제휴 상품 (쿠팡 · 토스) ---
 let AFF = { items: [], slots: {} }, AFF_EDIT = null;
 async function loadAff() {
   try { AFF = await api("aff"); } catch (e) { toast(e.message); return; }
@@ -1507,7 +1509,7 @@ $("#aFile").onchange = async (e) => {
   } catch (err) { alert(err.message); }
   e.target.value = "";
 };
-// 링크를 넣으면 쿠팡에서 상품 이름·사진을 가져오고, 못 가져오면 카드 이미지를 만든다
+// 링크를 넣으면 쿠팡·토스쇼핑에서 상품 이름·사진을 가져오고, 못 가져오면 카드 이미지를 만든다
 const AFF_ICON = [[/모니터암|거치대|받침/, "🦾"], [/모니터|디스플레이/, "🖥️"], [/웹캠|카메라/, "📷"], [/ssd|외장|하드|usb|메모리/i, "💾"], [/조명|led|라이트/i, "💡"],
   [/부스|배경지|촬영/, "📸"], [/스캐너/, "📠"], [/프린터|복합기/, "🖨️"], [/서명|펜|태블릿/, "✍️"], [/저울/, "⚖️"], [/라벨|송장/, "🏷️"], [/커터|칼|가위/, "✂️"],
   [/마우스/, "🖱️"], [/키보드/, "⌨️"], [/파쇄/, "🗂️"], [/줄자/, "📏"], [/작업대|책상/, "🪑"]];
@@ -1531,13 +1533,14 @@ async function makeAffImage(title, slot) {
   return "/api/banner/" + (await api("banner/image", { method: "POST", body: JSON.stringify({ id: "aff", data }) })).name;
 }
 async function lookupAff() {
-  const url = $("#aUrl").value.trim(); if (!/^https:\/\/(link\.coupang\.com|coupa\.ng)\//.test(url)) return;
+  const url = $("#aUrl").value.trim(); if (!/^https:\/\/(link\.coupang\.com|coupa\.ng|toss\.im\/_m|toss\.shopping)\//.test(url)) return;
+  const who = /toss\./.test(url) ? "토스쇼핑" : "쿠팡";
   $("#aLook").textContent = "· 상품 정보 가져오는 중…";
   try {
     const d = await api("aff/lookup", { method: "POST", body: JSON.stringify({ url }) });
     if (d.title && !$("#aTitle").value.trim()) $("#aTitle").value = d.title.slice(0, 40);
-    if (d.img) { $("#aImg").value = d.img; setAffPrev(); $("#aLook").textContent = "· 쿠팡 상품 사진을 가져왔어요"; }
-    else if ($("#aTitle").value.trim()) { $("#aImg").value = await makeAffImage($("#aTitle").value.trim(), $("#aSlot").value); setAffPrev(); $("#aLook").textContent = "· 쿠팡에서 사진을 못 가져와 카드 이미지를 만들었어요"; }
+    if (d.img) { $("#aImg").value = d.img; setAffPrev(); $("#aLook").textContent = `· ${who} 상품 사진을 가져왔어요`; }
+    else if ($("#aTitle").value.trim()) { $("#aImg").value = await makeAffImage($("#aTitle").value.trim(), $("#aSlot").value); setAffPrev(); $("#aLook").textContent = `· ${who}에서 사진을 못 가져와 카드 이미지를 만들었어요`; }
     else $("#aLook").textContent = "· 상품 이름을 적으면 저장할 때 이미지를 만들어요";
   } catch (e) { $("#aLook").textContent = "· " + e.message; }
 }
@@ -1563,7 +1566,7 @@ $("#aSave").onclick = async () => {
 async function loadLog() {
   try {
     const d = await api("audit");
-    const A = { blog: "블로그", aff: "쿠팡 상품", login: "로그인", config: "설정 저장", reset: "되돌리기", design: "AI 배너 만들기", nanobanana: "나노바나나 배너" };
+    const A = { blog: "블로그", aff: "제휴 상품", login: "로그인", config: "설정 저장", reset: "되돌리기", design: "AI 배너 만들기", nanobanana: "나노바나나 배너" };
     $("#logList").innerHTML = d.items.length ? table(["시각", "내용", ""], d.items.map((r) => [new Date(r.ts).toLocaleString("ko-KR"), A[r.action] || r.action, r.detail || ""])) : `<div class="empty">기록이 없어요.</div>`;
     loaded.log = true;
   } catch (e) { toast(e.message); }
