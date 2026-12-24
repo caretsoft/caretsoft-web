@@ -216,8 +216,18 @@ const fullImg = (u) => (u && u.startsWith("/") ? SITE + u : u);
 const korDate = (d) => { const [y, m, dd] = String(d).split("-"); return `${y}년 ${+m}월 ${+dd}일`; };
 const html = (s, status = 200, extra = {}) => new Response(s, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", ...extra } });
 
+// 목록용 컬럼: 본문(body)만 뺀 모든 칸. published() 가 돌려주는 필드 계약은 그대로다.
+const LIST_COLS = "id, slug, title, description, category, published, updated_day, image, views, keywords, status, author, created, updated";
 async function published(env, extra = "", ...args) {
-  return (await env.DB.prepare(`SELECT * FROM blog_posts WHERE status='published' AND published<=? ${extra} ORDER BY published DESC, id DESC`).bind(kst(), ...args).all()).results;
+  return (await env.DB.prepare(`SELECT ${LIST_COLS} FROM blog_posts WHERE status='published' AND published<=? ${extra} ORDER BY published DESC, id DESC`).bind(kst(), ...args).all()).results;
+}
+// 같은 분류 먼저, 나머지 분류를 뒤에 채워 최대 3편 (본문 없이) — 글 상세 '함께 보면 좋은 글'
+async function relatedPosts(env, p) {
+  const q = (cmp) => env.DB.prepare(`SELECT id, slug, title, category FROM blog_posts
+    WHERE status='published' AND published<=? AND id!=? AND category${cmp}? ORDER BY published DESC, id DESC LIMIT 3`)
+    .bind(kst(), p.id, p.category).all().then((r) => r.results || []);
+  const [same, other] = await Promise.all([q("="), q("!=")]);
+  return [...same, ...other].slice(0, 3);
 }
 
 export async function blogRoute(req, env, ctx, path) {
@@ -256,8 +266,7 @@ async function blogPost(req, env, ctx, slug) {
   }
   if (live) ctx.waitUntil(env.DB.prepare("UPDATE blog_posts SET views=views+1 WHERE id=?").bind(p.id).run().catch(() => null));
   const url = `${SITE}/blog/${p.slug}/`;
-  const others = live ? (await published(env, "AND id!=?", p.id)) : [];
-  const rel = [...others.filter((q) => q.category === p.category), ...others.filter((q) => q.category !== p.category)].slice(0, 3);
+  const rel = live ? await relatedPosts(env, p) : [];
   const ld = { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.description,
     datePublished: p.published, dateModified: p.updated_day || p.published, image: fullImg(p.image) || SITE + "/og_main.jpg", url, inLanguage: "ko",
     keywords: p.keywords || undefined, author: { "@type": "Organization", name: "caretsoft 칼렛소프트" },
@@ -292,7 +301,8 @@ export async function previewKey(env, p) {
 }
 
 export async function latestJson(env) {
-  const rows = env.DB ? (await published(env)).slice(0, 3) : [];
+  const rows = env.DB ? ((await env.DB.prepare(`SELECT slug, title, description, category FROM blog_posts
+    WHERE status='published' AND published<=? ORDER BY published DESC, id DESC LIMIT 3`).bind(kst()).all()).results || []) : [];
   return new Response(JSON.stringify({ items: rows.map((p) => ({ slug: p.slug, title: p.title, description: p.description, category: CATS[p.category] || "" })) }),
     { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300" } });
 }
@@ -300,7 +310,8 @@ export async function latestJson(env) {
 // 정적 sitemap.xml · rss.xml 에 발행한 글을 덧붙인다
 export async function sitemapXml(env, origin) {
   const base = await (await env.ASSETS.fetch(new Request(origin + "/sitemap.xml"))).text();
-  const posts = env.DB ? await published(env).catch(() => []) : [];
+  const posts = env.DB ? ((await env.DB.prepare(`SELECT slug, updated_day, published FROM blog_posts
+    WHERE status='published' AND published<=? ORDER BY published DESC, id DESC`).bind(kst()).all().catch(() => ({ results: [] }))).results || []) : [];
   const last = posts.reduce((a, p) => ((p.updated_day || p.published) > a ? p.updated_day || p.published : a), "2026-12-20");
   const rows = [`  <url><loc>${SITE}/blog/</loc><lastmod>${last}</lastmod></url>`,
     ...posts.map((p) => `  <url><loc>${SITE}/blog/${p.slug}/</loc><lastmod>${p.updated_day || p.published}</lastmod></url>`)];
@@ -309,7 +320,8 @@ export async function sitemapXml(env, origin) {
 const rfc822 = (d) => new Date(d + "T09:00:00+09:00").toUTCString().replace("GMT", "+0000");
 export async function rssXml(env, origin) {
   let base = await (await env.ASSETS.fetch(new Request(origin + "/rss.xml"))).text();
-  const posts = env.DB ? (await published(env).catch(() => [])).slice(0, 30) : [];
+  const posts = env.DB ? ((await env.DB.prepare(`SELECT slug, title, description, published FROM blog_posts
+    WHERE status='published' AND published<=? ORDER BY published DESC, id DESC LIMIT 30`).bind(kst()).all().catch(() => ({ results: [] }))).results || []) : [];
   if (!posts.length) return base;
   const items = posts.map((p) => `<item><title>${esc(p.title)}</title><link>${SITE}/blog/${p.slug}/</link><guid isPermaLink="true">${SITE}/blog/${p.slug}/</guid><description>${esc(p.description)}</description><pubDate>${rfc822(p.published)}</pubDate></item>`).join("\n");
   base = base.replace(/(<atom:link[^>]*\/>\n?)/, `$1${items}\n`);
@@ -317,17 +329,19 @@ export async function rssXml(env, origin) {
 }
 
 // ---------------------------------------------------------------- 관리자
+// 관리자 '블로그' 탭 목록 (GET /admin/api/blog, /admin/api/bootstrap 공용)
+export async function blogListData(env) {
+  const items = (await env.DB.prepare(`SELECT id, slug, title, description, category, status, published, updated_day, views, author, updated,
+      (SELECT COUNT(*) FROM blog_comments c WHERE c.post_slug = blog_posts.slug AND c.is_deleted = 0) AS comments
+    FROM blog_posts ORDER BY COALESCE(published,'9999') DESC, id DESC`).all()).results;
+  return { items, cats: CATS, today: kst() };
+}
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export async function blogAdmin(req, env, route, role, HttpError, json) {
   const d = env.DB;
   const url = new URL(req.url);
   if (route === "blog/comments") return await commentsAdmin(req, d, url, role, HttpError, json);
-  if (route === "blog" && req.method === "GET") {
-    const items = (await d.prepare(`SELECT id, slug, title, description, category, status, published, updated_day, views, author, updated,
-        (SELECT COUNT(*) FROM blog_comments c WHERE c.post_slug = blog_posts.slug AND c.is_deleted = 0) AS comments
-      FROM blog_posts ORDER BY COALESCE(published,'9999') DESC, id DESC`).all()).results;
-    return json({ items, cats: CATS, today: kst() });
-  }
+  if (route === "blog" && req.method === "GET") return json(await blogListData(env));
   if (route === "blog/post" && req.method === "GET") {
     const p = await d.prepare("SELECT * FROM blog_posts WHERE id=?").bind(Number(url.searchParams.get("id"))).first();
     if (!p) throw new HttpError(404, "글을 찾지 못했어요.");

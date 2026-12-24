@@ -27,6 +27,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS images (name TEXT PRIMARY KEY, mime TEXT, data BLOB, created INTEGER)`,
   `CREATE TABLE IF NOT EXISTS downloads (ts INTEGER, day TEXT, app TEXT, src TEXT, country TEXT)`,
   `CREATE INDEX IF NOT EXISTS downloads_day ON downloads (day)`,
+  `CREATE INDEX IF NOT EXISTS downloads_day_app ON downloads (day, app)`,
   `CREATE TABLE IF NOT EXISTS inquiries (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, kind TEXT, name TEXT, company TEXT,
      email TEXT, phone TEXT, budget TEXT, due TEXT, platform TEXT, body TEXT, lang TEXT, country TEXT, status TEXT, memo TEXT)`,
   `CREATE TABLE IF NOT EXISTS contact_rate (ip TEXT, ts INTEGER)`,
@@ -40,13 +41,31 @@ const SLUG = { caretcapture: "CaretCapture", capture: "CaretCapture", caretimage
   caretpdf: "CaretPDF", pdf: "CaretPDF", caretzip: "CaretZip", zip: "CaretZip", caretcare: "CaretCare", care: "CaretCare",
   caretview: "CaretView", view: "CaretView" };
 let schemaReady = false;
+let schemaPromise = null;
+// 스키마 DDL 은 isolate 마다 매번 돌리지 않고, D1 config 에 적어 둔 버전이 다를 때만 한 번 돌린다.
+//  - SCHEMA · BLOG_SCHEMA · ANALYTICS_SCHEMA · COMMENTS_SCHEMA 에 항목을 더하면 이 값을 올릴 것.
+//  - 모든 DDL 은 IF NOT EXISTS 라 이미 있는 표·인덱스는 건드리지 않는다.
+const SCHEMA_VERSION = "2026-12-24-a";
+
+async function ensureSchema(d) {
+  let v = null;
+  try { const row = await d.prepare("SELECT v FROM config WHERE k='schema_v'").first(); v = row && row.v; } catch { /* config 표가 아직 없음 */ }
+  if (v === SCHEMA_VERSION) return;
+  await d.batch([...SCHEMA, ...BLOG_SCHEMA, ...ANALYTICS_SCHEMA, ...COMMENTS_SCHEMA].map((s) => d.prepare(s)));
+  await migrate(d);
+  await d.prepare("INSERT INTO config (k, v, updated) VALUES ('schema_v', ?, ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, updated=excluded.updated")
+    .bind(SCHEMA_VERSION, Date.now()).run();
+}
 
 async function db(env) {
   if (!env.DB) throw new HttpError(503, "데이터베이스(D1)가 아직 연결되지 않았어요.");
   if (!schemaReady) {
-    await env.DB.batch([...SCHEMA, ...BLOG_SCHEMA, ...ANALYTICS_SCHEMA, ...COMMENTS_SCHEMA].map((s) => env.DB.prepare(s)));
-    await migrate(env.DB);
-    schemaReady = true;
+    if (!schemaPromise) {
+      schemaPromise = ensureSchema(env.DB)
+        .then(() => { schemaReady = true; schemaPromise = null; })
+        .catch((e) => { schemaPromise = null; throw e; });
+    }
+    await schemaPromise;
   }
   return env.DB;
 }
@@ -66,8 +85,9 @@ const clip = (s, n) => String(s ?? "").slice(0, n);
 
 import { indexNowRun } from './indexnow.js';
 import { ANALYTICS_SCHEMA, migrate, hit, visit, analyticsAdmin } from './analytics.js';
-import { BLOG_SCHEMA, blogRoute, blogAdmin, latestJson, sitemapXml, rssXml } from './blog.js';
-import { COMMENTS_SCHEMA, commentsApi } from './comments.js';
+import { BLOG_SCHEMA, blogRoute, blogAdmin, blogListData, latestJson, sitemapXml, rssXml } from './blog.js';
+import { COMMENTS_SCHEMA, commentsApi, adminCommentList } from './comments.js';
+import { digestData } from './digest.js';
 
 export default {
   async fetch(req, env, ctx) {
@@ -271,6 +291,10 @@ async function admin(req, env, route) {
   if (route === "login" && req.method === "POST") return login(req, env);
   const role = await checkToken(req, env);
   if (route === "me") return json({ role });
+  // 로그인 직후 한 번에: role=blog → 블로그 목록·댓글·마감 요약 / admin → 대시보드 통계
+  if (route === "bootstrap" && req.method === "GET") return bootstrap(env, role);
+  // 마감 보고 요약 (role=blog 허용, 개인정보 없이 건수만)
+  if (route === "digest" && req.method === "GET") return json(await digestData(await db(env), new URL(req.url).searchParams.get("day") || today()));
   if (route === "blog" || route.startsWith("blog/")) {
     await db(env);
     const r = await blogAdmin(req, env, route, role, HttpError, json);
@@ -335,9 +359,8 @@ function daysBack(n) {
   return out;
 }
 
-async function stats(req, env) {
+async function statsData(env, n = 30) {
   const d = await db(env);
-  const n = Math.min(90, Math.max(7, Number(new URL(req.url).searchParams.get("days")) || 30));
   const days = daysBack(n);
   const from = days[0];
   const d7 = days[days.length - 7];
@@ -358,8 +381,22 @@ async function stats(req, env) {
   ]);
   const inqNew = await d.prepare("SELECT COUNT(*) n FROM inquiries WHERE status='new'").first("n");
   const aff7 = await d.prepare("SELECT COUNT(*) n FROM aff_clicks WHERE day>=?").bind(d7).first("n");
-  return json({ days, dau, installs, versions, events, oses, clicks, clickDay, totals, wau, dl7, dlTotal, dlDay,
-    inqNew, aff7, apps: APPS, today: today() });
+  return { days, dau, installs, versions, events, oses, clicks, clickDay, totals, wau, dl7, dlTotal, dlDay,
+    inqNew, aff7, apps: APPS, today: today() };
+}
+
+async function stats(req, env) {
+  const n = Math.min(90, Math.max(7, Number(new URL(req.url).searchParams.get("days")) || 30));
+  return json(await statsData(env, n));
+}
+
+async function bootstrap(env, role) {
+  const d = await db(env);
+  if (role === "blog") {
+    const [blog, comments, digest] = await Promise.all([blogListData(env), adminCommentList(d), digestData(d, today())]);
+    return json({ role, blog, comments: { items: comments }, digest });
+  }
+  return json({ role, stats: await statsData(env, 30) });
 }
 
 async function getConfig(req, env) {

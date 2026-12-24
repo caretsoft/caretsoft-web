@@ -6,7 +6,11 @@
 <meta name="robots" content="noindex, nofollow">
 <title>caretsoft 관리자</title>
 <link rel="icon" href="/favicon.ico">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Google Fonts CSS 가 화면 그리기를 막지 않도록 비차단(media=print → 불러온 뒤 all)으로 받는다. 잠시 동안은 시스템 글꼴로 보인다. -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{--ink:#121417;--sub:#3f454e;--mute:#6b7079;--bg:#f4f5f3;--card:#fff;--line:#e3e5e0;--mint:#12b886;--mint-d:#0c8f68;--mint-l:#dff7ee;--warn:#fff4d6;--red:#e03131;
 --c1:#12b886;--c2:#4263eb;--c3:#f03e3e}
@@ -154,7 +158,7 @@ th,td{padding:7px 5px}
 <a data-tab="inq">문의 <span class="pill on hide" id="inqBadge"></span></a>
 <a data-tab="log">기록</a>
 </nav>
-<div class="right"><span id="who"></span><button class="btn g sm" id="logout">로그아웃</button></div>
+<div class="right"><span id="who"></span><button class="btn g sm" id="refreshTab" title="지금 탭을 다시 불러와요">새로고침</button><button class="btn g sm" id="logout">로그아웃</button></div>
 </div></header>
 
 <main>
@@ -224,6 +228,10 @@ th,td{padding:7px 5px}
 <div id="blogListView">
 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">블로그</h2><a class="btn g sm" href="/blog/" target="_blank">블로그 열기 ↗</a><button class="btn p" id="bNew" style="margin-left:auto">＋ 새 글 쓰기</button></div>
 <p class="sub" style="margin-top:6px">caretsoft.co.kr/blog 에 올라가는 글이에요. 발행하면 바로 사이트·사이트맵·RSS에 들어가고, 3시간 안에 네이버·빙에 자동으로 알려요. 발행일을 앞으로 잡으면 그날 아침에 공개돼요.</p>
+<div class="card hide" id="digestCard" style="margin-bottom:14px">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">오늘 마감 요약</h3><span class="muted" id="digestDay"></span><span class="muted" style="margin-left:auto">건수만 표시 · 개인정보 없음</span></div>
+<div class="grid k5" id="digestKpi" style="margin-top:10px"></div>
+</div>
 <details class="card" style="margin-bottom:14px"><summary><b>글쓰기 규칙 (피클 지시서 요약)</b></summary>
 <div class="muted" style="line-height:1.9;padding-bottom:8px">
 · 주 3회 월·수·금 오전 10시 발행 · 본문 1,500~2,500자, 실제 프로그램 화면 3~6장<br>
@@ -241,7 +249,7 @@ th,td{padding:7px 5px}
 </div>
 </div>
 <div id="blogEditView" class="hide">
-<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="btn g sm" id="bBack">← 목록</button><h2 style="margin:0" id="bHead">새 글</h2><span class="pill" id="bState"></span>
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="btn g sm" id="bBack">← 목록</button><h2 style="margin:0" id="bHead">새 글</h2><span class="pill" id="bState"></span><span class="pill hide" id="bDirty" style="background:#fff4d6;color:#8a5a00">저장하지 않은 변경</span>
 <span style="margin-left:auto;display:flex;gap:8px"><a class="btn g sm hide" id="bPreviewLink" target="_blank">미리보기 페이지 ↗</a><button class="btn r sm hide" id="bDel">삭제</button></span></div>
 <div class="card" style="margin-top:12px">
 <div class="row r2">
@@ -250,7 +258,7 @@ th,td{padding:7px 5px}
 </div>
 <div class="row r2">
 <div><label>요약 · 검색 결과 설명 <span class="cnt" id="cDesc"></span></label><input type="text" id="bDesc" maxlength="160" placeholder="계약서 PDF 여러 개를 한 파일로. 업로드 없이 내 PC에서 30초면 끝나요."></div>
-<div><label>검색 키워드 (쉼표로)</label><input type="text" id="bKw" placeholder="PDF 합치기, PDF 합치기 무료, PDF 병합"></div>
+<div><label>검색 키워드 (쉼표로, 200자까지) <span class="cnt" id="cKw"></span></label><input type="text" id="bKw" maxlength="200" placeholder="PDF 합치기, PDF 합치기 무료, PDF 병합"></div>
 </div>
 <div class="row r3" style="align-items:end">
 <div><label>대표 이미지 (공유 미리보기 1200×630, 선택)</label><input type="text" id="bImg" readonly placeholder="없으면 사이트 기본 그림"></div>
@@ -260,7 +268,7 @@ th,td{padding:7px 5px}
 </div>
 <div class="dtools" style="margin-top:14px">
 <label class="btn g sm" style="margin:0;cursor:pointer">🖼 본문에 사진 넣기<input type="file" id="bPic" accept="image/png,image/jpeg,image/webp" class="hide" multiple></label>
-<button class="btn g sm" data-ins="[[download:capture]]">⬇ 캡처 다운로드</button><button class="btn g sm" data-ins="[[download:image]]">⬇ 이미지 다운로드</button><button class="btn g sm" data-ins="[[download:pdf]]">⬇ PDF 다운로드</button><button class="btn g sm" data-ins="[[download:zip]]">⬇ 압축 다운로드</button><button class="btn g sm" data-ins="[[download:care]]">⬇ PC 점검 다운로드</button><button class="btn g sm" data-ins="[[phone]]">📱 휴대폰 점검</button>
+<button class="btn g sm" data-ins="[[download:capture]]">⬇ 캡처 다운로드</button><button class="btn g sm" data-ins="[[download:image]]">⬇ 이미지 다운로드</button><button class="btn g sm" data-ins="[[download:pdf]]">⬇ PDF 다운로드</button><button class="btn g sm" data-ins="[[download:zip]]">⬇ 압축 다운로드</button><button class="btn g sm" data-ins="[[download:care]]">⬇ PC 점검 다운로드</button><button class="btn g sm" data-ins="[[download:view]]">⬇ 칼렛뷰 다운로드</button><button class="btn g sm" data-ins="[[phone]]">📱 휴대폰 점검</button>
 <button class="btn g sm" data-ins="[[box]]">📦 박스 계산기</button><button class="btn g sm" data-ins="[[tip:**팁** 내용]]">💡 팁 상자</button><button class="btn g sm" data-ins="## 소제목">H 소제목</button>
 <button class="btn g sm" data-ins="| 항목 | 내용 |\n|---|---|\n| | |">표</button><span class="muted" style="align-self:center">키보드 키는 &lt;kbd&gt;Ctrl&lt;/kbd&gt;</span>
 </div>
@@ -337,6 +345,15 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const APPS = ["CaretCapture", "CaretImage", "CaretPDF", "CaretZip", "CaretCare", "CaretView"];
 const COLORS = { CaretCapture: "var(--c1)", CaretImage: "var(--c2)", CaretPDF: "var(--c3)", CaretZip: "#f08c00", CaretCare: "#7950f2", CaretView: "#0c86b8" };
 const HEX = { CaretCapture: "#12b886", CaretImage: "#4263eb", CaretPDF: "#f03e3e", CaretZip: "#f08c00", CaretCare: "#7950f2", CaretView: "#0c86b8" };
+// 프로그램이 보내는 기능 이벤트 이름 → 화면에 보여 줄 이름 (대시보드·분석 사용자 표·CSV 한 곳에서 쓴다)
+const EV_LABEL = {
+  check: "한 번에 점검", scan: "빠른 검사", clean: "용량 정리", startup: "시작 프로그램 끄기", big_delete: "큰 파일 지우기",
+  ad_win: "Windows 광고 끄기", ad_win_undo: "Windows 광고 되돌리기", ad_block: "팝업 광고 차단", ad_web: "광고 알림 설정 열기",
+  extract: "압축 풀기", compress: "압축·PDF 용량 줄이기", fix_name: "한글 이름 복구",
+  convert: "사진 변환", save: "PDF 저장", split: "PDF 나누기", images: "PDF→이미지",
+  scroll: "스크롤 캡처", ocr: "글자 복사", gif: "GIF 녹화",
+  view_save: "칼렛뷰 저장", view_print: "칼렛뷰 인쇄", view_batch: "칼렛뷰 일괄 변환",
+};
 let TOKEN = sessionStorage.getItem("cs_admin") || "";
 let CFG = null;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -367,14 +384,22 @@ $("#loginForm").addEventListener("submit", async (e) => {
   } catch (err) { $("#lerr").textContent = err.message; }
   $("#lbtn").disabled = false;
 });
-function logout() { TOKEN = ""; sessionStorage.removeItem("cs_admin"); $("#app").classList.add("hide"); $("#login").classList.remove("hide"); }
+function logout() {
+  TOKEN = ""; sessionStorage.removeItem("cs_admin"); $("#app").classList.add("hide"); $("#login").classList.remove("hide");
+  for (const k in loaded) delete loaded[k]; CUR_TAB = "";
+}
 $("#logout").onclick = logout;
 
 $$("header nav a").forEach((a) => a.onclick = () => show(a.dataset.tab));
-function show(tab) {
+let CUR_TAB = "";
+const loaded = {}; // 탭별로 한 번 불러오면 기억해 두고, 탭을 다시 눌러도 재요청하지 않는다(새로고침 버튼·저장 뒤에만 갱신)
+function show(tab, force) {
+  if (tab !== CUR_TAB && CUR_TAB === "blog" && !confirmLeaveBlogEdit()) return;
+  CUR_TAB = tab;
   $$("header nav a").forEach((a) => a.classList.toggle("on", a.dataset.tab === tab));
   const onTab = $(`header nav a[data-tab="${tab}"]`); if (onTab && onTab.scrollIntoView) onTab.scrollIntoView({ block: "nearest", inline: "center" });
   $$("main section").forEach((s) => s.classList.toggle("hide", s.dataset.page !== tab));
+  if (!force && loaded[tab]) return;
   if (tab === "dash") loadStats();
   if (tab === "banners" || tab === "versions") loadConfig();
   if (tab === "log") loadLog();
@@ -383,20 +408,30 @@ function show(tab) {
   if (tab === "blog") loadBlog();
   if (tab === "ana") loadAna();
 }
+$("#refreshTab").onclick = () => { if (CUR_TAB && confirmLeaveBlogEdit()) show(CUR_TAB, true); };
 
 let ROLE = "admin";
 async function start() {
   $("#login").classList.add("hide"); $("#app").classList.remove("hide");
-  try { ROLE = (await api("me")).role; } catch { return; }
+  // 로그인 직후 한 요청으로: blog → 블로그 목록·댓글·마감 요약 / admin → 대시보드 통계
+  let b; try { b = await api("bootstrap"); } catch { return; }
+  ROLE = b.role || "admin";
   const blogOnly = ROLE === "blog";
   $$("header nav a").forEach((a) => a.classList.toggle("hide", blogOnly && a.dataset.tab !== "blog"));
   $("#who").textContent = blogOnly ? "블로그 작성자" : "관리자";
+  if (b.stats) { renderStats(b.stats); loaded.dash = true; }
+  if (b.blog) { applyBlog(b.blog); renderBlogList(); loaded.blog = true; }
+  if (b.comments) applyComments(b.comments.items || []);
+  if (b.digest) applyDigest(b.digest);
   show(blogOnly ? "blog" : "dash");
 }
 
 // --- 대시보드 ---
 async function loadStats() {
   let s; try { s = await api("stats?days=30"); } catch (e) { $("#kpis").innerHTML = `<div class="card empty">${esc(e.message)}</div>`; return; }
+  renderStats(s); loaded.dash = true;
+}
+function renderStats(s) {
   $("#asof").textContent = `· 기준일 ${s.today}`;
   setInqBadge(s.inqNew || 0);
   const sum = (arr, f = () => true) => arr.filter(f).reduce((a, b) => a + b.n, 0);
@@ -419,8 +454,7 @@ async function loadStats() {
   $("#chart").innerHTML = lineChart(s.days, APPS.map((a) => ({ name: a, color: HEX[a], values: s.days.map((d) => (s.dau.find((r) => r.day === d && r.app === a) || {}).n || 0) })));
   $("#clicks").innerHTML = s.clicks.length ? table(["배너", "프로그램", "클릭"], s.clicks.map((r) => [r.banner, (r.app || "-").replace("Caret", ""), fmt(r.n)])) : `<div class="empty">아직 클릭이 없어요.</div>`;
   $("#versions").innerHTML = s.versions.length ? table(["프로그램", "버전", "사용자"], s.versions.map((r) => [r.app, r.ver, fmt(r.n)])) : `<div class="empty">아직 데이터가 없어요. 가오픈 후 프로그램이 실행되면 쌓여요.</div>`;
-  const EV = { check: "한 번에 점검", scan: "빠른 검사", clean: "용량 정리", startup: "시작 프로그램 끄기", big_delete: "큰 파일 지우기", extract: "압축 풀기", compress: "압축하기", fix_name: "한글 이름 복구", convert: "사진 변환", save: "PDF 저장", split: "PDF 나누기", compress: "PDF 용량 줄이기", images: "PDF→이미지", ad_block: "광고 차단", view_save: "칼렛뷰 저장", view_print: "칼렛뷰 인쇄", view_batch: "칼렛뷰 일괄 변환" };
-  $("#events").innerHTML = s.events.length ? table(["기능", "횟수"], s.events.map((r) => [EV[r.ev] || r.ev, fmt(r.n)])) : `<div class="empty">아직 데이터가 없어요.</div>`;
+  $("#events").innerHTML = s.events.length ? table(["기능", "횟수"], s.events.map((r) => [EV_LABEL[r.ev] || r.ev, fmt(r.n)])) : `<div class="empty">아직 데이터가 없어요.</div>`;
   $("#oses").innerHTML = s.oses.length ? table(["버전", "사용자"], s.oses.map((r) => [r.os ? "Windows " + r.os : "알 수 없음", fmt(r.n)])) : `<div class="empty">-</div>`;
 }
 
@@ -459,7 +493,7 @@ async function loadConfig() {
     $("#srcNote").innerHTML = d.source === "admin"
       ? `지금 프로그램에 나가는 설정은 <b>관리자에서 저장한 값</b>이에요. (마지막 저장 ${new Date(d.updated).toLocaleString("ko-KR")})`
       : `지금은 <b>저장소 파일(api/apps.json)</b> 값이 나가고 있어요. 여기서 저장하면 이 화면의 값이 우선해요.`;
-    renderBanners(); renderVersions();
+    renderBanners(); renderVersions(); loaded.banners = loaded.versions = true;
   } catch (e) { toast(e.message); }
 }
 
@@ -875,7 +909,7 @@ function setInqBadge(n) {
 }
 async function loadInq() {
   try { const d = await api("inquiries"); INQ = d.items; INQ_KINDS = d.kinds; } catch (e) { toast(e.message); return; }
-  setInqBadge(INQ.filter((x) => x.status === "new").length); renderInq();
+  setInqBadge(INQ.filter((x) => x.status === "new").length); renderInq(); loaded.inq = true;
 }
 const ST = { new: "새 문의", doing: "진행 중", done: "완료", spam: "스팸" };
 function renderInq() {
@@ -907,7 +941,6 @@ ${x.kind === "dev" || x.kind === "b2b" ? `<div class="muted" style="margin-top:4
 let ANA = null, ANA_DAYS = 30, ANA_USERS = [];
 const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 + "%" : "-");
 const SHORT = (a) => a.replace("Caret", "");
-const EVN = { convert: "사진 변환", save: "PDF 저장", split: "PDF 나누기", compress: "PDF 용량", images: "PDF→이미지", scroll: "스크롤 캡처", ocr: "글자 복사", gif: "GIF 녹화", extract: "압축 풀기", compress: "압축하기", fix_name: "한글 이름 복구", check: "한 번에 점검", scan: "빠른 검사", clean: "용량 정리", startup: "시작 프로그램 끄기", big_delete: "큰 파일 지우기" };
 function csv(name, head, rows) {
   const s = "\ufeff" + [head, ...rows].map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([s], { type: "text/csv" })); a.download = name; a.click();
@@ -978,25 +1011,29 @@ async function loadAna() {
   $("#anaDev").innerHTML = A.pvDev.length ? table(["기기", "OS", "브라우저", "방문자"], A.pvDev.map((r) => [r.device, r.os, r.browser, fmt(r.uv)])) : `<div class="empty">아직 데이터가 없어요.</div>`;
   const cc = (x) => (x[1] ? `${pct(x[0], x[1])} <span class="muted">(${x[0]}/${x[1]})</span>` : '<span class="muted">-</span>');
   $("#anaCohort").innerHTML = A.cohorts.length ? `<table class="dt"><tr><th>첫 실행 주</th><th>인원</th><th>1일 뒤</th><th>7일 뒤</th><th>14일 뒤</th><th>30일 뒤</th></tr>${A.cohorts.map((c) => `<tr><td>${c.week} 주</td><td>${fmt(c.size)}</td><td>${cc(c.d1)}</td><td>${cc(c.d7)}</td><td>${cc(c.d14)}</td><td>${cc(c.d30)}</td></tr>`).join("")}</table>` : `<div class="empty">아직 데이터가 없어요.</div>`;
+  loaded.ana = true;
   loadAnaUsers();
 }
 async function loadAnaUsers() {
   const app = $("#anaUApp").value;
   try { ANA_USERS = (await api(`analytics/users?days=${ANA_DAYS}${app ? "&app=" + app : ""}`)).users; } catch (e) { toast(e.message); return; }
-  const evs = (o) => Object.entries(o).map(([k, v]) => `${EVN[k] || k} ${v}`).join(" · ");
+  const evs = (o) => Object.entries(o).map(([k, v]) => `${EV_LABEL[k] || k} ${v}`).join(" · ");
   $("#anaUsers").innerHTML = ANA_USERS.length ? `<table class="dt"><tr><th>설치 번호</th><th>프로그램</th><th>첫 실행</th><th>마지막</th><th>사용일 수</th><th>버전</th><th>Windows</th><th>국가·언어</th><th style="text-align:left">기능 (쓴 날 수)</th></tr>${ANA_USERS.map((u) => `<tr><td><code>${esc(u.id)}</code></td><td>${SHORT(u.app)}</td><td>${u.installed || u.first}</td><td>${u.last}</td><td>${fmt(u.days)}</td><td>${esc(u.ver)}</td><td>${esc(u.os)}</td><td>${esc(u.country)} ${esc(u.lang)}</td><td style="text-align:left">${esc(evs(u.evs)) || '<span class="muted">-</span>'}</td></tr>`).join("")}</table><p class="muted">${fmt(ANA_USERS.length)}명 (최근 사용 순, 최대 1,000명)</p>` : `<div class="empty">이 기간에 프로그램을 켠 사용자가 없어요.</div>`;
 }
 $("#anaUApp").onchange = loadAnaUsers;
-$("#anaUCsv").onclick = () => csv(`caretsoft_users_${ANA_DAYS}d.csv`, ["설치번호", "프로그램", "첫 실행", "마지막", "사용일 수", "버전", "Windows", "국가", "언어", ...Object.keys(EVN).map((k) => EVN[k])],
-  ANA_USERS.map((u) => [u.id, u.app, u.installed || u.first, u.last, u.days, u.ver, u.os, u.country, u.lang, ...Object.keys(EVN).map((k) => u.evs[k] || 0)]));
+$("#anaUCsv").onclick = () => csv(`caretsoft_users_${ANA_DAYS}d.csv`, ["설치번호", "프로그램", "첫 실행", "마지막", "사용일 수", "버전", "Windows", "국가", "언어", ...Object.keys(EV_LABEL).map((k) => EV_LABEL[k])],
+  ANA_USERS.map((u) => [u.id, u.app, u.installed || u.first, u.last, u.days, u.ver, u.os, u.country, u.lang, ...Object.keys(EV_LABEL).map((k) => u.evs[k] || 0)]));
 
 // --- 블로그 ---
 let BLOG = { items: [], cats: {} }, BEDIT = null, pvTimer = null;
-async function loadBlog() {
-  try { BLOG = await api("blog"); } catch (e) { toast(e.message); return; }
+function applyBlog(d) {
+  BLOG = d;
   $("#bCat").innerHTML = Object.entries(BLOG.cats).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
-  renderBlogList();
-  loadBlogComments();
+}
+async function loadBlog() {
+  // 목록·댓글·마감 요약을 한 번에 병렬로
+  const pBlog = api("blog").then((d) => { applyBlog(d); renderBlogList(); loaded.blog = true; }).catch((e) => toast(e.message));
+  await Promise.all([pBlog, loadBlogComments(), loadDigest()]);
 }
 function blogState(x) {
   if (x.status !== "published") return ["임시 저장", ""];
@@ -1005,17 +1042,36 @@ function blogState(x) {
 }
 function renderBlogList() {
   $("#blogListView").classList.remove("hide"); $("#blogEditView").classList.add("hide");
-  $("#blogList").innerHTML = BLOG.items.length ? `<table><tr><th>제목</th><th>분류</th><th>상태</th><th>발행일</th><th style="text-align:right">조회</th><th></th></tr>` +
+  $("#blogList").innerHTML = BLOG.items.length ? `<table><tr><th>제목</th><th>분류</th><th>상태</th><th>발행일</th><th style="text-align:right"><span title="누적 열람 수(봇 포함 가능). 분석 탭의 '블로그 조회'는 봇을 걸러 낸 숫자라 다를 수 있어요">조회 ⓘ</span></th><th></th></tr>` +
     BLOG.items.map((x) => { const [s, c] = blogState(x); return `<tr><td><b>${esc(x.title)}</b><div class="muted">/blog/${esc(x.slug)}/${x.author === "blog" ? " · 피클" : ""}${x.comments ? ` · 댓글 ${fmt(x.comments)}` : ""}</div></td>
 <td>${esc(BLOG.cats[x.category] || x.category)}</td><td><span class="pill ${c}">${s}</span></td><td>${x.published || "-"}${x.updated_day ? `<div class="muted">수정 ${x.updated_day}</div>` : ""}</td>
-<td class="n">${fmt(x.views)}</td><td style="text-align:right;white-space:nowrap">${c === "on" ? `<a class="btn g sm" href="/blog/${esc(x.slug)}/" target="_blank">보기</a> ` : ""}<button class="btn g sm" data-bedit="${x.id}">고치기</button></td></tr>`; }).join("") + `</table>`
+<td class="n">${fmt(x.views)}</td><td style="text-align:right;white-space:nowrap">${c === "on" ? `<a class="btn g sm" href="/blog/${esc(x.slug)}/" target="_blank">보기</a> ` : ""}<button class="btn g sm" data-bedit="${x.id}">고치기</button></td></tr>`; }).join("") +
+    `</table><p class="muted" style="margin:8px 0 0">조회 ⓘ = 이 글을 연 누적 횟수예요(봇 포함 가능). 분석 탭의 '블로그 조회'는 봇을 걸러 낸 방문자 기준이라 숫자가 다를 수 있어요.</p>`
     : `<div class="empty">아직 글이 없어요. 오른쪽 위 [새 글 쓰기]로 시작하세요.</div>`;
   $$("#blogList [data-bedit]").forEach((b) => b.onclick = () => openBlog(+b.dataset.bedit));
 }
+// 오늘 마감 요약 (GET /admin/api/digest — 건수만 오고 개인정보는 없어요)
+function applyDigest(dg) {
+  if (!dg || !dg.day) { $("#digestCard").classList.add("hide"); return; }
+  $("#digestCard").classList.remove("hide");
+  $("#digestDay").textContent = `· ${dg.day} (한국 시간)`;
+  const dl = dg.downloads || {}, bg = dg.blog || {}, iq = dg.inquiries || {};
+  const apps = Object.entries(dl.byApp || {}).filter(([, n]) => n).map(([a, n]) => `${a.replace("Caret", "")} ${fmt(n)}`).join(" · ");
+  const cards = [
+    ["방문자", dg.visitors || 0, `페이지뷰 ${fmt(dg.pageviews)} · 블로그 글 조회 ${fmt(dg.blogViews)}`],
+    ["다운로드", dl.total || 0, `블로그 경유 ${fmt(dl.fromBlog)}${apps ? " · " + apps : ""}`],
+    ["배너 클릭", dg.bannerClicks || 0, `쿠팡 상품 클릭 ${fmt(dg.affClicks)}`],
+    ["블로그 글", bg.published || 0, `발행 ${fmt(bg.published)} · 예약 ${fmt(bg.scheduled)} · 초안 ${fmt(bg.drafts)} · 누적 조회 ${fmt(bg.views)}`],
+    ["새 댓글", dg.commentsNew || 0, `오늘 새 문의 ${fmt(iq.day)} · 처리 전 문의 ${fmt(iq.new)}`],
+  ];
+  $("#digestKpi").innerHTML = cards.map(([l, v, s]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${fmt(v)}</div><div class="s">${esc(s)}</div></div>`).join("");
+}
+async function loadDigest() {
+  try { applyDigest(await api("digest")); } catch { $("#digestCard").classList.add("hide"); }
+}
 let BLOG_CM = [];
-async function loadBlogComments() {
-  try { BLOG_CM = (await api("blog/comments")).items || []; }
-  catch (e) { $("#cmAdminList").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+function applyComments(items) {
+  BLOG_CM = items || [];
   $("#cmAdminCount").textContent = BLOG_CM.length ? `· ${fmt(BLOG_CM.length)}개` : "";
   // author·content는 서버에서 HTML 이스케이프돼 온다. 글 제목(post_title)은 여기서 이스케이프한다.
   $("#cmAdminList").innerHTML = BLOG_CM.length ? `<table><tr><th>글</th><th>댓글</th><th>작성</th><th></th></tr>` +
@@ -1030,12 +1086,31 @@ async function loadBlogComments() {
     catch (e) { alert(e.message); }
   });
 }
+async function loadBlogComments() {
+  try { applyComments((await api("blog/comments")).items || []); }
+  catch (e) { $("#cmAdminList").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
 $("#cmAdminReload").onclick = loadBlogComments;
 function cnt() {
   $("#cTitle").textContent = `${$("#bTitle").value.length}/60`;
   const n = $("#bDesc").value.length; $("#cDesc").textContent = `${n}자 ${n < 80 ? "(80~120 권장)" : n > 120 ? "(조금 길어요)" : "✓"}`;
+  const kw = $("#bKw").value.length, cKw = $("#cKw");
+  cKw.textContent = `${kw} / 200${kw > 200 ? " · 넘침(저장하면 200자에서 잘려요)" : kw > 180 ? " · 한도 임박" : ""}`;
+  cKw.style.color = kw > 200 ? "var(--red)" : kw > 180 ? "#b35c00" : "";
   $("#cBody").textContent = `${$("#bBody").value.replace(/\s/g, "").length.toLocaleString()}자 (공백 빼고)`;
 }
+// --- 편집기 변경 추적(더티 플래그) ---
+const B_FIELDS = ["bTitle", "bSlug", "bCat", "bDesc", "bKw", "bImg", "bBody", "bDate"];
+let B_SNAP = "";
+const bSnap = () => B_FIELDS.map((id) => $("#" + id).value).join("\u0001");
+const isBlogEditing = () => CUR_TAB === "blog" && !$("#blogEditView").classList.contains("hide");
+const isBlogDirty = () => isBlogEditing() && bSnap() !== B_SNAP;
+function markDirty() { const el = $("#bDirty"); if (el) el.classList.toggle("hide", !isBlogDirty()); }
+function confirmLeaveBlogEdit() {
+  if (!isBlogDirty()) return true;
+  return confirm("저장하지 않은 내용이 있어요. 저장하지 않고 나갈까요?");
+}
+window.addEventListener("beforeunload", (e) => { if (isBlogDirty()) { e.preventDefault(); e.returnValue = ""; return ""; } });
 function schedulePv() { clearTimeout(pvTimer); pvTimer = setTimeout(async () => {
   try { $("#bPv").innerHTML = (await api("blog/preview", { method: "POST", body: JSON.stringify({ body: $("#bBody").value }) })).html || '<p class="muted">본문을 쓰면 여기에 보여요.</p>'; } catch {}
 }, 400); }
@@ -1055,10 +1130,34 @@ async function openBlog(id) {
   $("#bHint").textContent = live ? "발행된 글이에요. 고친 뒤 [수정 내용 발행]을 누르면 바로 바뀌어요." : "임시 저장한 글은 사이트에 보이지 않아요. 미리보기 페이지로 확인할 수 있어요.";
   $("#bPreviewLink").classList.toggle("hide", !link); if (link) $("#bPreviewLink").href = link;
   $("#bDel").classList.toggle("hide", !id);
+  B_SNAP = bSnap(); markDirty();
   cnt(); schedulePv(); window.scrollTo(0, 0);
 }
+// 발행 전 간단 체크: 고칠 수 있는 것은 경고만 하고, 사용자가 확인하면 그대로 발행한다(서버 규칙은 그대로)
+function lintPost() {
+  const w = [];
+  const title = $("#bTitle").value.trim(), desc = $("#bDesc").value.trim(), kw = $("#bKw").value, body = $("#bBody").value, slug = $("#bSlug").value.trim();
+  const known = ["capture", "image", "pdf", "zip", "care", "view"];
+  if (!title) w.push("제목이 비어 있어요.");
+  else if (title.length > 45) w.push(`제목이 ${title.length}자로 길어요 (40자 안팎 권장).`);
+  if (desc.length < 20) w.push(`요약이 ${desc.length}자예요 — 발행하려면 20자 이상 필요해요.`);
+  else if (desc.length < 80 || desc.length > 120) w.push(`요약이 ${desc.length}자예요 (80~120자 권장).`);
+  if (kw.length > 200) w.push(`검색 키워드가 ${kw.length}자예요 — 200자까지만 저장돼요.`);
+  else if (kw.length > 180) w.push(`검색 키워드가 ${kw.length}자로 한도(200자)에 가까워요.`);
+  const ins = [...body.matchAll(/\[\[download:([a-z]+)\]\]/g)].map((m) => m[1]);
+  if (!ins.length) w.push("본문에 다운로드 버튼([[download:…]])이 없어요.");
+  const bad = ins.filter((a) => !known.includes(a));
+  if (bad.length) w.push(`모르는 다운로드 이름이 있어요: ${[...new Set(bad)].join(", ")} (${known.join("·")}만 됩니다).`);
+  if (slug && BLOG.items.some((x) => x.slug === slug && x.id !== BEDIT)) w.push(`주소(slug) '${slug}'를 다른 글이 이미 쓰고 있어요.`);
+  return w;
+}
 async function saveBlog(status) {
-  if (status === "published" && !confirm($("#bDate").value > BLOG.today ? `${$("#bDate").value} 아침에 공개되도록 예약할까요?` : "지금 사이트에 발행할까요?")) return;
+  if (status === "published") {
+    let msg = $("#bDate").value > BLOG.today ? `${$("#bDate").value} 아침에 공개되도록 예약할까요?` : "지금 사이트에 발행할까요?";
+    const w = lintPost();
+    if (w.length) msg = "발행 전 확인이 필요해요:\n· " + w.join("\n· ") + "\n\n" + msg;
+    if (!confirm(msg)) return;
+  }
   const body = { id: BEDIT, title: $("#bTitle").value, slug: $("#bSlug").value, category: $("#bCat").value, description: $("#bDesc").value,
     keywords: $("#bKw").value, image: $("#bImg").value, body: $("#bBody").value, status, published: $("#bDate").value };
   try { const d = await api("blog", { method: "POST", body: JSON.stringify(body) });
@@ -1074,17 +1173,22 @@ function insertAt(txt) {
   const ta = $("#bBody"), s = ta.selectionStart, e = ta.selectionEnd, v = ta.value;
   const pre = s && v[s - 1] !== "\n" ? "\n\n" : "", post = "\n\n";
   ta.value = v.slice(0, s) + pre + txt + post + v.slice(e); ta.focus(); ta.selectionStart = ta.selectionEnd = s + pre.length + txt.length + post.length;
-  cnt(); schedulePv();
+  cnt(); markDirty(); schedulePv();
 }
 $("#bNew").onclick = () => openBlog(0);
-$("#bBack").onclick = () => { if (confirm("저장하지 않은 내용은 사라져요. 목록으로 갈까요?")) loadBlog(); };
+$("#bBack").onclick = () => { if (confirmLeaveBlogEdit()) loadBlog(); };
 $("#bDraft").onclick = () => saveBlog("draft");
 $("#bPub").onclick = () => saveBlog("published");
 $("#bDel").onclick = async () => { if (!confirm("이 글을 지울까요? 되돌릴 수 없어요.")) return;
   try { await api("blog?id=" + BEDIT, { method: "DELETE" }); toast("지웠어요."); loadBlog(); } catch (e) { alert(e.message); } };
 ["bTitle", "bDesc"].forEach((id) => $("#" + id).oninput = cnt);
-$("#bBody").oninput = () => { cnt(); schedulePv(); };
-$("#bTitle").addEventListener("change", () => { if (!$("#bSlug").value && /^[\x00-\x7f]+$/.test($("#bTitle").value)) $("#bSlug").value = $("#bTitle").value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); });
+$("#bBody").oninput = () => { cnt(); schedulePv(); markDirty(); };
+$("#bTitle").addEventListener("change", () => { if (!$("#bSlug").value && /^[\x00-\x7f]+$/.test($("#bTitle").value)) { $("#bSlug").value = $("#bTitle").value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); markDirty(); } });
+// 어느 칸이든 바꾸면 더티 표시를 갱신 (키워드는 글자 수 카운터도)
+B_FIELDS.forEach((id) => {
+  const el = $("#" + id), on = () => { if (id === "bKw") cnt(); markDirty(); };
+  el.addEventListener("input", on); el.addEventListener("change", on);
+});
 $$("[data-ins]").forEach((b) => b.onclick = () => insertAt(b.dataset.ins.replace(/\\n/g, "\n")));
 $("#bPic").onchange = async (e) => {
   for (const f of e.target.files) { try { toast("사진을 올리는 중…"); insertAt(`![${f.name.replace(/\.[^.]+$/, "")}](${await upImg(f, 1200, 2400, false, 300 * 1024)})`); } catch (err) { alert(err.message); } }
@@ -1092,7 +1196,7 @@ $("#bPic").onchange = async (e) => {
 };
 $("#bImgFile").onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
-  try { const u = await upImg(f, 1200, 630, true, 300 * 1024); $("#bImg").value = u; $("#bImgPrev").src = u; $("#bImgPrev").style.visibility = "visible"; } catch (err) { alert(err.message); }
+  try { const u = await upImg(f, 1200, 630, true, 300 * 1024); $("#bImg").value = u; $("#bImgPrev").src = u; $("#bImgPrev").style.visibility = "visible"; markDirty(); } catch (err) { alert(err.message); }
   e.target.value = "";
 };
 
@@ -1102,7 +1206,7 @@ async function loadAff() {
   try { AFF = await api("aff"); } catch (e) { toast(e.message); return; }
   $("#aSlot").innerHTML = Object.entries(AFF.slots).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
   const per = $("#affPerSlot"); if (per && AFF.perSlot) per.textContent = `${AFF.perSlot}개`;
-  renderAff(); if (!AFF_EDIT) resetAffForm();
+  renderAff(); if (!AFF_EDIT) resetAffForm(); loaded.aff = true;
 }
 function affLive(x) {
   if (!x.enabled) return ["꺼짐", "off"];
@@ -1267,6 +1371,7 @@ async function loadLog() {
     const d = await api("audit");
     const A = { blog: "블로그", aff: "쿠팡 상품", login: "로그인", config: "설정 저장", reset: "되돌리기", design: "AI 배너 만들기", nanobanana: "나노바나나 배너" };
     $("#logList").innerHTML = d.items.length ? table(["시각", "내용", ""], d.items.map((r) => [new Date(r.ts).toLocaleString("ko-KR"), A[r.action] || r.action, r.detail || ""])) : `<div class="empty">기록이 없어요.</div>`;
+    loaded.log = true;
   } catch (e) { toast(e.message); }
 }
 

@@ -173,15 +173,18 @@ async function deleteComment(req, env, d, url, HttpError, json, checkToken) {
   return json({ ok: true, id, count });
 }
 
+// 관리자 '블로그' 탭 댓글 목록 (GET /admin/api/blog/comments, /admin/api/bootstrap 공용)
+export async function adminCommentList(d) {
+  const rows = (await d.prepare(`SELECT c.id, c.post_slug, c.author, c.content, c.created_at, c.is_deleted, c.deleted_by,
+      p.title AS post_title
+    FROM blog_comments c LEFT JOIN blog_posts p ON p.slug = c.post_slug
+    WHERE c.is_deleted=0 ORDER BY c.created_at DESC, c.id DESC LIMIT 200`).all()).results || [];
+  return rows.map((r) => ({ ...r, author: esc(r.author), content: esc(r.content) }));
+}
+
 // 관리자 '블로그' 탭: 댓글 목록 · 삭제 (admin·pickle 계정 모두 블로그 탭 안에서 쓴다)
 export async function commentsAdmin(req, d, url, role, HttpError, json) {
-  if (req.method === "GET") {
-    const rows = (await d.prepare(`SELECT c.id, c.post_slug, c.author, c.content, c.created_at, c.is_deleted, c.deleted_by,
-        p.title AS post_title
-      FROM blog_comments c LEFT JOIN blog_posts p ON p.slug = c.post_slug
-      WHERE c.is_deleted=0 ORDER BY c.created_at DESC, c.id DESC LIMIT 200`).all()).results || [];
-    return json({ items: rows.map((r) => ({ ...r, author: esc(r.author), content: esc(r.content) })) });
-  }
+  if (req.method === "GET") return json({ items: await adminCommentList(d) });
   if (req.method === "DELETE") {
     const id = Number(url.searchParams.get("id"));
     if (!Number.isInteger(id) || id < 1) throw new HttpError(400, "지울 댓글을 찾지 못했어요.");
