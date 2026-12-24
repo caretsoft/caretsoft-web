@@ -9,6 +9,7 @@ export const ANALYTICS_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS pageviews (ts INTEGER, day TEXT, hour INTEGER, path TEXT, ref TEXT, src TEXT, medium TEXT,
      campaign TEXT, country TEXT, device TEXT, os TEXT, browser TEXT, vid TEXT)`,
   `CREATE INDEX IF NOT EXISTS pv_day ON pageviews (day)`,
+  `CREATE INDEX IF NOT EXISTS pv_day_path ON pageviews (day, path)`,
   `CREATE INDEX IF NOT EXISTS pings_iid ON pings (app, iid)`,
   `CREATE INDEX IF NOT EXISTS aff_clicks_item ON aff_clicks (item)`,
 ];
