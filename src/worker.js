@@ -723,14 +723,21 @@ Do not add logos, prices, discounts, numbers, people or any words other than the
 }
 
 // ---------------------------------------------------------------------------
-// 쿠팡파트너스 제휴 상품 (사이트 '함께 쓰면 좋은 제품' 카드)
-//  - 자리(slot)별로 최대 6개, 켜짐 + 기간 안의 것만 보인다. 링크는 쿠팡파트너스 주소만.
-//  - 카드 링크는 쿠팡 링크 그대로(중간 경유 없음). 클릭은 /api/aff/click 으로 따로 센다.
+// 제휴 상품 (사이트 '함께 쓰면 좋은 제품' 카드): 쿠팡파트너스 · 토스쇼핑 쉐어링크
+//  - 자리(slot)별로 최대 6개, 켜짐 + 기간 안의 것만 보인다. 링크는 쿠팡파트너스·쉐어링크 주소만.
+//  - 카드 링크는 제휴 링크 그대로(중간 경유 없음). 클릭은 /api/aff/click 으로 따로 센다.
+//  - 쉐어링크는 토스쇼핑 앱 상품 화면의 [쉐어링크 공유하기]로 만든 링크(toss.im/_m/… · toss.shopping/…)만 수익이 잡힌다.
+//    (Open API의 상품 조회는 토스쇼핑 인증 크리에이터 전용이고, 링크 발급 API는 고정 서버 IP가 필요해 Workers에선 쓰지 않는다)
 // ---------------------------------------------------------------------------
 const AFF_SLOTS = { capture: "캡처 사용법", image: "이미지 사용법", pdf: "PDF 사용법", zip: "압축 사용법", care: "PC 점검 사용법", view: "사진 뷰어 사용법", box: "박스 계산기", home: "홈", phone: "휴대폰 점검", calm: "칼렛멍 (끝 화면)", blog: "블로그 (목록·모든 글)" };
 const AFF_PER_SLOT = 6;
-const AFF_URL = /^https:\/\/(link\.coupang\.com|coupa\.ng)\/[A-Za-z0-9/_\-?=&.%]+$/;
-const AFF_IMG = /^(\/api\/banner\/[a-z0-9-]{1,60}\.(png|jpg|webp)|https:\/\/[a-z0-9.-]*coupangcdn\.com\/[^\s"'<>]+)$/;
+const AFF_COUPANG = /^https:\/\/(link\.coupang\.com|coupa\.ng)\/[A-Za-z0-9/_\-?=&.%]+$/;
+// 쉐어링크: 단축(toss.im/_m/…, toss.shopping/_m/…) 또는 추적 키(k=)가 붙은 원본 주소만. 일반 상품 주소는 수익이 안 잡혀 받지 않는다.
+const AFF_TOSS = /^https:\/\/(toss\.im\/_m\/[A-Za-z0-9_-]+|toss\.shopping\/_m\/[A-Za-z0-9_-]+|toss\.shopping\/[A-Za-z0-9/_-]+\?(?:[A-Za-z0-9_\-=&.%]*&)?k=[A-Za-z0-9_\-.%]+[A-Za-z0-9_\-=&.%]*)$/;
+const AFF_URL = { test: (u) => AFF_COUPANG.test(u) || AFF_TOSS.test(u) };
+const affProvider = (u) => (AFF_TOSS.test(String(u || "")) ? "toss" : "coupang");
+const AFF_LINK_MSG = "쿠팡파트너스 링크(https://link.coupang.com/… · https://coupa.ng/…) 또는 토스쇼핑 쉐어링크(https://toss.im/_m/… · https://toss.shopping/…)만 넣을 수 있어요.";
+const AFF_IMG = /^(\/api\/banner\/[a-z0-9-]{1,60}\.(png|jpg|webp)|https:\/\/[a-z0-9.-]*(coupangcdn\.com|toss\.im|toss\.shopping|tossshopping\.com|tossinvest\.com)\/[^\s"'<>]+)$/;
 
 async function affList(req, env) {
   const slot = new URL(req.url).searchParams.get("slot");
@@ -739,6 +746,7 @@ async function affList(req, env) {
   const r = await (await db(env)).prepare(`SELECT id, title, reason, url, img FROM aff_items WHERE slot=? AND enabled=1
     AND (start IS NULL OR start='' OR start<=?) AND (end IS NULL OR end='' OR end>=?) ORDER BY sort, id LIMIT ?`)
     .bind(slot, t, t, AFF_PER_SLOT).all();
+  for (const it of r.results) it.p = affProvider(it.url);
   return json({ items: r.results }, 200, { "cache-control": "public, max-age=120" });
 }
 
@@ -767,11 +775,12 @@ async function affAdminList(env) {
   return json({ items, slots: AFF_SLOTS, perSlot: AFF_PER_SLOT, today: today() });
 }
 
-// 쿠팡파트너스 링크 → 상품 이름·사진 자동으로 가져오기 (쿠팡이 막으면 found:false, 관리자 화면이 카드 이미지를 만든다)
+// 제휴 링크 → 상품 이름·사진 자동으로 가져오기 (막히면 found:false, 관리자 화면이 카드 이미지를 만든다)
 async function affLookup(req, env) {
   const b = await req.json().catch(() => ({}));
   const url = String(b.url || "").trim();
-  if (!AFF_URL.test(url)) throw new HttpError(400, "쿠팡파트너스 링크(https://link.coupang.com/… 또는 https://coupa.ng/…)를 먼저 넣어 주세요.");
+  if (!AFF_URL.test(url)) throw new HttpError(400, AFF_LINK_MSG);
+  const toss = affProvider(url) === "toss";
   const headers = {
     "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
     "accept": "text/html,application/xhtml+xml", "accept-language": "ko-KR,ko;q=0.9",
@@ -782,7 +791,7 @@ async function affLookup(req, env) {
       const r = await fetch(cur, { headers, redirect: "manual", signal: AbortSignal.timeout(6000) });
       const loc = r.headers.get("location");
       if (r.status >= 300 && r.status < 400 && loc) { cur = new URL(loc, cur).toString(); continue; }
-      if (/coupang\.com\/vp\/products\//.test(cur)) productUrl = cur;
+      if (/coupang\.com\/vp\/products\/|toss\.shopping\/t\//.test(cur)) productUrl = cur;
       if (r.ok) html = (await r.text()).slice(0, 400000);
       break;
     }
@@ -793,11 +802,12 @@ async function affLookup(req, env) {
       || html.match(new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["']${k}["']`, "i"));
     return m ? m[1].replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim() : "";
   };
-  let title = meta("og:title").replace(/\s*[-|]\s*쿠팡!?\s*$/, "");
+  let title = meta("og:title").replace(/\s*[-|]\s*(쿠팡!?|토스쇼핑|토스)\s*$/, "");
+  if (toss && /^토스(쇼핑)?$/.test(title)) title = "";
   let img = meta("og:image");
   if (img.startsWith("//")) img = "https:" + img;
   if (!AFF_IMG.test(img)) img = "";
-  return json({ found: !!(title || img), title: clip(title, 80), img, productUrl: productUrl ? productUrl.split("?")[0] : "" });
+  return json({ found: !!(title || img), title: clip(title, 80), img, provider: toss ? "toss" : "coupang", productUrl: productUrl ? productUrl.split("?")[0] : "" });
 }
 
 async function affSave(req, env) {
@@ -807,8 +817,8 @@ async function affSave(req, env) {
   const title = clip(String(b.title || "").trim(), 40), reason = clip(String(b.reason || "").trim(), 60);
   const url = String(b.url || "").trim(), img = String(b.img || "").trim();
   if (!title) throw new HttpError(400, "상품 이름을 적어 주세요.");
-  if (!AFF_URL.test(url)) throw new HttpError(400, "쿠팡파트너스 링크(https://link.coupang.com/… 또는 https://coupa.ng/…)만 넣을 수 있어요.");
-  if (!AFF_IMG.test(img)) throw new HttpError(400, "상품 사진을 올리거나 쿠팡 이미지 주소(…coupangcdn.com)를 넣어 주세요.");
+  if (!AFF_URL.test(url)) throw new HttpError(400, AFF_LINK_MSG);
+  if (!AFF_IMG.test(img)) throw new HttpError(400, "상품 사진을 올리거나 쿠팡·토스쇼핑 이미지 주소를 넣어 주세요.");
   const date = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(String(s || "")) ? s : "");
   const start = date(b.start), end = date(b.end);
   if (start && end && end < start) throw new HttpError(400, "끝나는 날이 시작일보다 빨라요.");

@@ -8,7 +8,7 @@
 - `api/apps.json`은 설치된 프로그램이 읽는 원격 설정(배너·최신 버전·공지)이다. 형식을 바꾸면 프로그램이 깨질 수 있으니 필드는 추가만 한다.
 - `apps/`는 프로그램 소스다(사이트에 공개되지 않음). 여기를 고친 PR은 GitHub Actions가 Windows 설치 파일을 빌드·자체 점검하고, main에 합쳐지면 릴리스를 발행한다. 다운로드 주소는 `caretsoft.co.kr/download/<앱>`(Worker가 최신 릴리스로 연결·집계).
 - 프로그램 버전은 각 `.py`의 `VERSION`, 설치 마법사 GUID는 `apps/installer/apps.json`(바꾸지 않는다).
-- 쿠팡파트너스 상품 카드(`aff.js`, 자리: 페이지의 `<div class="aff" data-slot="…">`, 블로그는 `blog` 자리로 목록·모든 글에 같이 나옴)는 관리자 '쿠팡 상품' 탭에서 관리한다. 쿠팡파트너스 계정은 샘 개인 명의. 칼렛스토어가 파는 상품은 넣지 않고, 프로그램 안 배너에는 넣지 않는다.
+- 제휴 상품 카드(`aff.js`, 쿠팡파트너스 · 토스쇼핑 쉐어링크, 자리: 페이지의 `<div class="aff" data-slot="…">`, 블로그는 `blog` 자리로 목록·모든 글에 같이 나옴)는 관리자 '제휴 상품' 탭에서 관리한다. 쿠팡파트너스는 샘 개인 명의. 쉐어링크는 토스쇼핑 앱 [쉐어링크 공유하기]로 만든 toss.im/_m/·toss.shopping/ 링크만 받는다(Open API 상품 조회는 토스 인증 크리에이터 전용, 링크 발급 API는 고정 서버 IP 필요라 Workers에선 안 씀). 대가성 문구는 제휴사별로 자동, 토스 사진은 자르거나 고치지 않고 가격은 적지 않는다(가격 나열형 사이트 금지). 칼렛스토어가 파는 상품은 넣지 않고, 프로그램 안 배너에는 넣지 않는다. 떠다니는 배너·자동 실행 금지.
 - 블로그(caretsoft.co.kr/blog)는 D1 `blog_posts`에 있고 관리자 '블로그' 탭에서 쓴다(`src/blog.js`). 피클은 블로그 작성자 계정(아이디 pickle, 비밀 값 BLOG_KEY)으로 블로그 탭만 쓴다. sitemap.xml·rss.xml은 Worker가 정적 파일에 발행 글을 덧붙여 내보낸다.
 - 분석 데이터(`src/analytics.js`): 방문은 `hit.js`→`/api/hit`→`pageviews`, 다운로드는 `downloads`(유입·기기·시간대·익명 방문자 값), 설치 사용자는 `pings`·`first_seen`(무작위 설치 번호). IP·쿠키는 저장하지 않는다. 새 사이트 페이지에는 `<script src="/hit.js" defer></script>`를 넣는다.
 - CaretZip(한글 이름 칼렛압축, `apps/caretzip.py`, 엔진 `apps/zipengine.py`)은 7-Zip(7z.exe·7z.dll, LGPL)을 함께 넣는다. 빌드 때 GitHub Actions가 러너의 7-Zip을 `apps/vendor/7z/`로 복사한다(저장소에는 넣지 않음). 오른쪽 클릭 메뉴는 `installer/build.py`의 `context_menu()`가 만든다.
