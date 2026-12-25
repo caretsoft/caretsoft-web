@@ -1,0 +1,37 @@
+# 칼렛멍 실제 영상: calm/media/sources.json 을 바꿔 claude/* 브랜치에 올리면
+# 후보 미리보기·반복 영상을 만들어 같은 브랜치에 커밋한다 (main에는 PR로만)
+name: 칼렛멍 영상 만들기
+
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["calm/media/sources.json", "tools/calm_media.py", ".github/workflows/calm-media.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: calm-media-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core >/dev/null && ffmpeg -hide_banner -version | head -1
+      - name: 받기·편집
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: python3 tools/calm_media.py
+      - name: 결과 커밋
+        run: |
+          git config user.name "caretsoft-bot"
+          git config user.email "cs@caretbio.com"
+          git add calm/media
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
+          git commit -m "칼렛멍 영상: 미리보기·반복 영상 만들기 (자동)"
+          git push

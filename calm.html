@@ -139,9 +139,9 @@ button{font-family:inherit;cursor:pointer}
 
 <div id="credits" class="hide">
 <h3>사진·음원 출처</h3>
-<p>장면 사진은 Unsplash의 무료 사진이에요(Unsplash 라이선스: 상업적 사용 가능, 출처 표시 의무 없음). 사진을 불러오지 못하면 그림으로 바꿔 보여 줘요.</p>
+<p>장면 사진은 Unsplash의 무료 사진, 비 오는 날·가을 장면은 Pexels의 무료 영상을 칼렛소프트가 반복 영상으로 편집한 것이에요(두 라이선스 모두 상업적 사용 가능, 출처 표시 의무 없음). 불러오지 못하면 그림으로 바꿔 보여 줘요.</p>
 <ul id="photoList"></ul>
-<p>자연 소리(장작불·비·바람·낙엽·파도·싱잉볼·목탁·우주 배경음)와 비 오는 날·가을 장면 그림은 이 페이지가 브라우저에서 직접 합성해요. 녹음 파일을 쓰지 않아요.</p>
+<p>자연 소리(장작불·비·바람·낙엽·파도·싱잉볼·목탁·우주 배경음)는 이 페이지가 브라우저에서 직접 합성해요. 녹음 파일을 쓰지 않아요.</p>
 <p>음악은 위키미디어 공용(Wikimedia Commons)에 올라온 저작권이 풀린 녹음을 그 서버에서 바로 재생해요.</p>
 <ul id="credList"></ul>
 <p>반야심경은 한문 경전을 우리말 소리로 읽은 전통 독송문이에요. 아래에 나오는 쉬운 풀이는 칼렛소프트가 뜻을 우리말로 옮겨 쓴 것이에요.</p>
@@ -774,8 +774,9 @@ button{font-family:inherit;cursor:pointer}
       g.fillStyle = gl; g.fillRect(0, 0, W, H); g.strokeStyle = "rgba(255,230,190,.7)"; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, rr, 0, 6.283); g.stroke();
       $("gBig").textContent = ph < 4 ? "들이쉬고" : "내쉬고"; $("gSmall").textContent = ph < 4 ? "코로 천천히, 넷까지" : "입으로 길게, 여섯까지";
     },
-    rain: function (t, im) { drawPhoto(im, t, 0.012); shade(0.35); drawRainFx(t); },
-    leaves: function (t, im) { drawPhoto(im, t, 0.012); shade(0.15); drawLeavesFx(t); },
+    // 실제 영상이면 그대로만 (그림 효과를 얹으면 오히려 어색함). 영상이 오기 전 사진일 때만 살짝 얹는다
+    rain: function (t, im) { drawPhoto(im, t, 0.012); if (im.videoWidth) shade(0.08); else { shade(0.2); drawRainFx(t); } },
+    leaves: function (t, im) { drawPhoto(im, t, 0.012); if (!im.videoWidth) drawLeavesFx(t); },
     moktak: function (t, im) {
       drawPhoto(im, t, 0.012);
       var fl = 0.5 + 0.5 * Math.sin(t * 9) * Math.sin(t * 4.3);
@@ -863,6 +864,13 @@ button{font-family:inherit;cursor:pointer}
   ["pointermove", "pointerdown", "keydown"].forEach(function (ev) { addEventListener(ev, function () { if (st.started) poke(); }); });
   // 음원 출처
   $("credList").innerHTML = Object.keys(T).map(function (k) { var t = T[k]; return '<li>' + t.title + " · 연주 " + t.by + " · " + t.lic + ' · <a href="' + t.page + '" target="_blank" rel="noopener">출처</a></li>'; }).join("");
+  function mediaCredits() {
+    var extra = Object.keys(MEDIA).filter(function (k) { return SCENES[k] && MEDIA[k].credit; }).map(function (k) {
+      var m = MEDIA[k]; return "<li>" + SCENES[k] + " · " + m.credit + (m.source ? ' · <a href="' + m.source + '" target="_blank" rel="noopener">출처</a>' : "") + "</li>";
+    }).join("");
+    if (extra) $("photoList").insertAdjacentHTML("beforeend", extra);
+  }
+  setTimeout(mediaCredits, 1500);
   $("photoList").innerHTML = Object.keys(PHOTOS).map(function (k) { return "<li>" + SCENES[k] + " · " + PHOTOS[k].what + ' · <a href="' + PHOTOS[k].page + '" target="_blank" rel="noopener">Unsplash</a></li>'; }).join("");
   $("credOpen").onclick = function (e) { e.preventDefault(); $("credits").classList.remove("hide"); };
   $("credClose").onclick = function () { $("credits").classList.add("hide"); };

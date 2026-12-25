@@ -1,0 +1,16 @@
+{
+  "rain": {
+    "video": "rain.mp4",
+    "video_v": "rain-v.mp4",
+    "photo": "rain.jpg",
+    "credit": "Pexels 무료 영상 (가로 15161525 · 세로 35621441)",
+    "source": "https://www.pexels.com/video/raindrops-flowing-on-glass-15161525/"
+  },
+  "leaves": {
+    "video": "leaves.mp4",
+    "video_v": "leaves-v.mp4",
+    "photo": "leaves.jpg",
+    "credit": "Pexels 무료 영상 (9851873)",
+    "source": "https://www.pexels.com/video/leaves-falling-down-in-autumn-9851873/"
+  }
+}
