@@ -1,17 +1,6 @@
 {
   "_설명": "칼렛멍 실제 영상 원본 목록. preview: true 이면 후보 미리보기(프레임 6장)만, use 가 있으면 그 원본으로 반복 영상을 만든다. 모두 Pexels 무료 라이선스(웹사이트·앱 사용 가능, 출처 표기 의무 없음)",
-  "preview": {
-    "leaves": [
-      "pexels:9851873",
-      "pexels:10223234",
-      "pexels:6784295",
-      "pexels:34568922",
-      "pexels:14057544",
-      "pexels:10155076",
-      "pexels:19828295",
-      "pexels:4625996"
-    ]
-  },
+  "preview": {},
   "use": {
     "rain": {
       "src": "pexels:15161525",
@@ -26,14 +15,14 @@
       "skip": true
     },
     "leaves": {
-      "src": "pexels:10155076",
-      "start": 3,
-      "dur": 32,
+      "src": "pexels:9851873",
+      "start": 0.3,
+      "dur": 15.5,
       "xfade": 2,
-      "vcenter": 0.55,
-      "credit": "Pexels 무료 영상 (10155076)",
-      "page": "https://www.pexels.com/video/falling-leaves-on-a-tree-during-autumn-season-10155076/",
-      "skip": true
+      "vcenter": 0.42,
+      "crf": 28,
+      "credit": "Pexels 무료 영상 (9851873)",
+      "page": "https://www.pexels.com/video/leaves-falling-down-in-autumn-9851873/"
     }
   }
 }
