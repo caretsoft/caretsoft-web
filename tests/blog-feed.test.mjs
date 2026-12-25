@@ -57,10 +57,26 @@ ok((cat.match(/<a class="pin" href="\/blog\//g) || []).length === 1 && cat.inclu
 // 상세 페이지: 하단 slot=blog 배너 그대로, 피드 컨테이너 없음
 const postRes = await blogRoute(new Request("https://caretsoft.co.kr/blog/post-a/"), env, ctx, "/blog/post-a/");
 const post = await postRes.text();
-ok(postRes.status === 200 && post.includes('<div class="aff" data-slot="blog"></div>'), "상세 페이지: 하단 slot=blog 배너 그대로");
+ok(postRes.status === 200 && post.includes('</article><div class="aff aff-post" data-slot="pdf" data-fallback="blog" data-max="3" data-title="이 글과 함께 쓰면 좋은 PC 소품"></div><section class="comments"'), "상세 페이지: 분류(pdf) 자리 제휴 카드 3장이 본문 바로 뒤·댓글 위");
+ok(!post.includes('<div class="aff" data-slot="blog"></div>'), "상세 페이지: 맨 아래 slot=blog 배너는 없앰");
 ok(post.includes("<h1>첫 글 &lt;제목&gt;</h1>") && post.includes("본문 <b>굵게</b>"), "상세 페이지 본문 렌더 유지");
 ok(!post.includes('id="blogFeed"') && !post.includes("data-aff-slot"), "상세 페이지에는 피드 컨테이너 없음");
 ok(post.includes('<section class="comments" id="comments" data-slug="post-a">'), "상세 페이지 댓글 영역 유지");
+
+// 글 상세 제휴 자리: 분류별 자리·blog 대체, [[aff]] 로 본문 안 위치 지정(한 번만)
+const { affBlock, placeAff, markdown } = await import("../src/blog.js");
+ok(affBlock("tip") === '<div class="aff aff-post" data-slot="blog" data-max="3" data-title="이 글과 함께 쓰면 좋은 PC 소품"></div>', "업무 팁 글: blog 자리(대체 없음)");
+ok(affBlock("box").includes('data-slot="box" data-fallback="blog"') && affBlock("box").includes("포장할 때 함께 쓰면 좋은 도구"), "택배·포장 글: box 자리 + 포장 도구 제목");
+const md = markdown("도입\n\n[[aff]]\n\n## 방법\n\n[[aff]]\n\n끝");
+const placed = placeAff(md, "capture");
+ok(placed.after === "" && (placed.article.match(/class="aff aff-post"/g) || []).length === 1 && placed.article.indexOf("aff-post") < placed.article.indexOf("<h2>"), "[[aff]]: 첫 자리 한 번만, 글 끝 자동 카드 없음");
+ok(!placed.article.includes("<!--aff-->") && !placed.article.includes("[[aff]]"), "[[aff]]: 표시 문자 남지 않음");
+const auto = placeAff(markdown("본문만"), "zip");
+ok(auto.after.includes('data-slot="zip"') && !auto.article.includes("aff-post"), "[[aff]] 없으면 본문 끝에 자동");
+const affSrc0 = await (await import("node:fs/promises")).readFile(new URL("../aff.js", import.meta.url), "utf8");
+ok(affSrc0.includes("box.dataset.fallback") && affSrc0.includes("box.dataset.max"), "aff.js: data-fallback·data-max 처리");
+const hitSrc = await (await import("node:fs/promises")).readFile(new URL("../hit.js", import.meta.url), "utf8");
+ok(hitSrc.includes('localStorage.getItem("cs_nohit")') && hitSrc.includes("preview="), "hit.js: 관리자 브라우저·미리보기 방문 제외");
 
 // ---------------------------------------------------------------- 시각적 비인접 검증
 // 피드는 행 우선 CSS 그리드(grid-auto-flow:row): DOM 위치 i → 행 floor(i/cols), 열 i%cols (0부터).
