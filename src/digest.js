@@ -3,7 +3,7 @@
 //  - 이메일·이름·연락처·IP·문의 원문·댓글 본문·닉네임은 조회조차 하지 않고, 건수·집계 숫자만 돌려준다.
 //  - 방문·페이지뷰·블로그 글 조회는 pageviews 기준이다(봇은 /api/hit 에서 이미 걸러 저장하지 않는다).
 
-const APPS = ["CaretCapture", "CaretImage", "CaretPDF", "CaretZip", "CaretCare", "CaretView"];
+const APPS = ["CaretCapture", "CaretImage", "CaretPDF", "CaretZip", "CaretCare", "CaretView", "CaretRecord", "CaretSheet"];
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 // 한국 날짜(YYYY-MM-DD)

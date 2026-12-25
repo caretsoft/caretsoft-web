@@ -1,6 +1,6 @@
 # caretsoft-web 작업 규칙
 
-- 대표 이름은 영문(CaretCapture·CaretImage·CaretPDF·CaretZip·CaretCare·CaretView·CaretBox·CaretCalm)으로 쓰고, 국문 이름(칼렛캡처·칼렛이미지·칼렛PDF·칼렛압축·칼렛케어·칼렛뷰·칼렛박스·칼렛멍)은 부연 설명 줄에 붙인다(홈 카드 '칼렛캡처 · 화면 캡처 · Windows', 프로그램 머리글 아랫줄, 다운로드 메뉴 설명). 해외 언어판도 같은 방식(대표 영문 + 그 나라 말 설명). 프로그램 안에서는 `APP`·`APP_KO`. 설치 이름·다운로드 주소·집계 키·데이터는 영문 그대로 유지한다.
+- 대표 이름은 영문(CaretCapture·CaretImage·CaretPDF·CaretZip·CaretCare·CaretView·CaretRecord·CaretSheet·CaretBox·CaretCalm)으로 쓰고, 국문 이름(칼렛캡처·칼렛이미지·칼렛PDF·칼렛압축·칼렛케어·칼렛뷰·칼렛녹화·칼렛시트·칼렛박스·칼렛멍)은 부연 설명 줄에 붙인다(홈 카드 '칼렛캡처 · 화면 캡처 · Windows', 프로그램 머리글 아랫줄, 다운로드 메뉴 설명). 해외 언어판도 같은 방식(대표 영문 + 그 나라 말 설명). 프로그램 안에서는 `APP`·`APP_KO`. 설치 이름·다운로드 주소·집계 키·데이터는 영문 그대로 유지한다.
 - 사용자에게 보이는 기능을 새로 내거나 고치면 `updates.html`(caretsoft.co.kr/updates) 맨 위에 항목을 추가하고(날짜·프로그램·제목·바뀐 점, id는 앵커), 큰 것은 홈 '업데이트 · 공지' 최신 목록도 바꾼다. 피클 지시서의 '업데이트 소식 글' 목록에도 넣는다.
 - 사이트 반영은 main에 바로 올리지 않는다. `claude/...` 브랜치로 PR만 만든다.
 - 합치기(merge)는 샘이 '합쳐'라고 할 때만 한다. main에 합쳐지면 Cloudflare Workers가 자동 배포한다.
@@ -16,3 +16,6 @@
 - 칼렛멍(`calm.html`, caretsoft.co.kr/calm)은 웹 멍 화면이다. 자연 소리(불·파도·싱잉볼·목탁·우주)는 Web Audio로 직접 합성하고, 음악은 위키미디어 공용의 퍼블릭 도메인·CC 녹음만 그 서버에서 재생한다(출처는 페이지 '음원 출처'). 장면 위에는 광고를 띄우지 않고 끝 화면에만 쿠팡(`calm` 자리)·칼렛스토어 배너를 둔다. 반야심경은 전통 한문 독송문만 쓴다.
 - 프로그램 하단 배너는 3칸(`caretui.BannerRow`): 1번 main(칼렛스토어), 2번 side(마이마이미), 3번 third(칼렛소프트 서비스: 칼렛멍·휴대폰 점검 등). 창이 좁으면 2칸·1칸으로 줄고, CaretCapture 홈은 좁아서 한 자리에서 세 칸을 차례로 돌린다. 배너 연결 주소는 caretstore.co.kr·mymyme.app·caretsoft.co.kr만.
 - CaretView(한글 이름 칼렛뷰, `apps/caretview.py`, 엔진 `apps/viewengine.py`)는 사진 뷰어·간단 편집·인쇄. 사진 위에는 광고를 띄우지 않고, 전체 화면·슬라이드쇼에서는 하단 배너도 숨긴다. 무거운 부품(rawpy·pillow-jxl·resvg·pillow-heif)은 그 형식을 열 때만 불러온다. 인쇄는 Windows 인쇄 창(PrintDlgW)+GDI로 직접(pywin32 없음). 원본은 묻고 나서만 덮어쓰고, 일괄 변환은 원본 옆 `CaretView` 폴더에 저장. 파일 연결·오른쪽 클릭 메뉴는 `installer/apps.json`의 `assoc`.
+- CaretRecord(한글 이름 칼렛녹화, `apps/caretrecord.py`, 엔진 `apps/recengine.py`)는 화면 녹화. FFmpeg LGPL 빌드(ffmpeg.exe)를 별도 실행 파일로 함께 넣는다(빌드 때 Actions가 BtbN 최신 안정판 lgpl을 `apps/vendor/ffmpeg/`로 받음, 저장소에는 넣지 않음). 인코더는 h264_mf → libopenh264 → mpeg4 순으로 되는 것. 소리는 soundcard(WASAPI 루프백·마이크)로 WAV를 따로 받아 합치고, 영상이 먼저 시작한 만큼 `-itsoffset`으로 맞춘다. 일시정지는 구간을 끊어 이어 붙인다. 녹화 막대·테두리는 `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)`로 영상에서 뺀다. 저장은 `비디오\CaretRecord`, 원본은 두고 `_자름`·`_작게`·`.gif`로 새로 만든다.
+- CaretImage 배경 지우기(누끼, `apps/cutengine.py`)는 onnxruntime + IS-Net(Apache-2.0)을 8비트로 줄인 `isnet-general-q8.onnx`. 모델은 설치 파일에 넣지 않고 처음 쓸 때 묻고 받는다(`LOCALAPPDATA\caretsoft\models`). 받는 곳은 저장소 릴리스 `models`(latest 아님, `.github/workflows/models.yml`이 main에 합쳐질 때 없으면 만들어 올림). 예비로 rembg 원본 주소.
+- CaretSheet(한글 이름 칼렛시트, `apps/caretsheet.py`, 엔진 `apps/sheetengine.py`)는 엑셀·CSV 합치기·나누기. openpyxl(write_only)·xlrd. 값만 옮기고 서식은 기본(제목 굵게·틀 고정·필터·열 너비). 집계 이벤트는 `sheet_merge`·`sheet_split`(PDF의 `split`과 겹치지 않게).

@@ -233,7 +233,7 @@ th,td{padding:7px 5px}
 </div>
 <div class="card" style="margin-top:14px">
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">설치 사용자 (익명 설치 번호별)</h3>
-<select id="anaUApp" style="width:auto;margin-left:auto"><option value="">전체 프로그램</option><option>CaretCapture</option><option>CaretImage</option><option>CaretPDF</option><option>CaretZip</option><option>CaretCare</option><option>CaretView</option></select>
+<select id="anaUApp" style="width:auto;margin-left:auto"><option value="">전체 프로그램</option><option>CaretCapture</option><option>CaretImage</option><option>CaretPDF</option><option>CaretZip</option><option>CaretCare</option><option>CaretView</option><option>CaretRecord</option><option>CaretSheet</option></select>
 <button class="btn g sm" id="anaUCsv">CSV 내려받기</button></div>
 <p class="muted" style="margin:6px 0 10px">설치 번호는 개인과 연결되지 않는 무작위 값이에요(앞 8자리만 표시). 사용일 수 = 프로그램을 켠 날 수, 기능 = 그 기능을 쓴 날 수.</p>
 <div class="scroll" id="anaUsers"></div>
@@ -370,9 +370,9 @@ th,td{padding:7px 5px}
 <script>
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const APPS = ["CaretCapture", "CaretImage", "CaretPDF", "CaretZip", "CaretCare", "CaretView"];
-const COLORS = { CaretCapture: "var(--c1)", CaretImage: "var(--c2)", CaretPDF: "var(--c3)", CaretZip: "#f08c00", CaretCare: "#7950f2", CaretView: "#0c86b8" };
-const HEX = { CaretCapture: "#12b886", CaretImage: "#4263eb", CaretPDF: "#f03e3e", CaretZip: "#f08c00", CaretCare: "#7950f2", CaretView: "#0c86b8" };
+const APPS = ["CaretCapture", "CaretImage", "CaretPDF", "CaretZip", "CaretCare", "CaretView", "CaretRecord", "CaretSheet"];
+const COLORS = { CaretCapture: "var(--c1)", CaretImage: "var(--c2)", CaretPDF: "var(--c3)", CaretZip: "#f08c00", CaretCare: "#7950f2", CaretView: "#0c86b8", CaretRecord: "#e03131", CaretSheet: "#2b8a3e" };
+const HEX = { CaretCapture: "#12b886", CaretImage: "#4263eb", CaretPDF: "#f03e3e", CaretZip: "#f08c00", CaretCare: "#7950f2", CaretView: "#0c86b8", CaretRecord: "#e03131", CaretSheet: "#2b8a3e" };
 // 프로그램이 보내는 기능 이벤트 이름 → 화면에 보여 줄 이름 (대시보드·분석 사용자 표·CSV 한 곳에서 쓴다)
 const EV_LABEL = {
   check: "한 번에 점검", scan: "빠른 검사", clean: "용량 정리", startup: "시작 프로그램 끄기", big_delete: "큰 파일 지우기",
@@ -381,6 +381,8 @@ const EV_LABEL = {
   convert: "사진 변환", save: "PDF 저장", split: "PDF 나누기", images: "PDF→이미지",
   scroll: "스크롤 캡처", ocr: "글자 복사", gif: "GIF 녹화",
   view_save: "칼렛뷰 저장", view_print: "칼렛뷰 인쇄", view_batch: "칼렛뷰 일괄 변환",
+  rec_start: "녹화 시작", rec_save: "녹화 저장", rec_trim: "녹화 자르기", rec_gif: "녹화→GIF", rec_compress: "녹화 용량 줄이기",
+  cutout: "누끼(배경 지우기)", sheet_merge: "엑셀 합치기", sheet_split: "엑셀 나누기",
 };
 let TOKEN = sessionStorage.getItem("cs_admin") || "";
 let CFG = null;
@@ -1190,6 +1192,7 @@ const BLOG_APPS = {
   capture: ["CaretCapture", "칼렛캡처 · 무료 화면 캡처"], image: ["CaretImage", "칼렛이미지 · 사진 크기·용량 한 번에"],
   pdf: ["CaretPDF", "칼렛PDF · 내 PC에서 PDF 편집"], zip: ["CaretZip", "칼렛압축 · 압축 풀기·압축하기, 한글 깨짐 해결"],
   care: ["CaretCare", "칼렛케어 · PC 보안 점검·용량 정리"], view: ["CaretView", "칼렛뷰 · 광고 없는 사진 뷰어·편집·인쇄"],
+  record: ["CaretRecord", "칼렛녹화 · 화면 녹화·소리까지 MP4"], sheet: ["CaretSheet", "칼렛시트 · 엑셀 합치기·나누기"],
 };
 const BLOG_DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
 const BLOG_DISCLOSURE_TOSS = "이 포스팅은 토스쇼핑 쉐어링크 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
@@ -1332,7 +1335,7 @@ async function openBlog(id) {
 function lintPost() {
   const w = [];
   const title = $("#bTitle").value.trim(), desc = $("#bDesc").value.trim(), kw = $("#bKw").value, body = $("#bBody").value, slug = $("#bSlug").value.trim();
-  const known = ["capture", "image", "pdf", "zip", "care", "view"];
+  const known = ["capture", "image", "pdf", "zip", "care", "view", "record", "sheet"];
   if (!title) w.push("제목이 비어 있어요.");
   else if (title.length > 45) w.push(`제목이 ${title.length}자로 길어요 (40자 안팎 권장).`);
   if (desc.length < 20) w.push(`요약이 ${desc.length}자예요 — 발행하려면 20자 이상 필요해요.`);

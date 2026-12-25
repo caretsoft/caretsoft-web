@@ -30,7 +30,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretImage"
 APP_KO = "칼렛이미지"
-VERSION = "1.0.4"
+VERSION = "1.1.0"
 ICON = "banners/caretimage_icon.png"
 HELP_URL = "https://caretsoft.co.kr/image"
 SPEC = ui.AppSpec(APP, VERSION, "사진 한 번에 줄이기·바꾸기", ICON, sendto=True,
@@ -208,6 +208,7 @@ class App:
     # --- 옵션 변수 ---
     def _vars(self):
         o = self.settings["opts"]
+        co = E.merge(E.DEFAULT_OPTS, o)["cutout"]
         V = lambda v: tk.StringVar(value=str(v))
         B = lambda v: tk.BooleanVar(value=bool(v))
         self.v = {
@@ -222,6 +223,7 @@ class App:
             "rn": B(o["rename"]["on"]), "pattern": V(o["rename"]["pattern"]), "start": V(o["rename"]["start"]),
             "digits": V(o["rename"]["digits"]),
             "omode": V(o["output"]["mode"]), "folder": V(o["output"]["folder"]),
+            "cut": B(False), "cbg": V(co["bg"]), "ccolor": V(co["color"]), "cfit": V(co["fit"]), "cshadow": B(co["shadow"]),
         }
         self.preset = tk.StringVar(value=self.settings.get("preset", ""))
         self._loading = False
@@ -241,6 +243,8 @@ class App:
             "rename": {"on": bool(g("rn")), "pattern": g("pattern"), "start": safe_int(g("start"), 1),
                        "digits": safe_int(g("digits"), 2)},
             "output": {"mode": g("omode"), "sub": "CaretImage", "folder": g("folder")},
+            "cutout": {"on": bool(g("cut")), "bg": g("cbg"), "color": g("ccolor"), "fit": g("cfit"), "margin": 8,
+                       "shadow": bool(g("cshadow"))},
         }
 
     def apply_opts(self, o, preset_id=""):
@@ -248,7 +252,9 @@ class App:
         o = E.merge(self.opts(), o)
         m = {"rmode": o["resize"]["mode"], "rval": o["resize"]["value"], "square": o["resize"]["square"],
              "noup": o["resize"]["no_upscale"], "fmt": o["format"], "quality": o["quality"],
-             "limit": int(o["target_kb"] or 0) > 0, "kb": o["target_kb"] or self.v["kb"].get(), "strip": o["strip"]}
+             "limit": int(o["target_kb"] or 0) > 0, "kb": o["target_kb"] or self.v["kb"].get(), "strip": o["strip"],
+             "cut": o["cutout"]["on"], "cbg": o["cutout"]["bg"], "ccolor": o["cutout"]["color"], "cfit": o["cutout"]["fit"],
+             "cshadow": o["cutout"]["shadow"]}
         for k, val in m.items():
             self.v[k].set(val)
         self._loading = False
@@ -258,6 +264,12 @@ class App:
     def on_change(self, key):
         if self._loading:
             return
+        if key == "cut" and self.v["cut"].get() and not self.demo:
+            import cutengine as K
+            if not K.model_ready():
+                self.v["cut"].set(False)
+                self.get_model(then=lambda: self.v["cut"].set(True))
+                return
         if key in ("rmode", "rval", "square", "noup", "fmt", "quality", "limit", "kb") and key != "preset":
             if self.preset.get() and not getattr(self, "_from_preset", False):
                 self.preset.set("")
@@ -496,6 +508,24 @@ class App:
         self.preset_box.pack(fill="x")
         self.render_presets()
 
+        # 배경 지우기 (누끼)
+        b = self.section("배경 지우기 (누끼)", toggle=v["cut"], desc="AI가 PC 안에서 처리")
+        self.cut_body = tk.Frame(b, bg=C["panel"])
+        Seg(self.cut_body, [("transparent", "투명"), ("white", "흰 배경"), ("color", "색 배경")], v["cbg"]).pack(fill="x")
+        self.cut_colors = tk.Frame(self.cut_body, bg=C["panel"])
+        self.cswatches = {}
+        for col in ("#f1f3f5", "#fff4e6", "#e7f5ff", "#ebfbee", "#fff0f6", "#212529"):
+            sw = tk.Label(self.cut_colors, bg=col, width=3, cursor="hand2", highlightthickness=2)
+            sw.pack(side="left", padx=(0, P(6)), pady=(P(4), 0))
+            sw.bind("<Button-1>", lambda e, c=col: v["ccolor"].set(c))
+            self.cswatches[col] = sw
+        FlatButton(self.cut_colors, text="다른 색", font=(FONT, 8), padx=6, pady=2, command=self.pick_cut_color).pack(side="left", pady=(P(4), 0))
+        Seg(self.cut_body, [("none", "원래 크기"), ("subject", "물건에 맞춰 자르기"), ("square", "정사각 가운데")],
+            v["cfit"]).pack(fill="x", pady=(P(6), 0))
+        check(self.cut_body, "바닥 그림자 살짝 넣기", v["cshadow"]).pack(fill="x", pady=(P(4), 0))
+        self.cut_note = tk.Label(self.cut_body, text="", bg=C["panel"], fg=C["mute"], font=(FONT, 8), anchor="w", justify="left")
+        self.cut_note.pack(fill="x", pady=(P(2), 0))
+
         # 크기
         b = self.section("크기")
         Seg(b, [("none", "그대로"), ("long", "긴 변"), ("width", "가로"), ("height", "세로"), ("percent", "비율"),
@@ -622,6 +652,10 @@ class App:
         self._from_preset = True
         self.apply_opts(o, pid)
         self._from_preset = False
+        if self.v["cut"].get() and not self.demo:
+            import cutengine as K
+            if not K.model_ready():
+                self.get_model()
 
     # --- 화면 상태 갱신 ---
     def refresh_panel(self):
@@ -658,6 +692,19 @@ class App:
             sw.config(highlightbackground=C["acc"] if v["wcolor"].get() == col else C["panel"])
         img = v["wimage"].get()
         self.logo_name.config(text=os.path.basename(img) if img else "PNG(투명 배경)를 추천해요")
+        # 누끼
+        if v["cut"].get():
+            self.cut_body.pack(fill="x")
+            if v["cbg"].get() == "color":
+                self.cut_colors.pack(fill="x", after=self.cut_body.winfo_children()[0])
+            else:
+                self.cut_colors.pack_forget()
+            for col, sw in self.cswatches.items():
+                sw.config(highlightbackground=C["acc"] if v["ccolor"].get() == col else C["panel"])
+            self.cut_note.config(text=("투명은 PNG로 저장돼요 · " if v["cbg"].get() == "transparent" else "")
+                                 + "사진 한 장에 2~5초 걸려요. 사람·물건·동물 모두 돼요.")
+        else:
+            self.cut_body.pack_forget()
         # 이름
         if v["rn"].get():
             self.rn_body.pack(fill="x")
@@ -701,7 +748,10 @@ class App:
                 "height": f"세로 {r['value']}px", "percent": f"{r['value']}%",
                 "square": f"{r['value']}px 정사각"}[r["mode"]]
         fmt = {"keep": "원본 형식", "jpg": "JPG", "png": "PNG", "webp": "WebP"}[o["format"]]
-        bits = [size, fmt]
+        cut = o["cutout"]
+        if cut["on"] and cut["bg"] == "transparent" and o["format"] in ("jpg", "keep"):
+            fmt = "PNG(투명)"
+        bits = (["배경 지우기"] if cut["on"] else []) + [size, fmt]
         if o["target_kb"]:
             bits.append(f"{o['target_kb']}KB 이하")
         if o["watermark"]["on"]:
@@ -804,6 +854,35 @@ class App:
         self.summary.config(text=text, fg=color or C["warn"])
         self.root.after(3500, lambda: (self.summary.config(fg=C["sub"]), self.refresh_summary()))
 
+    # --- 누끼 부품 ---
+    def pick_cut_color(self):
+        from tkinter import colorchooser
+        c = colorchooser.askcolor(color=self.v["ccolor"].get(), parent=self.root)
+        if c and c[1]:
+            self.v["ccolor"].set(c[1])
+
+    def get_model(self, then=None):
+        """배경 지우기 부품(약 46MB)을 처음 한 번 받는다"""
+        if getattr(self, "_dl", False):
+            return
+        if not messagebox.askyesno(APP, "배경 지우기를 처음 쓰려면 AI 부품(약 46MB)을 한 번 받아야 해요.\n"
+                                        "받은 뒤에는 인터넷 없이도 되고, 사진은 PC 밖으로 보내지 않아요.\n\n지금 받을까요?",
+                                   parent=self.root):
+            return
+        self._dl = True
+        import cutengine as K
+
+        def prog(got, total):
+            self.q.put(("dl", f"배경 지우기 부품 받는 중…  {got / 1e6:.0f}MB" + (f" / {total / 1e6:.0f}MB" if total else "")))
+
+        def work():
+            try:
+                K.download_model(prog)
+                self.q.put(("dl_done", then))
+            except Exception as ex:  # noqa: BLE001
+                self.q.put(("dl_err", str(ex)))
+        threading.Thread(target=work, daemon=True).start()
+
     # --- 미리보기 ---
     def current_item(self):
         sel = self.tree.selection()
@@ -848,9 +927,21 @@ class App:
             return
         self.set_preview("before", src, f"{it['w']}×{it['h']}  ·  {E.human(it['size'])}")
         pct = (1 - n / it["size"]) * 100 if it["size"] else 0
-        tail = f"  ({pct:.0f}% 줄어요)" if pct >= 1 else ("  (원본보다 커요)" if pct < -1 else "")
+        cut = self.v["cut"].get()
+        tail = f"  ({pct:.0f}% 줄어요)" if pct >= 1 else ("  (원본보다 커요)" if pct < -1 and not cut else "")
+        if cut and im.mode == "RGBA":  # 투명한 곳을 바둑판으로 보여 준다
+            note = ""
+            tile = 12
+            bg = Image.new("RGBA", im.size, (236, 236, 236, 255))
+            from PIL import ImageDraw
+            d = ImageDraw.Draw(bg)
+            for yy in range(0, im.height, tile):
+                for xx in range((yy // tile) % 2 * tile, im.width, tile * 2):
+                    d.rectangle((xx, yy, xx + tile - 1, yy + tile - 1), fill=(200, 200, 200, 255))
+            bg.alpha_composite(im)
+            im = bg
         self.set_preview("after", im, f"{im.width}×{im.height}  ·  {fmt.upper()} 약 {E.human(n)}{tail}",
-                         warn=pct < -1 or bool(note))
+                         warn=(pct < -1 and not cut) or bool(note))
         if note:
             self.pv["after"]["info"].config(text=self.pv["after"]["info"]["text"] + "  ·  " + note)
 
@@ -883,6 +974,11 @@ class App:
         if not self.items or not self.go.enabled:
             return
         o = self.opts()
+        if o["cutout"]["on"] and not self.demo:
+            import cutengine as K
+            if not K.model_ready():
+                self.get_model(then=self.start)
+                return
         if o["watermark"]["on"] and o["watermark"]["kind"] == "image" and not os.path.exists(o["watermark"]["image"] or ""):
             self.flash("워터마크 로고 파일을 골라 주세요")
             return
@@ -903,10 +999,12 @@ class App:
         threading.Thread(target=self.worker, args=(items, o), daemon=True).start()
         if not self.demo:
             cc.ping(APP, VERSION, self.settings.get("telemetry", True), event="convert")
+            if o["cutout"]["on"]:
+                cc.ping(APP, VERSION, self.settings.get("telemetry", True), event="cutout")
 
     def worker(self, items, o):
         taken, done = set(), 0
-        workers = max(1, min(4, (os.cpu_count() or 2) - 1))
+        workers = 1 if o.get("cutout", {}).get("on") else max(1, min(4, (os.cpu_count() or 2) - 1))  # 누끼는 AI가 이미 여러 코어를 씀
         logo = {}
 
         def one(it):
@@ -1083,6 +1181,16 @@ class App:
                     self.summary.config(text=f"변환 중  {a} / {b}", fg=C["text"])
                 elif kind == "finished":
                     self.finish(val)
+                elif kind == "dl":
+                    self.summary.config(text=val, fg=C["text"])
+                elif kind == "dl_done":
+                    self._dl = False
+                    self.flash("배경 지우기 준비 끝 ✓", C["acc_h"])
+                    if val:
+                        val()
+                elif kind == "dl_err":
+                    self._dl = False
+                    self.flash(val[:120], C["danger"])
                 elif kind == "remote":
                     self.render_topbar()
         except queue.Empty:
@@ -1113,6 +1221,12 @@ def main():
             _I.new("RGB", (1200, 800), (18, 184, 134)).save(src)
             E.render(src, E.PRESETS[0]["opts"])
             assert ui.app_mark(ICON, 32).size == (32, 32)
+            import onnxruntime as _ort  # 누끼 AI 실행 부품이 함께 들어갔는지
+            import cutengine as _K
+            assert "CPUExecutionProvider" in _ort.get_available_providers()
+            _t = _I.new("RGBA", (200, 100), (0, 0, 0, 0))
+            _t.paste((200, 30, 30, 255), (50, 20, 150, 80))
+            assert _K.compose(_t, bg="white", fit="square").size == (116, 116)
             r = tk.Tk(); r.withdraw(); r.update(); r.destroy()
             msg = "OK"
         except Exception as ex:  # noqa: BLE001

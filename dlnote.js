@@ -3,7 +3,8 @@
 (function () {
   var NAMES = { capture: "CaretCapture", caretcapture: "CaretCapture", image: "CaretImage", caretimage: "CaretImage",
     pdf: "CaretPDF", caretpdf: "CaretPDF", zip: "CaretZip", caretzip: "CaretZip", care: "CaretCare", caretcare: "CaretCare",
-    view: "CaretView", caretview: "CaretView" };
+    view: "CaretView", caretview: "CaretView", record: "CaretRecord", caretrecord: "CaretRecord",
+    sheet: "CaretSheet", caretsheet: "CaretSheet" };
   var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
   var css = "#dln{position:fixed;inset:0;z-index:9999;background:rgba(10,12,16,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'Noto Sans KR',system-ui,sans-serif}" +
     "#dln .bx{background:#fff;color:#121417;border-radius:18px;max-width:520px;width:100%;padding:26px 26px 20px;box-shadow:0 30px 80px rgba(0,0,0,.35);line-height:1.6;max-height:92vh;overflow:auto}" +

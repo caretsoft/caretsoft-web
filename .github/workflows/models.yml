@@ -1,0 +1,54 @@
+# 프로그램이 처음 쓸 때 받는 AI 부품(모델)을 'models' 릴리스에 올린다. (설치 파일 릴리스와 별개, latest 아님)
+#  - CaretImage 배경 지우기: IS-Net general-use(Apache-2.0)를 8비트로 줄인 isnet-general-q8.onnx
+name: 프로그램 부품(모델)
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/cutengine.py", ".github/workflows/models.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  models:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 이미 있으면 건너뛰기
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view models -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null | grep -q isnet-general-q8.onnx; then
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.check.outputs.skip != '1'
+        with:
+          python-version: "3.12"
+
+      - name: 모델 받아서 8비트로 줄이기
+        if: steps.check.outputs.skip != '1'
+        run: |
+          pip install onnx onnxruntime
+          curl -sSL -o isnet.onnx https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx
+          python -c "from onnxruntime.quantization import quantize_dynamic, QuantType; quantize_dynamic('isnet.onnx','isnet-general-q8.onnx',weight_type=QuantType.QUInt8)"
+          python -c "import onnxruntime as o; s=o.InferenceSession('isnet-general-q8.onnx'); print(s.get_inputs()[0].shape)"
+          ls -la isnet-general-q8.onnx
+          printf '%s\n' "isnet-general-q8.onnx" \
+            "- IS-Net (DIS) general-use weights, Apache License 2.0 - https://github.com/xuebinqin/DIS" \
+            "- ONNX export from rembg (MIT) - https://github.com/danielgatis/rembg" \
+            "- caretsoft: 8-bit dynamic weight quantization (onnxruntime) for a smaller download" > NOTICE.txt
+
+      - name: "models 릴리스에 올리기"
+        if: steps.check.outputs.skip != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view models -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create models -R "$GITHUB_REPOSITORY" --title "프로그램 부품 (AI 모델)" \
+              --notes "프로그램이 처음 쓸 때 받는 부품 파일이에요. 설치 파일 릴리스가 아니에요." --prerelease --latest=false
+          fi
+          gh release upload models -R "$GITHUB_REPOSITORY" isnet-general-q8.onnx NOTICE.txt --clobber
