@@ -79,42 +79,54 @@ def preview(scene, src):
     return {"src": src, "dur": round(dur, 1), "size": f"{w}x{h}", "fps": round(fps, 2), "preview": os.path.relpath(out, MEDIA)}
 
 
-def build(scene, cfg):
-    p = fetch(cfg["src"])
-    dur, w, h, fps = probe(p)
-    s = float(cfg.get("start", 0))
-    D = float(cfg.get("dur", min(20, dur - s - 2)))
-    X = float(cfg.get("xfade", 1.5))
-    D = min(D, dur - s - X - 0.1)
+def make_loop(scene, tag, src, start, dur, xfade, pre):
+    p = fetch(src)
+    total, w, h, fps = probe(p)
+    s, X = float(start), float(xfade)
+    D = min(float(dur or 20), total - s - X - 0.1)
     if D < 6:
-        raise RuntimeError(f"{scene}: 원본이 너무 짧아요 ({dur:.1f}s)")
-    grade = cfg.get("grade", "")  # 예: eq=brightness=-0.04:saturation=0.9
-    crop = cfg.get("crop", "")    # 예: crop=iw*0.9:ih*0.9 (워터마크·가장자리 잘라내기)
-    pre = ",".join(x for x in (crop, grade) if x)
+        raise RuntimeError(f"{scene}: 원본이 너무 짧아요 ({total:.1f}s)")
     pre = (pre + ",") if pre else ""
     # 처음 X초를 끝에 겹쳐서(알파 페이드) 반복할 때 끊김이 없게
     fc = (f"[0:v]trim={s + X:.3f}:{s + X + D:.3f},setpts=PTS-STARTPTS,{pre}format=yuv420p[m];"
           f"[0:v]trim={s:.3f}:{s + X:.3f},setpts=PTS-STARTPTS,{pre}format=yuva420p,fade=t=in:st=0:d={X:.3f}:alpha=1,setpts=PTS+{D - X:.3f}/TB[h];"
           f"[m][h]overlay=eof_action=pass,format=yuv420p[o]")
-    loop = os.path.join(RAW, f"{scene}_loop.mov")
+    loop = os.path.join(RAW, f"{scene}_{tag}_loop.mov")
     sh("ffmpeg", "-y", "-loglevel", "error", "-i", p, "-filter_complex", fc, "-map", "[o]", "-an", "-c:v", "libx264", "-crf", "12", "-preset", "veryfast", loop)
-    fr = min(30, round(fps)) if fps > 0 else 30
+    return loop, D, (min(30, round(fps)) if fps > 0 else 30)
+
+
+def build(scene, cfg):
+    pre = ",".join(x for x in (cfg.get("crop", ""), cfg.get("grade", "")) if x)
+    X = cfg.get("xfade", 1.5)
+    loop, D, fr = make_loop(scene, "h", cfg["src"], cfg.get("start", 0), cfg.get("dur"), X, pre)
+    crf = int(cfg.get("crf", 27))
     land = os.path.join(MEDIA, f"{scene}.mp4")
     sh("ffmpeg", "-y", "-loglevel", "error", "-i", loop, "-vf", f"scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps={fr}",
-       "-an", "-c:v", "libx264", "-crf", str(cfg.get("crf", 27)), "-preset", "slow", "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart", land)
-    cx = cfg.get("vcenter", 0.5)  # 세로 영상 가로 위치(0 왼쪽 ~ 1 오른쪽)
+       "-an", "-c:v", "libx264", "-crf", str(crf), "-preset", "slow", "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart", land)
     vert = os.path.join(MEDIA, f"{scene}-v.mp4")
-    sh("ffmpeg", "-y", "-loglevel", "error", "-i", loop, "-vf",
-       f"scale=-2:1280,crop=720:1280:(iw-720)*{cx}:0,fps={fr}",
-       "-an", "-c:v", "libx264", "-crf", str(cfg.get("crf", 27) + 1), "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", vert)
+    if cfg.get("src_v"):  # 세로 원본이 따로 있으면 그걸로
+        vpre = ",".join(x for x in (cfg.get("crop_v", ""), cfg.get("grade", "")) if x)
+        vloop, vD, vfr = make_loop(scene, "v", cfg["src_v"], cfg.get("start_v", 0), cfg.get("dur_v"), X, vpre)
+        vf = f"scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps={vfr}"
+    else:
+        vloop, cx = loop, cfg.get("vcenter", 0.5)
+        vf = f"scale=-2:1280,crop=720:1280:(iw-720)*{cx}:0,fps={fr}"
+    sh("ffmpeg", "-y", "-loglevel", "error", "-i", vloop, "-vf", vf,
+       "-an", "-c:v", "libx264", "-crf", str(crf + 1), "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", vert)
     photo = os.path.join(MEDIA, f"{scene}.jpg")
     sh("ffmpeg", "-y", "-loglevel", "error", "-ss", "0.5", "-i", land, "-frames:v", "1", "-q:v", "3", photo)
-    # 확인용: 이음새 앞뒤 프레임 + 세로판
     chk = os.path.join(MEDIA, "preview", f"{scene}_check.jpg")
     os.makedirs(os.path.dirname(chk), exist_ok=True)
-    sh("ffmpeg", "-y", "-loglevel", "error", "-i", land, "-vf", f"select='lt(t\\,0.05)+between(t\\,{D - 0.1:.2f}\\,{D:.2f})+between(t\\,{D / 2:.2f}\\,{D / 2 + 0.05:.2f})',scale=640:-2,tile=3x1", "-frames:v", "1", "-vsync", "vfr", "-q:v", "4", chk)
+    # 확인용: 영상 끝 직전 · 처음(이음새) · 가운데 + 세로판 한 장
+    sh("ffmpeg", "-y", "-loglevel", "error", "-sseof", "-0.08", "-i", land, "-frames:v", "1", "-vf", "scale=640:-2", os.path.join(RAW, "c1.png"))
+    sh("ffmpeg", "-y", "-loglevel", "error", "-i", land, "-frames:v", "1", "-vf", "scale=640:-2", os.path.join(RAW, "c2.png"))
+    sh("ffmpeg", "-y", "-loglevel", "error", "-ss", f"{D / 2:.2f}", "-i", land, "-frames:v", "1", "-vf", "scale=640:-2", os.path.join(RAW, "c3.png"))
+    sh("ffmpeg", "-y", "-loglevel", "error", "-ss", "1", "-i", vert, "-frames:v", "1", "-vf", "scale=-2:360", os.path.join(RAW, "c4.png"))
+    sh("ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(RAW, "c1.png"), "-i", os.path.join(RAW, "c2.png"), "-i", os.path.join(RAW, "c3.png"),
+       "-i", os.path.join(RAW, "c4.png"), "-filter_complex", "[0][1][2][3]hstack=inputs=4", "-q:v", "4", chk)
     info = {k: os.path.getsize(os.path.join(MEDIA, v)) // 1024 for k, v in (("video_kb", f"{scene}.mp4"), ("video_v_kb", f"{scene}-v.mp4"), ("photo_kb", f"{scene}.jpg"))}
-    print(scene, info)
+    print(scene, info, "loop", round(D, 1), "s")
     return {"video": f"{scene}.mp4", "video_v": f"{scene}-v.mp4", "photo": f"{scene}.jpg", "credit": cfg.get("credit", "Pexels"), "source": cfg.get("page", "")}
 
 
