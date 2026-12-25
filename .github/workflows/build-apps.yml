@@ -53,8 +53,13 @@ jobs:
 
       - name: FFmpeg 준비 (CaretRecord에 함께 넣음, LGPL 빌드)
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          $zip = "ffmpeg-n7.1-latest-win64-lgpl-7.1.zip"
+          $names = gh release view latest -R BtbN/FFmpeg-Builds --json assets --jq '.assets[].name'
+          $zip = $names | Where-Object { $_ -match '^ffmpeg-n[\d.]+-latest-win64-lgpl-[\d.]+\.zip$' } | Sort-Object -Descending | Select-Object -First 1
+          if (-not $zip) { $zip = "ffmpeg-master-latest-win64-lgpl.zip" }
+          Write-Host "FFmpeg: $zip"
           Invoke-WebRequest -Uri "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/$zip" -OutFile ffmpeg.zip
           Expand-Archive ffmpeg.zip -DestinationPath ffx -Force
           $root = Get-ChildItem ffx -Directory | Select-Object -First 1

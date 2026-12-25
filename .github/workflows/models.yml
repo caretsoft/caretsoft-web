@@ -42,7 +42,7 @@ jobs:
             "- ONNX export from rembg (MIT) - https://github.com/danielgatis/rembg" \
             "- caretsoft: 8-bit dynamic weight quantization (onnxruntime) for a smaller download" > NOTICE.txt
 
-      - name: 'models' 릴리스에 올리기
+      - name: "models 릴리스에 올리기"
         if: steps.check.outputs.skip != '1'
         env:
           GH_TOKEN: ${{ github.token }}
