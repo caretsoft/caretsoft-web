@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="caretsoft 칼렛소프트">
 <meta property="og:title" content="CaretCalm 칼렛멍 — 혼자 멍 때리는 시간">
 <meta property="og:description" content="불멍·빗소리·가을 바람·싱잉볼·목탁·파도·우주. 설치 없이 바로 켜는 무료 멍 화면과 클래식.">
-<meta property="og:image" content="https://caretsoft.co.kr/og_main.jpg">
+<meta property="og:image" content="https://caretsoft.co.kr/og_calm.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://caretsoft.co.kr/calm">
 <meta name="twitter:card" content="summary_large_image">
@@ -32,6 +32,22 @@ button{font-family:inherit;cursor:pointer}
 #start .brand{font-size:13px;color:#8a8f98;letter-spacing:.5px;text-decoration:none}
 #start h1{font-size:40px;font-weight:900;margin:14px 0 6px;letter-spacing:-1px}
 #start .lead{color:#aeb4bd;margin:0 0 28px;text-align:center;line-height:1.7;font-size:16px}
+#share{margin:-8px 0 20px;display:flex;justify-content:center}
+#share button{background:transparent;color:#e8b46a;border:1px solid rgba(232,180,106,.55);border-radius:999px;padding:8px 18px;font-weight:700;font-size:14px;cursor:pointer}
+#share button:hover{background:rgba(232,180,106,.12)}
+#sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
+#sheet.hide{display:none}
+#sheet .box{background:#15181d;color:#e9ecef;width:min(440px,100%);border-radius:18px 18px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.4)}
+@media(min-width:600px){#sheet{align-items:center}#sheet .box{border-radius:18px}}
+#sheet h3{margin:0 0 4px;font-size:17px}#sheet p{margin:0 0 14px;color:#9aa1ab;font-size:13px}
+#sheet .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#sheet .grid a,#sheet .grid button{display:flex;flex-direction:column;align-items:center;gap:6px;background:#20242b;border:0;border-radius:12px;padding:12px 4px;color:#e9ecef;font-size:12px;text-decoration:none;cursor:pointer}
+#sheet .grid i{font-style:normal;font-size:22px;line-height:1}
+#sheet .url{display:flex;gap:8px;margin-top:14px}#sheet .url input{flex:1;min-width:0;background:#0d0f12;border:1px solid #2a2f37;color:#cfd4da;border-radius:10px;padding:9px 10px;font-size:13px}
+#sheet .url button{background:#f08c3c;color:#fff;border:0;border-radius:10px;padding:0 14px;font-weight:700}
+#sheet .x{display:block;width:100%;margin-top:12px;background:transparent;border:0;color:#9aa1ab;padding:8px}
+#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:31;background:rgba(20,22,26,.95);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.on{opacity:1}
 #install{margin:0 0 22px;display:flex;flex-direction:column;gap:8px;align-items:center}
 #install button{background:#f08c3c;color:#fff;border:0;border-radius:999px;padding:10px 20px;font-weight:700;font-size:15px}
 #install small{color:#8a8f98;font-size:13px;max-width:420px;text-align:center;line-height:1.6}
@@ -94,6 +110,7 @@ button{font-family:inherit;cursor:pointer}
 <a class="brand" href="/">caretsoft 칼렛소프트</a>
 <h1>CaretCalm</h1>
 <p class="lead"><b>칼렛멍</b> · 혼자 멍 때리는 시간.<br>지금 기분을 고르면 화면과 소리, 음악을 맞춰 드려요.</p>
+<div id="share"><button type="button" id="shareBtn">↗ 칼렛멍 공유하기</button></div>
 <div id="install" class="hide"><button type="button" id="installBtn">⬇ 앱으로 설치</button><small id="installTip">바탕화면·작업 표시줄(휴대폰은 홈 화면)에 칼렛멍 아이콘이 생겨요. 설치 파일 없이, 지우기도 쉬워요.</small></div>
 <div class="moods">
 <button class="mood" data-mood="vibe"><b>분위기 내고 싶을 때</b><span>장작불 · 쇼팽 녹턴</span></button>
@@ -114,7 +131,13 @@ button{font-family:inherit;cursor:pointer}
 <p class="note">설치 없이 휴대폰·PC에서 바로 돼요. 장면은 실제 사진, 소리는 이 페이지가 직접 만들어 내고, 음악은 저작권이 풀린 녹음만 써요. <a href="#" id="credOpen">사진·음원 출처</a><br>이어폰을 끼면 더 좋아요. 화면을 누르면 조작 버튼이 나와요.</p>
 </div>
 
-<div id="top" class="hide"><a href="/calm" id="home">← 처음으로</a><div><button id="fs">전체 화면</button></div></div>
+<div id="top" class="hide"><a href="/calm" id="home">← 처음으로</a><div><button id="shareTop">↗ 공유</button> <button id="fs">전체 화면</button></div></div>
+<div id="sheet" class="hide" role="dialog" aria-modal="true" aria-label="칼렛멍 공유하기"><div class="box">
+<h3 id="shTitle">칼렛멍 공유하기</h3><p>지친 친구에게 멍 때리는 시간을 보내 주세요.</p>
+<div class="grid"><button type="button" id="shKakao"><i>💬</i>카카오톡</button><a id="shBand" target="_blank" rel="noopener"><i>🅑</i>밴드</a><a id="shFb" target="_blank" rel="noopener"><i>ⓕ</i>페이스북</a><a id="shX" target="_blank" rel="noopener"><i>𝕏</i>X</a></div>
+<div class="url"><input id="shUrl" readonly aria-label="공유 주소"><button type="button" id="shCopy">복사</button></div>
+<button type="button" class="x" id="shClose">닫기</button></div></div>
+<div id="toast" role="status"></div>
 <div id="timeleft" class="hide"></div>
 <div id="guide" class="hide"><div class="big" id="gBig"></div><div class="small" id="gSmall"></div></div>
 <div id="sutra" class="hide"><div class="t">마하반야바라밀다심경</div><div class="l" id="sLine"></div><div class="p" id="sPrev"></div></div>
@@ -881,6 +904,49 @@ button{font-family:inherit;cursor:pointer}
   // 주소 끝에 #fire 같은 장면이 있으면 버튼을 그 장면으로 표시만 (소리는 사용자가 눌러야 켜짐)
   var h = (location.hash || "").slice(1);
   if (SCENES[h]) { var b0 = document.querySelector('.scene[data-scene="' + h + '"]'); if (b0) { b0.style.borderColor = "#e8b46a"; b0.style.color = "#e8b46a"; } }
+  // ---------------- 공유하기 ----------------
+  // 휴대폰·Windows 크롬/엣지는 기기 공유 창, 아니면 카톡(주소 복사)·밴드·페이스북·X·주소 복사 창
+  function toast(t) { var el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove("on"); }, 2400); }
+  function shareInfo(inScene) {
+    var sc = inScene && SCENES[st.scene] ? st.scene : "";
+    var url = "https://caretsoft.co.kr/calm?from=share" + (sc ? "#" + sc : "");
+    var title = sc ? "칼렛멍 · " + SCENES[sc] : "칼렛멍 · 혼자 멍 때리는 시간";
+    var text = sc ? SCENES[sc] + " 틀어 놓고 잠깐 쉬어 가요. 설치 없이 바로 켜져요." : "불멍·빗소리·가을 바람·파도·우주. 설치 없이 바로 켜는 무료 멍 때리기 화면이에요.";
+    return { url: url, title: title, text: text, sc: sc };
+  }
+  function copy(t) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+    return new Promise(function (ok, no) { var i = $("shUrl"); i.value = t; i.select(); try { document.execCommand("copy") ? ok() : no(); } catch (e) { no(e); } });
+  }
+  function openSheet(info) {
+    $("shTitle").textContent = info.sc ? "‘" + SCENES[info.sc] + "’ 공유하기" : "칼렛멍 공유하기";
+    $("shUrl").value = info.url;
+    var u = encodeURIComponent(info.url), t = encodeURIComponent(info.title + " — " + info.text);
+    $("shBand").href = "https://band.us/plugin/share?body=" + t + "%0A" + u + "&route=caretsoft.co.kr";
+    $("shFb").href = "https://www.facebook.com/sharer/sharer.php?u=" + u;
+    $("shX").href = "https://twitter.com/intent/tweet?text=" + t + "&url=" + u;
+    $("sheet").classList.remove("hide");
+    hit("share_sheet");
+  }
+  function doShare(inScene) {
+    var info = shareInfo(inScene);
+    if (navigator.share) {
+      navigator.share({ title: info.title, text: info.text, url: info.url }).then(function () { hit("share_ok"); })
+        .catch(function (e) { if (!e || e.name !== "AbortError") openSheet(info); });
+    } else openSheet(info);
+  }
+  $("shareBtn").onclick = function () { doShare(false); };
+  $("shareTop").onclick = function (e) { e.stopPropagation(); doShare(true); };
+  $("shClose").onclick = function () { $("sheet").classList.add("hide"); };
+  $("sheet").onclick = function (e) { if (e.target === this) this.classList.add("hide"); };
+  $("shCopy").onclick = function () { copy($("shUrl").value).then(function () { toast("주소를 복사했어요"); hit("share_copy"); }, function () { $("shUrl").select(); toast("주소를 길게 눌러 복사해 주세요"); }); };
+  $("shKakao").onclick = function () {
+    var info = shareInfo(!$("top").classList.contains("hide"));
+    copy(info.title + "\n" + info.url).then(function () { toast("복사했어요 · 카카오톡 대화창에 붙여 넣어 주세요"); hit("share_kakao"); }, function () { toast("주소를 복사해 카카오톡에 붙여 넣어 주세요"); });
+  };
+  ["shBand", "shFb", "shX"].forEach(function (id) { $(id).addEventListener("click", function () { hit("share_" + id.slice(2).toLowerCase()); }); });
+  addEventListener("keydown", function (e) { if (e.key === "Escape") $("sheet").classList.add("hide"); });
+
   addEventListener("resize", resize); resize();
   st.scene = "fire"; raf = requestAnimationFrame(loop);
 })();
