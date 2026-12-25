@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CaretSheet(칼렛시트) 사용법 — 무료 엑셀 합치기 · 나누기 | caretsoft 칼렛소프트</title>
+<meta name="description" content="엑셀·CSV 여러 개를 한 번에 합치고, 지역·거래처별로 나누는 무료 프로그램 칼렛시트. 열 순서가 달라도 제목끼리 맞춰 합치고, CSV 한글 깨짐도 알아서 처리해요.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="caretsoft 칼렛소프트">
+<meta property="og:title" content="엑셀 합치기·나누기 — CaretSheet 사용법">
+<meta property="og:description" content="끌어다 놓고 한 번. 열 순서가 달라도 알아서 맞춰요.">
+<meta property="og:image" content="https://caretsoft.co.kr/og_main.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://caretsoft.co.kr/sheet">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsoft_180.png">
+<link rel="canonical" href="https://caretsoft.co.kr/sheet">
+<link rel="alternate" type="application/rss+xml" title="caretsoft" href="https://caretsoft.co.kr/rss.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "CaretSheet", "alternateName": "칼렛시트", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "BusinessApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "description": "엑셀·CSV 여러 개를 한 시트로 합치고, 열 값·N줄·시트마다 나누는 무료 프로그램. 열 순서가 달라도 제목끼리 맞추고 CSV 한글 깨짐을 자동 처리해요.", "url": "https://caretsoft.co.kr/sheet", "downloadUrl": "https://caretsoft.co.kr/download/caretsheet", "publisher": {"@type": "Organization", "name": "caretsoft (㈜칼렛바이오)"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "열 순서가 다른 파일도 합쳐지나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 제목 줄의 이름이 같은 열끼리 맞춰서 합쳐요. 한쪽에만 있는 열은 오른쪽에 새로 붙고, 없는 칸은 비워 둬요."}}, {"@type": "Question", "name": "CSV 한글이 깨지지 않나요?", "acceptedAnswer": {"@type": "Answer", "text": "CSV는 UTF-8과 CP949(엑셀 옛 방식)를 알아서 구분해 읽어요. CSV로 저장할 때도 엑셀에서 바로 열면 한글이 깨지지 않게 저장해요."}}, {"@type": "Question", "name": "회사에서 써도 무료인가요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 개인·회사·공공기관 모두 무료예요."}}, {"@type": "Question", "name": "파일이 인터넷으로 전송되나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 합치기·나누기 모두 내 PC 안에서만 처리해요."}}]}]}
+</script>
+<script src="os.js"></script>
+<script src="aff.js" defer></script>
+<style>
+:root{--ink:#121417;--sub:#3f454e;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#2b8a3e;--mint-d:#237032;--mint-l:#e3f6e8;--warn:#fff4d6}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.85}
+a{color:var(--mint-d)}
+header{position:sticky;top:0;z-index:5;background:rgba(246,247,245,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .in{max-width:1200px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
+header nav a{color:var(--sub);text-decoration:none;font-size:15px;margin-left:20px}
+header nav a.cta{background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;font-weight:700}
+.layout{max-width:1200px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:230px 1fr;gap:56px}
+aside{position:sticky;top:88px;align-self:start;padding-top:40px;font-size:14px}
+aside b{display:block;font-size:13px;color:var(--mute);margin-bottom:8px}
+aside a{display:block;color:var(--sub);text-decoration:none;padding:6px 10px;border-radius:8px;line-height:1.4}
+aside a:hover{background:#fff;color:var(--ink)}
+main{max-width:780px;padding:40px 0 100px}
+.hero{display:flex;gap:22px;align-items:center}
+.hero img{width:96px;filter:drop-shadow(0 10px 20px rgba(43,138,62,.3))}
+h1{font-size:40px;line-height:1.25;margin:0;letter-spacing:-1px;font-weight:900}
+.lead{font-size:19px;color:var(--sub);margin:18px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px;color:var(--sub)}
+.dl{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--mint);color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px;font-size:17px}
+.btn:hover{background:var(--mint-d)}
+.dl small{color:var(--mute);font-size:14px;line-height:1.6}
+h2{font-size:30px;letter-spacing:-.6px;margin:80px 0 6px;padding-top:10px;line-height:1.3;font-weight:900}
+h2 .no{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--mint);color:#fff;font-size:19px;margin-right:12px;vertical-align:4px}
+h3{font-size:21px;margin:36px 0 6px}
+.sum{color:var(--mute);margin:0 0 18px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:18px 0}
+.steps li{counter-increment:s;position:relative;padding:14px 18px 14px 62px;background:#fff;border:1px solid var(--line);border-radius:14px;margin:10px 0}
+.steps li::before{content:counter(s);position:absolute;left:18px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--mint-l);color:var(--mint-d);font-weight:900;display:grid;place-items:center;font-size:15px}
+figure{margin:20px 0}
+figure img{width:100%;border-radius:14px;display:block;box-shadow:0 18px 40px rgba(18,20,23,.14);background:#1a1c20}
+figure.narrow img{max-width:430px}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px}
+.tip,.warn,.why{border-radius:14px;padding:16px 20px;margin:18px 0;font-size:16px}
+.tip{background:var(--mint-l)}
+.warn{background:var(--warn)}
+.why{background:#fff;border-left:5px solid var(--mint)}
+.tip b:first-child,.warn b:first-child{display:block;margin-bottom:2px}
+kbd{background:#fff;border:1px solid #cfd2cc;border-bottom-width:3px;border-radius:7px;padding:1px 8px;font-family:inherit;font-size:.9em;white-space:nowrap}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line);font-size:16px;margin:16px 0}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#fafbf9;font-size:14px;color:var(--mute);font-weight:500}
+tr:last-child td{border-bottom:0}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 20px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;padding:12px 0}
+details p{margin:0 0 14px;color:var(--sub)}
+.house{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:60px;color:var(--ink);text-decoration:none}
+.house .tag{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.house .go{margin-left:auto;color:var(--mint-d);font-weight:700;white-space:nowrap}
+footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font-size:13px;color:var(--mute);line-height:1.8}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{display:none}h1{font-size:30px}h2{font-size:25px}header nav a:not(.cta){display:none}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<a href="/"><img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="40"></a>
+<nav><a href="/">프로그램</a><a href="/blog/">블로그</a><a href="box.html">박스 계산기</a><a href="contact">문의</a><a class="cta" href="#download">무료 다운로드</a></nav>
+</div></header>
+
+<div class="layout">
+<aside>
+<b>이 페이지에서</b>
+<a href="#download">0. 다운로드</a>
+<a href="#merge">1. 여러 파일 합치기</a>
+<a href="#split">2. 한 파일 나누기</a>
+<a href="#formats">3. 파일 형식</a>
+<a href="#faq">4. 자주 묻는 질문</a>
+</aside>
+
+<main>
+<div class="hero">
+<img src="brand/caretsheet.svg" alt="칼렛시트 아이콘">
+<div>
+<h1>CaretSheet 사용법 <span style="font-size:.5em;color:var(--mute,#6b7079);font-weight:600">칼렛시트</span></h1>
+<div style="color:var(--mute);font-size:15px">엑셀 합치기 · 나누기</div>
+</div>
+</div>
+<p class="lead">지점별 매출 파일 20개를 하나로, 전체 주문 목록을 거래처별 파일로. 칼렛시트(CaretSheet)는 엑셀·CSV를 <b>끌어다 놓고 한 번 누르면</b> 합치고 나눠요. 복사·붙여넣기를 반복하거나 매크로를 짤 필요가 없어요.</p>
+<div class="chips"><span>개인·기업·공공기관 무료</span><span>XLSX · XLS · CSV</span><span>회원가입 없음</span><span>Windows 10·11</span><span>파일은 PC 밖으로 안 나가요</span></div>
+
+<div class="dl" id="download">
+<div><b style="font-size:18px">CaretSheet 내려받기 · Windows 10/11</b><br><small>관리자 권한 필요 없음<br>설치하면 바탕화면 · 시작 메뉴 · 파일 오른쪽 클릭 [보내기]에 생겨요</small></div>
+<a class="btn" href="/download/caretsheet?from=guide">↓ Windows용 무료 다운로드 (.exe)</a>
+</div>
+<div data-os-note></div>
+
+<h2 id="merge"><span class="no">1</span>여러 파일 합치기</h2>
+<p class="sum">제목 줄은 한 번만, 열 순서가 달라도 알아서.</p>
+<figure><img src="img/cs_merge.webp" alt="칼렛시트 합치기 화면: 위쪽 파일 목록, 아래 합친 결과 미리보기, 오른쪽 합치는 방법" loading="lazy"><figcaption>파일 3개(시트 3개)를 한 시트로. 아래에서 합친 결과를 미리 보여 줘요.</figcaption></figure>
+<ol class="steps">
+<li>위쪽 <b>[합치기]</b>를 고르고 엑셀·CSV 파일(또는 폴더)을 창에 <b>끌어다 놓아요</b>.</li>
+<li><b>한 시트로 이어 붙이기</b>: 모든 표를 아래로 이어 붙여요. 맨 앞 <b>'원본'</b> 열에 어느 파일·시트에서 왔는지 적혀요.<br><b>파일마다 시트로</b>: 표는 그대로 두고 한 파일 안에 시트로 모아요.</li>
+<li><b>모든 시트 / 첫 시트만</b>, 제목 줄 수(없음·1·2·3줄)를 고르고 <b>[합치기]</b> → 저장할 이름을 정하면 끝.</li>
+</ol>
+<div class="tip"><b>순서를 바꾸고 싶으면</b>파일을 고르고 [▲] [▼]로 옮기세요. 그 순서대로 합쳐요.</div>
+<div class="why"><b>열 맞추기는 이렇게 돼요</b> 1월 파일이 '날짜·지역·금액', 2월 파일이 '지역·날짜·금액·비고'여도 같은 제목끼리 한 열에 들어가고 '비고'는 맨 오른쪽에 새로 생겨요. 제목 앞뒤 띄어쓰기 차이는 같은 제목으로 봐요.</div>
+
+<h2 id="split"><span class="no">2</span>한 파일 나누기</h2>
+<p class="sum">지역·거래처·담당자별로, 또는 N줄씩.</p>
+<figure><img src="img/cs_split.webp" alt="칼렛시트 나누기 화면: 기준 열 '지역'을 고르자 4개 파일로 나뉜다고 알려 주는 모습" loading="lazy"><figcaption>'지역' 열을 기준으로 고르면 몇 개로, 각각 몇 줄씩 나뉘는지 먼저 알려 줘요.</figcaption></figure>
+<table><tr><th style="width:26%">방법</th><th>이럴 때</th></tr>
+<tr><td><b>열 값마다</b></td><td>거래처별 정산서, 지점별 매출, 담당자별 업무 목록. 고른 열의 값마다 따로 만들어요.</td></tr>
+<tr><td><b>N줄씩</b></td><td>업로드 한도가 있는 사이트(예: 1,000줄씩), 문자·메일 대량 발송 목록 나누기.</td></tr>
+<tr><td><b>시트마다 파일로</b></td><td>시트가 여러 개인 파일을 시트별 파일로 떼어 낼 때.</td></tr></table>
+<ul>
+<li><b>결과</b>는 <b>파일 여러 개</b>(원본 옆 <b>'파일이름_나눔'</b> 폴더) 또는 <b>한 파일 안 시트로</b> 고를 수 있어요.</li>
+<li>나뉜 파일마다 제목 줄이 그대로 들어가요.</li>
+</ul>
+
+<h2 id="formats"><span class="no">3</span>파일 형식</h2>
+<table><tr><th style="width:26%">구분</th><th>형식</th></tr>
+<tr><td>읽기</td><td>XLSX · XLSM · XLS(옛 엑셀) · CSV · TSV · TXT</td></tr>
+<tr><td>저장</td><td>XLSX(제목 줄 굵게·틀 고정·필터·열 너비 자동) · CSV(엑셀에서 한글 안 깨짐)</td></tr></table>
+<div class="tip"><b>숫자·날짜는 그대로</b>CSV의 '1,200'은 숫자 1200으로, '2026-03-01'은 날짜로 읽어요. '010…'처럼 0으로 시작하는 번호는 글자 그대로 둬요.</div>
+
+<div class="aff" data-slot="sheet"></div>
+<h2 id="faq"><span class="no">4</span>자주 묻는 질문</h2>
+<details><summary>열 순서가 다른 파일도 합쳐지나요?</summary><p>네. 제목 줄의 이름이 같은 열끼리 맞춰서 합쳐요. 한쪽에만 있는 열은 오른쪽에 새로 붙고, 없는 칸은 비워 둬요.</p></details>
+<details><summary>CSV 한글이 깨지지 않나요?</summary><p>CSV는 UTF-8과 CP949(엑셀 옛 방식)를 알아서 구분해 읽어요. CSV로 저장할 때도 엑셀에서 바로 열면 한글이 깨지지 않게 저장해요.</p></details>
+<details><summary>회사에서 써도 무료인가요?</summary><p>네. 개인·회사·공공기관 모두 무료예요.</p></details>
+<details><summary>파일이 인터넷으로 전송되나요?</summary><p>아니요. 합치기·나누기 모두 내 PC 안에서만 처리해요.</p></details>
+<details><summary>수식·서식도 옮겨지나요?</summary><p>수식은 계산된 값으로 옮겨요. 셀 색·병합·테두리 같은 서식은 옮기지 않고, 제목 줄 굵게·틀 고정·필터·열 너비는 새로 맞춰 줘요.</p></details>
+<details><summary>'파일이 엑셀에서 열려 있어요'라고 나와요.</summary><p>엑셀에서 그 파일을 닫고 다시 해 주세요. 저장하려는 결과 파일이 열려 있어도 같은 안내가 나와요.</p></details>
+<details><summary>암호 걸린 엑셀은요?</summary><p>암호를 푼 뒤에 넣어 주세요. 암호 걸린 파일은 읽지 못해요.</p></details>
+<details><summary>XLS(옛 엑셀) 파일도 되나요?</summary><p>네. XLSX·XLSM·XLS·CSV·TSV를 섞어서 넣어도 돼요. 결과는 XLSX(또는 CSV)로 저장해요.</p></details>
+<details><summary>지우고 싶어요.</summary><p>Windows 설정 → 앱 → 설치된 앱 → CaretSheet(칼렛시트) → [제거].</p></details>
+<details><summary>원하는 기능이 있어요.</summary><p><a href="/contact?type=idea">의견 보내기</a>나 cs@caretbio.com 으로 알려 주세요.</p></details>
+
+<a class="house" href="https://www.caretstore.co.kr/?utm_source=caretsoft&utm_medium=guide_banner&utm_campaign=sheet" target="_blank" rel="noopener">
+<span class="tag">광고</span>
+<div><b>국내 1위 친환경 패키지 솔루션, 칼렛스토어</b><br><span style="color:var(--sub);font-size:14px">박스·봉투·테이프·완충재부터 소량 맞춤 제작까지</span></div>
+<span class="go">보러 가기 →</span></a>
+</main>
+</div>
+
+<footer>
+<img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="24"><br>
+㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com<br>
+서울특별시 영등포구 선유서로25길 28, 10층 1001·1002호 (영등포 디스테이트) · © 2026 caretsoft<br>
+<a href="terms">이용약관</a> · <a href="privacy"><b>개인정보처리방침</b></a> · <a href="licenses">오픈소스 라이선스</a>
+</footer>
+<script src="/hit.js" defer></script><script src="/dlnote.js" defer></script>
+</body>
+</html>

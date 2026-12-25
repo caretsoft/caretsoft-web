@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs><linearGradient id="gcaretsheet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#40c97a"/><stop offset="1" stop-color="#1a7f46"/></linearGradient>
+<linearGradient id="scaretsheet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect x="16" y="16" width="480" height="480" rx="118" fill="url(#gcaretsheet)"/>
+<rect x="16" y="16" width="480" height="480" rx="118" fill="url(#scaretsheet)"/>
+<rect x="96" y="112" width="200" height="236" rx="26" fill="none" stroke="#fff" stroke-width="26"/>
+<path d="M96 190 H296 M96 268 H296 M180 112 V348" stroke="#fff" stroke-width="20"/>
+<rect x="232" y="196" width="184" height="212" rx="26" fill="#1f8a4f" stroke="#fff" stroke-width="26"/>
+<path d="M276 302 H372 M342 270 L374 302 L342 334" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="24"/>
+</svg>

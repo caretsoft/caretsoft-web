@@ -43,6 +43,7 @@ DEFAULT_OPTS = {
                   "opacity": 60, "pos": "br", "color": "#ffffff"},
     "rename": {"on": False, "pattern": "{이름}_{번호}", "start": 1, "digits": 2},
     "output": {"mode": "sub", "sub": "CaretImage", "folder": ""},
+    "cutout": {"on": False, "bg": "transparent", "color": "#ffffff", "fit": "none", "margin": 8, "shadow": False},
 }
 
 # 많이 쓰는 용도별 추천값 (공식 규격이 아니라 실무에서 무난한 값)
@@ -57,6 +58,9 @@ PRESETS = [
      "opts": {"resize": {"mode": "long", "value": 1600}, "format": "jpg", "quality": 85, "target_kb": 500}},
     {"id": "kakao", "name": "카톡 전송", "desc": "긴 변 1280px · JPG",
      "opts": {"resize": {"mode": "long", "value": 1280}, "format": "jpg", "quality": 85, "target_kb": 0}},
+    {"id": "cutout", "name": "누끼 대표 이미지", "desc": "배경 지우고 흰 정사각 1000px",
+     "opts": {"resize": {"mode": "square", "value": 1000, "square": "pad"}, "format": "jpg", "quality": 92, "target_kb": 0,
+              "cutout": {"on": True, "bg": "white", "fit": "square", "shadow": False}}},
     {"id": "web", "name": "웹 최적화", "desc": "긴 변 1600px · WebP",
      "opts": {"resize": {"mode": "long", "value": 1600}, "format": "webp", "quality": 80, "target_kb": 0}},
 ]
@@ -182,7 +186,7 @@ def do_resize(im, r):
         else:
             bg = hex_rgb(r.get("bg"))
             mode = "RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB"
-            canvas = Image.new(mode, (side, side), bg + ((255,) if mode == "RGBA" else ()))
+            canvas = Image.new(mode, (side, side), bg + (((0,) if r.get("_clear") else (255,)) if mode == "RGBA" else ()))
             canvas.paste(im, ((side - im.width) // 2, (side - im.height) // 2), im if im.mode == "RGBA" else None)
             im = canvas
     return im
@@ -366,12 +370,28 @@ def render(path, opts, logo_cache=None):
     """처리된 이미지와 인코딩 결과. 반환: (Image, bytes, fmt, note)"""
     o = merge(DEFAULT_OPTS, opts)
     im, info = open_image(path)
-    im = do_resize(im, o["resize"])
+    cut = o.get("cutout") or {}
+    note = ""
+    if cut.get("on"):  # 누끼: 배경 지우기 → 배경 · 자르기 (크기 바꾸기 전에)
+        import cutengine as K
+        if not K.model_ready():
+            raise RuntimeError("배경 지우기 부품이 아직 없어요")
+        im = K.compose(K.cutout_cached(path, im), bg=cut.get("bg", "transparent"), color=cut.get("color", "#ffffff"),
+                       fit=cut.get("fit", "none"), margin=int(cut.get("margin", 8)), shadow=bool(cut.get("shadow")))
+    rs = dict(o["resize"])
+    if cut.get("on"):  # 정사각 여백도 누끼 배경과 같게
+        if cut.get("bg", "transparent") == "transparent":
+            rs["_clear"] = True
+        elif cut.get("bg") == "color":
+            rs["bg"] = cut.get("color", "#ffffff")
+    im = do_resize(im, rs)
     im = do_watermark(im, o["watermark"], logo_cache)
     fmt = out_format(path, o["format"])
+    if cut.get("on") and cut.get("bg", "transparent") == "transparent" and fmt == "jpg":
+        fmt = "png"  # JPG는 투명을 못 담음
+        note = "투명 배경이라 PNG로 저장했어요"
     im = flatten(im, fmt, o["resize"].get("bg", "#ffffff"))
     q = max(1, min(100, int(o.get("quality", 85))))
-    note = ""
     if int(o.get("target_kb") or 0) > 0:
         data, q2, shrunk, im = fit_target(im, fmt, q, int(o["target_kb"]) * 1024, info, o.get("strip", True))
         if shrunk:
@@ -384,7 +404,7 @@ def render(path, opts, logo_cache=None):
         data = encode(im, fmt, q, info, o.get("strip", True))
     # 형식·크기·워터마크가 그대로인데 결과가 더 크면 원본을 그대로 쓴다
     same_fmt = out_format(path, "keep") == fmt and os.path.splitext(path)[1].lower() in OUT_EXT_SET[fmt]
-    if same_fmt and im.size == info["size"] and not o["watermark"].get("on") and (o.get("strip", True) is False or not info.get("exif")):
+    if same_fmt and not cut.get("on") and im.size == info["size"] and not o["watermark"].get("on") and (o.get("strip", True) is False or not info.get("exif")):
         try:
             if os.path.getsize(path) <= len(data):
                 with open(path, "rb") as f:

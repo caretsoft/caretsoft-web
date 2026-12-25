@@ -24,7 +24,13 @@
       "autostart": false,
       "pyinstaller": [
         "--collect-all",
-        "pillow_heif"
+        "pillow_heif",
+        "--collect-binaries",
+        "onnxruntime",
+        "--collect-data",
+        "onnxruntime",
+        "--hidden-import",
+        "onnxruntime"
       ]
     },
     {
@@ -214,6 +220,42 @@
         "rawpy",
         "--exclude-module",
         "pikepdf"
+      ]
+    },
+    {
+      "name": "CaretRecord",
+      "name_ko": "칼렛녹화",
+      "script": "caretrecord.py",
+      "icon": "caretrecord.ico",
+      "desc": "화면 녹화·소리 녹음·GIF",
+      "guid": "FF624D3F-A9BF-4DB4-8EA1-FBB4AC534D40",
+      "sendto": false,
+      "autostart": false,
+      "pyinstaller": [
+        "--add-binary",
+        "{APPS}/vendor/ffmpeg/ffmpeg.exe{SEP}vendor/ffmpeg",
+        "--add-data",
+        "{APPS}/vendor/ffmpeg/LICENSE.txt{SEP}vendor/ffmpeg",
+        "--collect-all",
+        "soundcard",
+        "--hidden-import",
+        "numpy"
+      ]
+    },
+    {
+      "name": "CaretSheet",
+      "name_ko": "칼렛시트",
+      "script": "caretsheet.py",
+      "icon": "caretsheet.ico",
+      "desc": "엑셀 합치기·나누기",
+      "guid": "EDB4938B-0BF1-4317-8EE2-0BF96E71EFE3",
+      "sendto": true,
+      "autostart": false,
+      "pyinstaller": [
+        "--hidden-import",
+        "openpyxl",
+        "--hidden-import",
+        "xlrd"
       ]
     }
   ]
