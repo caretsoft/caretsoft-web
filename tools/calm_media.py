@@ -76,6 +76,10 @@ def preview(scene, src):
     sh("ffmpeg", "-y", "-loglevel", "error", "-i", p, "-vf",
        f"fps=1/{step:.2f},scale=480:-2,drawtext=text='%{{pts\\:hms}}':x=8:y=8:fontsize=18:fontcolor=white:box=1:boxcolor=black@0.5,tile=3x2",
        "-frames:v", "1", "-q:v", "4", out)
+    # 움직임 보기: 0.5초 간격 두 장면의 차이(밝을수록 움직임) — 떨어지는 낙엽·빗방울이 점·줄로 보임
+    mo = out.replace(".jpg", "_motion.jpg")
+    sh("ffmpeg", "-y", "-loglevel", "error", "-ss", "1", "-i", p, "-t", "3.2", "-vf",
+       "fps=2,scale=480:-2,tblend=all_mode=difference,eq=contrast=3:brightness=0.05,tile=3x2", "-frames:v", "1", "-q:v", "4", mo)
     return {"src": src, "dur": round(dur, 1), "size": f"{w}x{h}", "fps": round(fps, 2), "preview": os.path.relpath(out, MEDIA)}
 
 
@@ -144,6 +148,8 @@ def main():
     mpath = os.path.join(MEDIA, "manifest.json")
     man = json.load(open(mpath, encoding="utf-8")) if os.path.exists(mpath) else {}
     for scene, c in (cfg.get("use") or {}).items():
+        if c.get("skip"):
+            continue
         man[scene] = build(scene, c)
     if cfg.get("use"):
         json.dump(man, open(mpath, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
