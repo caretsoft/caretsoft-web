@@ -12,3 +12,6 @@ src
 package.json
 package-lock.json
 apps
+tools
+calm/media/preview
+calm/media/sources.json

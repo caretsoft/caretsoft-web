@@ -1,0 +1,8 @@
+{
+  "_설명": "칼렛멍 실제 영상 원본 목록. preview: true 이면 후보 미리보기(프레임 6장)만, use 가 있으면 그 원본으로 반복 영상을 만든다. 모두 Pexels 무료 라이선스(웹사이트·앱 사용 가능, 출처 표기 의무 없음)",
+  "preview": {
+    "rain": ["pexels:4458918", "pexels:4458845", "pexels:29992735", "pexels:6237715", "pexels:15161525", "pexels:35099181", "pexels:28911881", "pexels:35621441", "pexels:35213341"],
+    "leaves": ["pexels:4625996", "pexels:10155076", "pexels:19828295", "pexels:34996415", "pexels:5652678", "pexels:19464950", "pexels:34684726"]
+  },
+  "use": {}
+}
