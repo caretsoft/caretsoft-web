@@ -64,7 +64,7 @@ button{font-family:inherit;cursor:pointer}
 #sutra{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;z-index:3;pointer-events:none;font-family:'Noto Serif KR',serif;padding:0 20px}
 #sutra .t{font-size:13px;color:rgba(232,180,106,.6);letter-spacing:4px;margin-bottom:22px}
 #sutra .l{font-size:clamp(20px,4.6vw,34px);line-height:1.6;color:rgba(255,236,210,.94);min-height:2.4em;transition:opacity 1s}
-#sutra .p{font-size:14px;color:rgba(255,236,210,.42);margin-top:18px;line-height:1.7;min-height:3.4em}
+#sutra .p{font-size:clamp(14px,2.6vw,17px);color:rgba(255,236,210,.62);margin:18px auto 0;line-height:1.7;min-height:3.4em;max-width:640px;word-break:keep-all;transition:opacity 1s}
 #top{position:fixed;top:0;left:0;right:0;z-index:4;display:flex;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 0;transition:opacity .6s}
 #top.idle{opacity:0;pointer-events:none}
 #top a,#top button{color:#aeb4bd;font-size:13px;background:rgba(10,12,16,.5);border:0;border-radius:10px;padding:7px 11px;text-decoration:none}
@@ -142,7 +142,7 @@ button{font-family:inherit;cursor:pointer}
 <p>자연 소리(장작불·파도·싱잉볼·목탁·우주 배경음)는 이 페이지가 브라우저에서 직접 합성해요. 녹음 파일을 쓰지 않아요.</p>
 <p>음악은 위키미디어 공용(Wikimedia Commons)에 올라온 저작권이 풀린 녹음을 그 서버에서 바로 재생해요.</p>
 <ul id="credList"></ul>
-<p>반야심경은 한문 경전을 우리말 소리로 읽은 전통 독송문이에요.</p>
+<p>반야심경은 한문 경전을 우리말 소리로 읽은 전통 독송문이에요. 아래에 나오는 쉬운 풀이는 칼렛소프트가 뜻을 우리말로 옮겨 쓴 것이에요.</p>
 <p><button class="ib" id="credClose">닫기</button></p>
 </div>
 
@@ -177,6 +177,36 @@ button{font-family:inherit;cursor:pointer}
     "무가애고 무유공포", "원리전도몽상 구경열반", "삼세제불 의반야바라밀다고", "득아뇩다라삼먁삼보리", "고지 반야바라밀다",
     "시대신주 시대명주", "시무상주 시무등등주", "능제일체고 진실불허", "고설 반야바라밀다주 즉설주왈",
     "아제아제 바라아제 바라승아제 모지 사바하", "아제아제 바라아제 바라승아제 모지 사바하", "아제아제 바라아제 바라승아제 모지 사바하"
+  ];
+
+  var SUTRA_KO = [
+    "관세음보살께서 깊은 지혜로 수행하실 때",
+    "몸과 마음을 이루는 다섯 가지가 모두 비어 있음을 비추어 보고, 모든 괴로움을 건너셨다",
+    "사리자여, 모양 있는 것은 빔과 다르지 않고, 빔은 모양 있는 것과 다르지 않다",
+    "모양이 곧 빔이요, 빔이 곧 모양이다",
+    "느낌·생각·지어감·앎도 또한 그러하다",
+    "사리자여, 모든 것은 본래 비어 있는 모습이라",
+    "생겨나지도 사라지지도 않고, 더럽지도 깨끗하지도 않으며, 늘지도 줄지도 않는다",
+    "그러므로 빔 속에는 모양도 없고, 느낌·생각·지어감·앎도 없으며",
+    "눈·귀·코·혀·몸·뜻도 없고, 빛깔·소리·냄새·맛·닿음·생각할 것도 없으며",
+    "보이는 세계도 없고, 의식의 세계까지도 없다",
+    "어리석음도 없고, 어리석음이 다함도 없으며",
+    "늙고 죽음도 없고, 늙고 죽음이 다함도 없다",
+    "괴로움과 그 원인, 사라짐과 그 길도 없고, 앎도 얻음도 없다",
+    "얻을 것이 없기에, 깨달음을 구하는 이는",
+    "지혜에 기대어 마음에 걸림이 없고",
+    "걸림이 없으니 두려움도 없다",
+    "뒤집힌 헛된 생각을 멀리 떠나 마침내 평온에 이른다",
+    "과거·현재·미래의 모든 부처님도 이 지혜에 기대어",
+    "더 없이 높고 바른 깨달음을 얻으셨다",
+    "그러므로 알아라, 이 지혜는",
+    "크게 신비로운 주문이요, 크게 밝은 주문이며",
+    "더 없이 높은 주문이요, 견줄 데 없는 주문이니",
+    "모든 괴로움을 없애 주며, 참되어 거짓이 없다",
+    "그래서 지혜의 주문을 말하니, 이러하다",
+    "가자, 가자, 저 언덕으로 가자, 함께 건너가자, 깨달음이여, 이루어지이다",
+    "가자, 가자, 저 언덕으로 가자, 함께 건너가자, 깨달음이여, 이루어지이다",
+    "가자, 가자, 저 언덕으로 가자, 함께 건너가자, 깨달음이여, 이루어지이다"
   ];
 
   // ---------------- 상태 ----------------
@@ -458,10 +488,10 @@ button{font-family:inherit;cursor:pointer}
     var now = performance.now();
     if (now > sNext) {
       var l = SUTRA[sIdx % SUTRA.length];
-      $("sPrev").textContent = sIdx ? SUTRA[(sIdx - 1) % SUTRA.length] : "";
-      $("sLine").style.opacity = 0;
-      setTimeout(function () { $("sLine").textContent = l; $("sLine").style.opacity = 1; }, 400);
-      sNext = now + 760 * Math.max(6, Math.ceil(l.replace(/ /g, "").length / 1.6));
+      var ko = SUTRA_KO[sIdx % SUTRA.length] || "";
+      $("sLine").style.opacity = 0; $("sPrev").style.opacity = 0;
+      setTimeout(function () { $("sLine").textContent = l; $("sPrev").textContent = ko; $("sLine").style.opacity = 1; $("sPrev").style.opacity = 1; }, 400);
+      sNext = now + Math.max(760 * Math.max(6, Math.ceil(l.replace(/ /g, "").length / 1.6)), 220 * ko.replace(/ /g, "").length);
       sIdx++;
     }
   }
