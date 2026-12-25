@@ -1,76 +1,39 @@
 {
- "rain": [
-  {
-   "src": "pexels:4458918",
-   "dur": 9.9,
-   "size": "1920x1080",
-   "fps": 30.0,
-   "preview": "preview/rain_pexels_4458918.jpg"
-  },
-  {
-   "src": "pexels:4458845",
-   "dur": 9.9,
-   "size": "1920x1080",
-   "fps": 30.0,
-   "preview": "preview/rain_pexels_4458845.jpg"
-  },
-  {
-   "src": "pexels:29992735",
-   "dur": 14.8,
-   "size": "3840x2160",
-   "fps": 23.98,
-   "preview": "preview/rain_pexels_29992735.jpg"
-  },
-  {
-   "src": "pexels:6237715",
-   "dur": 10.0,
-   "size": "1920x1080",
-   "fps": 25.0,
-   "preview": "preview/rain_pexels_6237715.jpg"
-  },
-  {
-   "src": "pexels:15161525",
-   "dur": 16.0,
-   "size": "3840x2160",
-   "fps": 23.98,
-   "preview": "preview/rain_pexels_15161525.jpg"
-  },
-  {
-   "src": "pexels:35099181",
-   "dur": 11.6,
-   "size": "2160x3840",
-   "fps": 30.0,
-   "preview": "preview/rain_pexels_35099181.jpg"
-  },
-  {
-   "src": "pexels:28911881",
-   "dur": 14.8,
-   "size": "3840x2160",
-   "fps": 30.0,
-   "preview": "preview/rain_pexels_28911881.jpg"
-  },
-  {
-   "src": "pexels:35621441",
-   "dur": 31.4,
-   "size": "1080x1920",
-   "fps": 59.94,
-   "preview": "preview/rain_pexels_35621441.jpg"
-  },
-  {
-   "src": "pexels:35213341",
-   "dur": 13.1,
-   "size": "1440x1920",
-   "fps": 27.58,
-   "preview": "preview/rain_pexels_35213341.jpg"
-  }
- ],
  "leaves": [
   {
-   "src": "pexels:4625996",
-   "dur": 8.2,
+   "src": "pexels:9851873",
+   "dur": 18.6,
    "size": "1920x1080",
-   "fps": 25.0,
-   "preview": "preview/leaves_pexels_4625996.jpg"
+   "fps": 29.97,
+   "preview": "preview/leaves_pexels_9851873.jpg"
+  },
+  {
+   "src": "pexels:10223234",
+   "dur": 8.1,
+   "size": "1080x1920",
+   "fps": 29.97,
+   "preview": "preview/leaves_pexels_10223234.jpg"
+  },
+  {
+   "src": "pexels:6784295",
+   "dur": 25.0,
+   "size": "1920x1072",
+   "fps": 30.0,
+   "preview": "preview/leaves_pexels_6784295.jpg"
+  },
+  {
+   "src": "pexels:34568922",
+   "dur": 6.2,
+   "size": "4320x7680",
+   "fps": 24.0,
+   "preview": "preview/leaves_pexels_34568922.jpg"
+  },
+  {
+   "src": "pexels:14057544",
+   "dur": 13.7,
+   "size": "2160x3840",
+   "fps": 59.94,
+   "preview": "preview/leaves_pexels_14057544.jpg"
   },
   {
    "src": "pexels:10155076",
@@ -87,32 +50,11 @@
    "preview": "preview/leaves_pexels_19828295.jpg"
   },
   {
-   "src": "pexels:34996415",
-   "dur": 10.8,
-   "size": "2160x3840",
-   "fps": 60.0,
-   "preview": "preview/leaves_pexels_34996415.jpg"
-  },
-  {
-   "src": "pexels:5652678",
-   "dur": 18.2,
-   "size": "3840x2160",
-   "fps": 23.98,
-   "preview": "preview/leaves_pexels_5652678.jpg"
-  },
-  {
-   "src": "pexels:19464950",
-   "dur": 8.8,
-   "size": "3840x2160",
-   "fps": 29.97,
-   "preview": "preview/leaves_pexels_19464950.jpg"
-  },
-  {
-   "src": "pexels:34684726",
-   "dur": 23.9,
-   "size": "3840x2160",
-   "fps": 23.98,
-   "preview": "preview/leaves_pexels_34684726.jpg"
+   "src": "pexels:4625996",
+   "dur": 8.2,
+   "size": "1920x1080",
+   "fps": 25.0,
+   "preview": "preview/leaves_pexels_4625996.jpg"
   }
  ]
 }
