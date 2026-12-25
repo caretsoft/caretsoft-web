@@ -1,0 +1,27 @@
+# caretsoft 칼렛소프트
+
+> 회원가입 없이 개인·기업·공공기관 모두 무료로 쓰는 Windows 프로그램과 웹 도구 모음. ㈜칼렛바이오(친환경 패키지 플랫폼 칼렛스토어 운영사)가 만든다. 프로그램은 Windows 10·11 전용이고 맥은 지원하지 않는다. 파일·사진·영상은 PC 밖으로 전송하지 않는다.
+
+## Windows 프로그램 (무료 다운로드)
+
+- [CaretCapture 칼렛캡처](https://caretsoft.co.kr/capture): 화면 캡처. 영역·창·전체·스크롤 캡처, 화살표·번호·모자이크 편집, 글자 복사(OCR), GIF 녹화, 화면 고정
+- [CaretImage 칼렛이미지](https://caretsoft.co.kr/image): 사진 여러 장 크기·용량 줄이기, JPG·PNG·WebP·HEIC 변환, 상세페이지·대표 이미지 규격, 워터마크, 이름 한 번에 바꾸기, 누끼(배경 지우기, AI가 PC 안에서 처리)
+- [CaretPDF 칼렛PDF](https://caretsoft.co.kr/pdf): PDF 합치기·나누기·용량 줄이기·쪽 순서 바꾸기, 이미지↔PDF, 도장·서명 넣기 (인터넷에 올리지 않음)
+- [CaretZip 칼렛압축](https://caretsoft.co.kr/zip): ZIP·7Z·RAR·TAR·ISO 풀기, 깨진 한글 파일명 자동 해결, 압축·비밀번호 (ALZ·EGG는 풀지 못함)
+- [CaretView 칼렛뷰](https://caretsoft.co.kr/view): 광고 없는 사진 뷰어. HEIC·AVIF·JXL·카메라 RAW·PSD 열기, 간단 편집, 증명사진·인화 인쇄, 형식 일괄 변환
+- [CaretRecord 칼렛녹화](https://caretsoft.co.kr/record): 화면 녹화. 영역·창·전체 화면을 PC 소리·마이크까지 MP4로, 앞뒤 자르기·GIF·용량 줄이기, 시간 제한·워터마크 없음
+- [CaretSheet 칼렛시트](https://caretsoft.co.kr/sheet): 엑셀·CSV 여러 개 합치기(열 순서 달라도 제목끼리 맞춤)와 열 값·N줄·시트마다 나누기, CSV 한글 깨짐 자동 처리
+- [CaretCare 칼렛케어](https://caretsoft.co.kr/care): PC 보안 점검(Windows 디펜더·방화벽·업데이트 상태), 임시 파일 정리, 시작 프로그램 정리, 광고 창 없애기. 자체 백신은 아님
+
+## 웹 도구 (설치 없음)
+
+- [CaretCalm 칼렛멍](https://caretsoft.co.kr/calm): 불멍·비 오는 날·가을 낙엽·싱잉볼·목탁과 반야심경·파도·우주 멍 때리기 화면과 클래식 음악, 타이머. 휴대폰 홈 화면에 앱으로 설치 가능
+- [CaretBox 칼렛박스](https://caretsoft.co.kr/box): 상품 가로·세로·높이·수량으로 468가지 골판지 택배박스 중 맞는 크기 찾기, 세 변의 합·부피무게 계산
+- [휴대폰 점검](https://caretsoft.co.kr/phone): 안드로이드·아이폰 보안·개인정보·용량 12개 항목 체크리스트, 속도·배터리 꿀팁
+
+## 더 보기
+
+- [업데이트 기록](https://caretsoft.co.kr/updates): 프로그램별 새 기능과 고친 점
+- [블로그](https://caretsoft.co.kr/blog/): 사용법과 PC·업무 팁
+- [오픈소스 라이선스](https://caretsoft.co.kr/licenses)
+- [개인정보처리방침](https://caretsoft.co.kr/privacy) · [이용약관](https://caretsoft.co.kr/terms) · [문의](https://caretsoft.co.kr/contact) (cs@caretbio.com)
