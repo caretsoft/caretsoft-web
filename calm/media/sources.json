@@ -1,5 +1,5 @@
 {
-  "_설명": "칼렛멍 실제 영상 원본 목록. preview: true 이면 후보 미리보기(프레임 6장)만, use 가 있으면 그 원본으로 반복 영상을 만든다. 모두 Pexels 무료 라이선스(웹사이트·앱 사용 가능, 출처 표기 의무 없음)",
+  "_설명": "칼렛멍 실제 영상 원본 목록. preview: true 이면 후보 미리보기(프레임 6장)만, use 가 있으면 그 원본으로 반복 영상을 만든다. 모두 Pexels 무료 라이선스(웹사이트·앱 사용 가능, 출처 표기 의무 없음) · 다시 만들려면 해당 장면의 skip 을 지우고 올리면 됨",
   "preview": {},
   "use": {
     "rain": {
@@ -22,7 +22,8 @@
       "vcenter": 0.42,
       "crf": 28,
       "credit": "Pexels 무료 영상 (9851873)",
-      "page": "https://www.pexels.com/video/leaves-falling-down-in-autumn-9851873/"
+      "page": "https://www.pexels.com/video/leaves-falling-down-in-autumn-9851873/",
+      "skip": true
     }
   }
 }
