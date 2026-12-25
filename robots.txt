@@ -1,5 +1,26 @@
+# caretsoft 칼렛소프트 — 검색엔진·AI 모두 환영합니다 (관리자 화면만 제외)
 User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Allow: /api/apps.json
+
+# AI 검색·답변 서비스 (명시적으로 허용)
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+User-agent: Yeti
+User-agent: Daumoa
 Allow: /
 Disallow: /admin
 
 Sitemap: https://caretsoft.co.kr/sitemap.xml
+Sitemap: https://caretsoft.co.kr/rss.xml
