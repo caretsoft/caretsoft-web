@@ -1,0 +1,42 @@
+{
+ "name": "CaretCalm 칼렛멍 — 혼자 멍 때리는 시간",
+ "short_name": "칼렛멍",
+ "description": "불멍·싱잉볼·목탁·파도·우주, 지금 기분에 맞춘 화면과 소리",
+ "lang": "ko",
+ "dir": "ltr",
+ "start_url": "/calm?source=app",
+ "scope": "/calm",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#07080b",
+ "theme_color": "#07080b",
+ "icons": [
+  {
+   "src": "/brand/caretcalm_192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/brand/caretcalm_512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/brand/caretcalm_mask_192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/brand/caretcalm_mask_512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "categories": [
+  "lifestyle",
+  "health",
+  "music"
+ ]
+}
