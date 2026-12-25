@@ -75,3 +75,16 @@
     show(a.getAttribute("href"), NAMES[m[1]]);
   }, false);
 })();
+
+/* 칼렛멍(웹 멍 화면)은 보던 페이지를 두고 새 창으로 연다 (블로그 글 속 링크 포함) */
+(function () {
+  function mark() {
+    var els = document.querySelectorAll('a[href^="/calm"], a[href^="https://caretsoft.co.kr/calm"], a[href^="calm"]');
+    for (var i = 0; i < els.length; i++) {
+      if (/^\/calm[.-]/.test(els[i].getAttribute("href"))) continue;  // calm.webmanifest 등은 제외
+      els[i].target = "_blank"; els[i].rel = "noopener";
+    }
+  }
+  if (location.pathname.indexOf("/calm") === 0) return;  // 칼렛멍 안의 '처음으로'는 그대로
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mark); else mark();
+})();
