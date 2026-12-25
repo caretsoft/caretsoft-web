@@ -49,7 +49,23 @@ function shortcode(name, arg) {
   if (name === "phone") return `<div class="dl"><div><b>휴대폰 점검 체크리스트</b><br><small>안드로이드·아이폰 · 설치 없이 10분 · 무료</small></div><a class="btn" href="/phone?from=blog">점검 시작</a></div>`;
   if (name === "box") return `<div class="dl"><div><b>CaretBox 택배박스 계산기</b><br><small>상품 크기만 넣으면 딱 맞는 박스를 찾아드려요 · 설치 없음</small></div><a class="btn" href="/box?from=blog">박스 찾기</a></div>`;
   if (name === "tip" || name === "warn") return `<div class="${name}"><p>${inline(arg)}</p></div>`;
+  if (name === "aff") return AFF_MARK; // 제휴 상품 카드 자리: blogPost 가 글 분류에 맞는 자리로 바꾼다
   return `<p>${esc(`[[${name}${arg ? ":" + arg : ""}]]`)}</p>`;
+}
+// 글 상세의 제휴 상품 카드: 글 분류와 같은 이름의 사용법 페이지 자리(capture·pdf…) 상품을 먼저 쓰고, 비어 있으면 blog 자리 상품.
+// 기본은 본문이 끝난 바로 뒤(댓글·함께 보면 좋은 글보다 위)에 3장. 본문에 [[aff]] 를 두면 그 자리에 한 번만 나온다.
+const AFF_MARK = "<!--aff-->";
+const AFF_CAT_SLOT = { capture: "capture", image: "image", pdf: "pdf", zip: "zip", care: "care", view: "view", record: "record", sheet: "sheet", box: "box" };
+export function affBlock(cat) {
+  const slot = AFF_CAT_SLOT[cat] || "blog";
+  const title = cat === "box" ? "포장할 때 함께 쓰면 좋은 도구" : "이 글과 함께 쓰면 좋은 PC 소품";
+  return `<div class="aff aff-post" data-slot="${slot}"${slot === "blog" ? "" : ' data-fallback="blog"'} data-max="3" data-title="${title}"></div>`;
+}
+export function placeAff(articleHtml, cat) {
+  const i = articleHtml.indexOf(AFF_MARK);
+  if (i < 0) return { article: articleHtml, after: affBlock(cat) };
+  const rest = articleHtml.slice(i + AFF_MARK.length).split(AFF_MARK).join("");
+  return { article: articleHtml.slice(0, i) + affBlock(cat) + rest, after: "" };
 }
 export function markdown(src) {
   const lines = String(src || "").replace(/\r/g, "").split("\n");
@@ -327,12 +343,12 @@ async function blogPost(req, env, ctx, slug) {
 <div class="cm-list" id="cmList"><p class="cm-empty">댓글을 불러오는 중…</p></div>
 </section>
 <script src="/comments.js" defer></script>` : "";
+  const aff = placeAff(markdown(p.body), p.category);
   const body = `<main>${live ? "" : '<div class="warn"><p><b>미리보기</b> · 아직 발행되지 않은 글이에요. 이 주소는 다른 사람과 나누지 마세요.</p></div>'}
 <div class="crumb"><a href="/blog/">블로그</a> · <a href="/blog/?c=${p.category}">${CATS[p.category] || ""}</a></div>
 <h1>${esc(p.title)}</h1><div class="meta">${korDate(p.published || kst())} · 칼렛소프트</div>
-<p class="lead">${esc(p.description)}</p><article>${markdown(p.body)}</article>${commentSection}
+<p class="lead">${esc(p.description)}</p><article>${aff.article}</article>${aff.after}${commentSection}
 ${rel.length ? `<div class="related"><b>함께 보면 좋은 글</b><ul>${rel.map((q) => `<li><a href="/blog/${q.slug}/">${esc(q.title)}</a></li>`).join("")}</ul></div>` : ""}
-<div class="aff" data-slot="blog"></div>
 ${house(p.slug)}</main>`;
   const res = html(page({ title: `${p.title} | 칼렛소프트 블로그`, desc: p.description, url, body, image: fullImg(p.image), type: "article", ld: live ? ld : null }),
     200, live ? {} : { "cache-control": "no-store", "x-robots-tag": "noindex" });

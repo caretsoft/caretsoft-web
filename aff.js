@@ -1,6 +1,7 @@
 /* '함께 쓰면 좋은 제품' 카드 (쿠팡파트너스 · 토스쇼핑 쉐어링크)
  * 페이지에 <div class="aff" data-slot="capture"></div> 를 두면 관리자에서 등록한 상품을 보여준다.
  * 등록된 상품이 없으면 아무것도 보이지 않는다. 카드 링크는 제휴 링크 그대로.
+ * data-fallback="blog" 는 그 자리가 비었을 때 대신 쓸 자리, data-max="3" 은 보여 줄 최대 장수(블로그 글 상세에서 씀).
  * 대가성 문구는 그 자리에 있는 제휴사별로 카드 위에 붙는다. 사진은 자르거나 고치지 않고(contain) 그대로 보인다.
  * 블로그 목록의 피드(<div class="feed" data-aff-slot="blog" data-aff-every="2,3" data-aff-note="feedNote">)에는
  * 글 사이사이에 제휴 상품 카드를 섞어 넣고, 실제로 넣은 제휴사만의 대가성 문구를 data-aff-note 자리에 띄운다.
@@ -27,6 +28,7 @@
   if (typeof globalThis !== "undefined") globalThis.__affFeedPlan = planFeed; // tests/blog-feed.test.mjs 검증용
   if (typeof document === "undefined") return;
   const css = `.aff{margin:48px 0 8px}
+.aff.aff-post{margin:40px 0 8px}
 .aff .aff-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .aff .aff-h b{font-size:18px;letter-spacing:-.3px}
 .aff .aff-d{font-size:12px;color:#6b7079;margin:4px 0 0;line-height:1.5}
@@ -52,15 +54,23 @@
   const load = async (slot) => {
     try { return (await (await fetch("/api/aff?slot=" + encodeURIComponent(slot))).json()).items || []; } catch { return []; }
   };
+  // 관리자에 로그인한 적 있는 브라우저(내부 확인용)는 클릭을 세지 않는다 (hit.js 와 같은 표시)
+  let internal = false;
+  try { internal = localStorage.getItem("cs_nohit") === "1"; } catch { /* 저장소 막힘 */ }
   const count = (a) => a.addEventListener("click", () => {
+    if (internal) return;
     try { navigator.sendBeacon("/api/aff/click", JSON.stringify({ id: +a.dataset.id })); } catch { /* 집계 실패는 무시 */ }
   });
   const boxes = document.querySelectorAll(".aff[data-slot]");
   const feeds = document.querySelectorAll(".feed[data-aff-slot]");
   if (!boxes.length && !feeds.length) return;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+  // data-fallback: 그 자리에 상품이 없으면 대신 쓸 자리(블로그 글: 분류 자리 → blog). data-max: 보여 줄 최대 장수.
   boxes.forEach(async (box) => {
-    const items = await load(box.dataset.slot);
+    let items = await load(box.dataset.slot);
+    if (!items.length && box.dataset.fallback) items = await load(box.dataset.fallback);
+    const max = Number(box.dataset.max) || 0;
+    if (max > 0) items = items.slice(0, max);
     if (!items.length) { box.remove(); return; }
     box.innerHTML = `<div class="aff-h"><b>${esc(box.dataset.title || "함께 쓰면 좋은 제품")}</b></div>
 ${[...new Set(items.map(provider))].map((p) => `<p class="aff-d">${DISC[p]}</p>`).join("")}

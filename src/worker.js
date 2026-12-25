@@ -730,7 +730,7 @@ Do not add logos, prices, discounts, numbers, people or any words other than the
 //  - 쉐어링크는 토스쇼핑 앱 상품 화면의 [쉐어링크 공유하기]로 만든 링크(toss.im/_m/… · toss.shopping/…)만 수익이 잡힌다.
 //    (Open API의 상품 조회는 토스쇼핑 인증 크리에이터 전용이고, 링크 발급 API는 고정 서버 IP가 필요해 Workers에선 쓰지 않는다)
 // ---------------------------------------------------------------------------
-const AFF_SLOTS = { capture: "캡처 사용법", image: "이미지 사용법", pdf: "PDF 사용법", zip: "압축 사용법", care: "PC 점검 사용법", view: "사진 뷰어 사용법", record: "화면 녹화 사용법", sheet: "엑셀 합치기 사용법", box: "박스 계산기", home: "홈", phone: "휴대폰 점검", calm: "칼렛멍 (끝 화면)", blog: "블로그 (목록·모든 글)" };
+const AFF_SLOTS = { capture: "캡처 사용법", image: "이미지 사용법", pdf: "PDF 사용법", zip: "압축 사용법", care: "PC 점검 사용법", view: "사진 뷰어 사용법", record: "화면 녹화 사용법", sheet: "엑셀 합치기 사용법", box: "박스 계산기", home: "홈", phone: "휴대폰 점검", calm: "칼렛멍 (끝 화면)", blog: "블로그 (목록 · 업무 팁·소식 글 · 분류 자리가 빈 글)" };
 const AFF_PER_SLOT = 6;
 const AFF_COUPANG = /^https:\/\/(link\.coupang\.com|coupa\.ng)\/[A-Za-z0-9/_\-?=&.%]+$/;
 // 쉐어링크: 단축(toss.im/_m/…, toss.shopping/_m/…) 또는 추적 키(k=)가 붙은 원본 주소만. 일반 상품 주소는 수익이 안 잡혀 받지 않는다.
