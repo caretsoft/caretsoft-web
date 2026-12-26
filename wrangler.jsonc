@@ -7,8 +7,9 @@
     "directory": "./",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    // 이 주소만 Worker가 먼저 받는다. 나머지는 정적 파일 그대로 (빠르고 무료)
-    "run_worker_first": ["/api/*", "/admin", "/admin/", "/admin/api/*", "/download/*", "/blog", "/blog/*", "/sitemap.xml", "/rss.xml"]
+    // 모든 요청이 Worker를 먼저 거친다: http→https·www→도메인 301 정리(src/worker.js canonicalHost) 뒤
+    // 정적 파일은 그대로 env.ASSETS.fetch(req) 로 넘긴다. (이전에는 /api·/admin·/download·/blog·sitemap·rss 만 Worker가 먼저 받았다)
+    "run_worker_first": true
   },
   "d1_databases": [
     { "binding": "DB", "database_name": "caretsoft", "database_id": "6b571a65-70e9-4880-bf9b-309e760af92e" }

@@ -219,7 +219,8 @@ function house(campaign) {
   const u = `https://www.caretstore.co.kr/?utm_source=caretsoft&amp;utm_medium=blog_banner&amp;utm_campaign=${encodeURIComponent(campaign)}`;
   return `<a class="house" href="${u}" target="_blank" rel="noopener"><span class="tag">광고</span><div><b>국내 1위 친환경 패키지 솔루션, 칼렛스토어</b><small>박스·봉투·테이프·완충재부터 소량 맞춤 제작까지</small></div><span class="go">보러 가기 →</span></a>`;
 }
-function page({ title, desc, url, body, image, type = "website", ld }) {
+function page({ title, desc, url, body, image, type = "website", ld, robots }) {
+  const lds = ld ? (Array.isArray(ld) ? ld : [ld]) : [];
   return `<!doctype html>
 <html lang="ko">
 <head>
@@ -227,6 +228,7 @@ function page({ title, desc, url, body, image, type = "website", ld }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
+${robots ? `<meta name="robots" content="${esc(robots)}">` : ""}
 <meta property="og:type" content="${type}">
 <meta property="og:site_name" content="caretsoft 칼렛소프트">
 <meta property="og:title" content="${esc(title)}">
@@ -239,7 +241,7 @@ function page({ title, desc, url, body, image, type = "website", ld }) {
 <link rel="alternate" type="application/rss+xml" title="caretsoft" href="${SITE}/rss.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : ""}
+${lds.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("\n")}
 <style>${CSS}</style>
 </head>
 <body>
@@ -260,6 +262,48 @@ ${body}
 }
 const fullImg = (u) => (u && u.startsWith("/") ? SITE + u : u);
 const korDate = (d) => { const [y, m, dd] = String(d).split("-"); return `${y}년 ${+m}월 ${+dd}일`; };
+// HTML 조각 → 사람이 읽는 글자만 (구조화 데이터용)
+const stripTags = (s) => String(s ?? "").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, " ")
+  .replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+  .replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+const wordCount = (html) => { const t = stripTags(html); return t ? t.split(/\s+/).length : 0; };
+// 본문 '자주 묻는 질문' 절의 <p><b>Q. …</b><br>답</p> 를 FAQPage 구조화 데이터로 바꾼다.
+// (화면에 실제로 보이는 질문·답만 넣는다 — 없는 내용을 지어내지 않는다)
+export function faqsFromHtml(articleHtml) {
+  const h = String(articleHtml || "");
+  const head = h.search(/<h2[^>]*>[^<]*자주 묻는 질문[^<]*<\/h2>/);
+  if (head < 0) return [];
+  const after = head + h.slice(head).indexOf("</h2>") + 5;
+  const tail = h.slice(after).search(/<h2[\s>]/);
+  const sec = tail < 0 ? h.slice(after) : h.slice(after, after + tail);
+  const out = [];
+  const re = /<p>\s*<b>\s*Q\s*[.．:：]\s*([\s\S]*?)<\/b>\s*(?:<br\s*\/?>)?\s*([\s\S]*?)<\/p>/g;
+  let m;
+  while ((m = re.exec(sec))) {
+    const q = stripTags(m[1]), a = stripTags(m[2]);
+    if (q.length >= 2 && a.length >= 2) out.push({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } });
+  }
+  return out;
+}
+// 분류별 목록 페이지 소개말 (검색 결과에 보이는 설명·h1·lead 에 함께 쓴다)
+const CAT_DESC = {
+  capture: "무료 화면 캡처 프로그램 칼렛캡처의 사용법과 스크롤 캡처·긴 웹페이지 저장 팁을 모았습니다.",
+  image: "사진 용량 줄이기, 형식 변환, 배경 지우기(누끼) 같은 무료 이미지 도구 사용법을 모았습니다.",
+  pdf: "PDF 합치기·나누기·용량 줄이기를 무료 프로그램으로 하는 방법을 모았습니다.",
+  zip: "무료 압축 풀기와 압축 파일의 한글 파일명 깨짐 해결 방법을 모았습니다.",
+  care: "PC 보안 점검·용량 정리와 휴대폰 점검 체크리스트를 모았습니다.",
+  view: "광고 없는 사진 뷰어로 사진 보기·편집·인쇄하는 방법을 모았습니다.",
+  record: "무료 화면 녹화로 PC 소리까지 담는 방법과 녹화 팁을 모았습니다.",
+  sheet: "엑셀·CSV 합치기와 나누기, 한글 깨짐 해결 방법을 모았습니다.",
+  box: "택배박스 크기 고르기와 부피·무게 계산 팁을 모았습니다.",
+  tip: "PC·업무를 빨리 끝내는 실무 팁을 모았습니다.",
+  news: "칼렛소프트 프로그램 업데이트 소식을 모았습니다.",
+};
+const BLOG_LD = { "@type": "Blog", "@id": SITE + "/blog/#blog", name: "칼렛소프트 블로그", url: SITE + "/blog/",
+  inLanguage: "ko", publisher: { "@type": "Organization", name: "caretsoft (㈜칼렛바이오)", url: SITE } };
+const blogCrumb = () => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+  { "@type": "ListItem", position: 1, name: "홈", item: SITE + "/" },
+  { "@type": "ListItem", position: 2, name: "블로그", item: SITE + "/blog/" }] });
 const html = (s, status = 200, extra = {}) => new Response(s, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", ...extra } });
 
 // 목록용 컬럼: 본문(body)만 뺀 모든 칸. published() 가 돌려주는 필드 계약은 그대로다.
@@ -268,12 +312,13 @@ async function published(env, extra = "", ...args) {
   return (await env.DB.prepare(`SELECT ${LIST_COLS} FROM blog_posts WHERE status='published' AND published<=? ${extra} ORDER BY published DESC, id DESC`).bind(kst(), ...args).all()).results;
 }
 // 같은 분류 먼저, 나머지 분류를 뒤에 채워 최대 3편 (본문 없이) — 글 상세 '함께 보면 좋은 글'
-async function relatedPosts(env, p) {
+async function relatedPosts(env, p, exclude = new Set()) {
   const q = (cmp) => env.DB.prepare(`SELECT id, slug, title, category FROM blog_posts
-    WHERE status='published' AND published<=? AND id!=? AND category${cmp}? ORDER BY published DESC, id DESC LIMIT 3`)
+    WHERE status='published' AND published<=? AND id!=? AND category${cmp}? ORDER BY published DESC, id DESC LIMIT 12`)
     .bind(kst(), p.id, p.category).all().then((r) => r.results || []);
   const [same, other] = await Promise.all([q("="), q("!=")]);
-  return [...same, ...other].slice(0, 3);
+  // 본문에서 이미 링크한 글은 빼고 다른 글을 채운다(같은 링크가 두 번 찍히지 않고 내부 링크가 넓어진다)
+  return [...same, ...other].filter((x) => !exclude.has(x.slug)).slice(0, 3);
 }
 
 export async function blogRoute(req, env, ctx, path) {
@@ -308,13 +353,24 @@ async function blogIndex(req, env) {
     ? `<div class="feed-note" id="feedNote" hidden></div>
 <div class="feed" id="blogFeed" data-aff-slot="blog" data-aff-every="2,3" data-aff-note="feedNote">${posts.map(pinCard).join("")}</div>`
     : `<div class="empty">첫 글을 준비하고 있어요. 그동안 <a href="/capture">캡처</a> · <a href="/image">이미지</a> · <a href="/pdf">PDF</a> 사용법을 먼저 보세요.</div>`;
-  const body = `<main class="wide"><h1>칼렛소프트 블로그</h1><p class="lead">캡처, 사진, PDF, 택배 포장까지. PC 업무를 빨리 끝내는 방법을 씁니다.</p>
-<div class="cats"><a href="/blog/"${CATS[c] ? "" : ' class="on"'}>전체</a>${cats}</div>
+  const cat = CATS[c] ? c : "";
+  const h1 = cat ? `${CATS[cat]} 글 모음` : "칼렛소프트 블로그";
+  const lead = cat ? (CAT_DESC[cat] || `${CATS[cat]} 글을 모았습니다.`) : "캡처, 사진, PDF, 택배 포장까지. PC 업무를 빨리 끝내는 방법을 씁니다.";
+  const body = `<main class="wide"><h1>${h1}</h1><p class="lead">${lead}</p>
+<div class="cats"><a href="/blog/"${cat ? "" : ' class="on"'}>전체</a>${cats}</div>
 ${feed}
 ${house("blog_list")}</main>`;
-  return html(page({ title: "칼렛소프트 블로그 — PC 업무 꿀팁과 무료 프로그램 사용법",
-    desc: "캡처, 사진 용량 줄이기, PDF 합치기, 택배박스 고르기까지. 칼렛소프트가 PC 업무를 빨리 끝내는 방법을 알려드려요.",
-    url: `${SITE}/blog/${CATS[c] ? "?c=" + c : ""}`, body }));
+  const pageUrl = `${SITE}/blog/${cat ? "?c=" + cat : ""}`;
+  const ld = cat ? [
+    { "@context": "https://schema.org", "@type": "CollectionPage", name: `${CATS[cat]} 글 모음`, url: pageUrl, description: lead, inLanguage: "ko", isPartOf: BLOG_LD },
+    { ...blogCrumb(), itemListElement: [...blogCrumb().itemListElement, { "@type": "ListItem", position: 3, name: CATS[cat], item: pageUrl }] },
+  ] : [
+    { "@context": "https://schema.org", ...BLOG_LD, description: "캡처, 사진 용량 줄이기, PDF 합치기, 택배박스 고르기까지. 칼렛소프트가 PC 업무를 빨리 끝내는 방법을 알려드려요." },
+    blogCrumb(),
+  ];
+  return html(page({ title: cat ? `${CATS[cat]} 글 모음 | 칼렛소프트 블로그` : "칼렛소프트 블로그 — PC 업무 꿀팁과 무료 프로그램 사용법",
+    desc: cat ? lead : "캡처, 사진 용량 줄이기, PDF 합치기, 택배박스 고르기까지. 칼렛소프트가 PC 업무를 빨리 끝내는 방법을 알려드려요.",
+    url: pageUrl, body, ld, robots: "max-image-preview:large" }));
 }
 
 async function blogPost(req, env, ctx, slug) {
@@ -327,11 +383,27 @@ async function blogPost(req, env, ctx, slug) {
   }
   if (live) ctx.waitUntil(env.DB.prepare("UPDATE blog_posts SET views=views+1 WHERE id=?").bind(p.id).run().catch(() => null));
   const url = `${SITE}/blog/${p.slug}/`;
-  const rel = live ? await relatedPosts(env, p) : [];
-  const ld = { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.description,
-    datePublished: p.published, dateModified: p.updated_day || p.published, image: fullImg(p.image) || SITE + "/og_main.jpg", url, inLanguage: "ko",
-    keywords: p.keywords || undefined, author: { "@type": "Organization", name: "caretsoft 칼렛소프트" },
-    publisher: { "@type": "Organization", name: "caretsoft (㈜칼렛바이오)", url: SITE } };
+  const aff = placeAff(markdown(p.body), p.category);
+  // 본문에서 이미 링크한 글의 주소(절대·상대 모두) — '함께 보면 좋은 글'에서 겹치지 않게
+  const linked = new Set([...aff.article.matchAll(/href="(?:https?:\/\/(?:www\.)?caretsoft\.co\.kr)?\/blog\/([a-z0-9-]{1,80})\/"/g)].map((m) => m[1]));
+  const rel = live ? await relatedPosts(env, p, linked) : [];
+  const faqs = faqsFromHtml(aff.article);
+  const ldList = [{
+    "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.description,
+    datePublished: p.published, dateModified: p.updated_day || p.published, image: fullImg(p.image) || SITE + "/og_main.jpg", url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url }, inLanguage: "ko", articleSection: CATS[p.category] || undefined,
+    wordCount: wordCount(aff.article), keywords: p.keywords || undefined,
+    author: { "@type": "Organization", name: "caretsoft 칼렛소프트", url: SITE + "/" },
+    publisher: { "@type": "Organization", name: "caretsoft (㈜칼렛바이오)", url: SITE, logo: { "@type": "ImageObject", url: SITE + "/brand/caretsoft_180.png" } },
+    isPartOf: BLOG_LD,
+  },
+  { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+    { "@type": "ListItem", position: 1, name: "홈", item: SITE + "/" },
+    { "@type": "ListItem", position: 2, name: "블로그", item: SITE + "/blog/" },
+    { "@type": "ListItem", position: 3, name: CATS[p.category] || "글", item: `${SITE}/blog/?c=${p.category}` },
+    { "@type": "ListItem", position: 4, name: p.title, item: url },
+  ] }];
+  if (faqs.length) ldList.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs });
   const commentSection = live ? `<section class="comments" id="comments" data-slug="${esc(p.slug)}">
 <div class="cm-head"><h2>댓글</h2><span class="cm-count" id="cmCount">0</span></div>
 <form class="cm-form" id="cmForm" autocomplete="off">
@@ -343,14 +415,13 @@ async function blogPost(req, env, ctx, slug) {
 <div class="cm-list" id="cmList"><p class="cm-empty">댓글을 불러오는 중…</p></div>
 </section>
 <script src="/comments.js" defer></script>` : "";
-  const aff = placeAff(markdown(p.body), p.category);
   const body = `<main>${live ? "" : '<div class="warn"><p><b>미리보기</b> · 아직 발행되지 않은 글이에요. 이 주소는 다른 사람과 나누지 마세요.</p></div>'}
 <div class="crumb"><a href="/blog/">블로그</a> · <a href="/blog/?c=${p.category}">${CATS[p.category] || ""}</a></div>
 <h1>${esc(p.title)}</h1><div class="meta">${korDate(p.published || kst())} · 칼렛소프트</div>
 <p class="lead">${esc(p.description)}</p><article>${aff.article}</article>${aff.after}${commentSection}
 ${rel.length ? `<div class="related"><b>함께 보면 좋은 글</b><ul>${rel.map((q) => `<li><a href="/blog/${q.slug}/">${esc(q.title)}</a></li>`).join("")}</ul></div>` : ""}
 ${house(p.slug)}</main>`;
-  const res = html(page({ title: `${p.title} | 칼렛소프트 블로그`, desc: p.description, url, body, image: fullImg(p.image), type: "article", ld: live ? ld : null }),
+  const res = html(page({ title: `${p.title} | 칼렛소프트 블로그`, desc: p.description, url, body, image: fullImg(p.image), type: "article", ld: live ? ldList : null, robots: live ? "max-image-preview:large" : undefined }),
     200, live ? {} : { "cache-control": "no-store", "x-robots-tag": "noindex" });
   return res;
 }

@@ -90,10 +90,23 @@ import { BLOG_SCHEMA, blogRoute, blogAdmin, blogListData, latestJson, sitemapXml
 import { COMMENTS_SCHEMA, commentsApi, adminCommentList } from './comments.js';
 import { digestData } from './digest.js';
 
+// 검색엔진에 보여 줄 주소는 https://caretsoft.co.kr 하나만 둔다.
+// http:// 와 https://www.caretsoft.co.kr 도 같은 내용을 200으로 내보내고 있어(중복 주소·색인 신호 분산)
+// 301로 정리한다. 로컬 개발(localhost)·미리보기 주소는 건드리지 않는다.
+const CANON_HOST = "caretsoft.co.kr";
+function canonicalHost(url) {
+  const host = url.hostname.toLowerCase();
+  if (host !== CANON_HOST && host !== "www." + CANON_HOST) return null;
+  if (url.protocol === "https:" && host === CANON_HOST) return null;
+  return Response.redirect(`https://${CANON_HOST}${url.pathname}${url.search}`, 301);
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const p = url.pathname;
+    const canon = canonicalHost(url);
+    if (canon) return canon;
     try {
       if (p === "/api/ping") return await ping(req, env);
       if (p === "/api/apps.json") return await appsJson(req, env);

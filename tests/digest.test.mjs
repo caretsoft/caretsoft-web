@@ -2,7 +2,7 @@
 // 실행: node tests/digest.test.mjs
 import { digestData, normDay } from "../src/digest.js";
 
-const APPS = ["CaretCapture", "CaretImage", "CaretPDF", "CaretZip", "CaretCare", "CaretView"];
+const APPS = ["CaretCapture", "CaretImage", "CaretPDF", "CaretZip", "CaretCare", "CaretView", "CaretRecord", "CaretSheet"];
 const SENSITIVE_SQL = /\b(email|phone|company|name|body|author|content|nickname|password_hash|ip_hash|memo|deleted_by|ip|iid)\b/i;
 const TOP_KEYS = ["day", "visitors", "pageviews", "blogViews", "downloads", "bannerClicks", "affClicks", "blog", "commentsNew", "inquiries"];
 const DL_KEYS = ["total", "fromBlog", "byApp"];
