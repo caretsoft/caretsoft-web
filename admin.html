@@ -520,7 +520,7 @@ function renderStats(s) {
   $("#legend").innerHTML = APPS.map((a) => `<span><i style="background:${COLORS[a]}"></i>${a}</span>`).join("");
   $("#chart").innerHTML = lineChart(s.days, APPS.map((a) => ({ name: a, color: HEX[a], values: s.days.map((d) => (s.dau.find((r) => r.day === d && r.app === a) || {}).n || 0) })));
   $("#clicks").innerHTML = s.clicks.length ? table(["배너", "프로그램", "클릭"], s.clicks.map((r) => [r.banner, (r.app || "-").replace("Caret", ""), fmt(r.n)])) : `<div class="empty">아직 클릭이 없어요.</div>`;
-  $("#versions").innerHTML = s.versions.length ? table(["프로그램", "버전", "사용자"], s.versions.map((r) => [r.app, r.ver, fmt(r.n)])) : `<div class="empty">아직 데이터가 없어요. 가오픈 후 프로그램이 실행되면 쌓여요.</div>`;
+  $("#versions").innerHTML = s.versions.length ? table(["프로그램", "버전", "사용자"], s.versions.map((r) => [r.app, r.ver, fmt(r.n)])) : `<div class="empty">아직 데이터가 없어요. 프로그램이 실행되면 쌓여요.</div>`;
   $("#events").innerHTML = s.events.length ? table(["기능", "횟수"], s.events.map((r) => [EV_LABEL[r.ev] || r.ev, fmt(r.n)])) : `<div class="empty">아직 데이터가 없어요.</div>`;
   $("#oses").innerHTML = s.oses.length ? table(["버전", "사용자"], s.oses.map((r) => [r.os ? "Windows " + r.os : "알 수 없음", fmt(r.n)])) : `<div class="empty">-</div>`;
 }
