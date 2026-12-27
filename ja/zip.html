@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CaretZip — 無料の圧縮・解凍ソフト(7Z・RAR・ISO、ファイル名の文字化け解決)</title>
+<meta name="description" content="Windows用の無料圧縮・解凍ソフト。ZIP・7Z・RAR・TAR・ISOを解凍、韓国語などで作られたZIPのファイル名の文字化けを自動で解決、右クリック「ここに解凍」、パスワード付きZIP/7Z作成。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="caretsoft">
+<meta property="og:title" content="CaretZip — 無料の圧縮・解凍ソフト(7Z・RAR・ISO、ファイル名の文字化け解決)">
+<meta property="og:description" content="Windows用の無料圧縮・解凍ソフト。ZIP・7Z・RAR・TAR・ISOを解凍、韓国語などで作られたZIPのファイル名の文字化けを自動で解決、右クリック「ここに解凍」、パスワード付きZIP/7Z作成。">
+<meta property="og:image" content="https://caretsoft.co.kr/og_main.jpg">
+<meta property="og:url" content="https://caretsoft.co.kr/ja/zip">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsoft_180.png">
+<link rel="canonical" href="https://caretsoft.co.kr/ja/zip">
+<link rel="alternate" hreflang="ko" href="https://caretsoft.co.kr/zip">
+<link rel="alternate" hreflang="en" href="https://caretsoft.co.kr/en/zip">
+<link rel="alternate" hreflang="ja" href="https://caretsoft.co.kr/ja/zip">
+<link rel="alternate" hreflang="x-default" href="https://caretsoft.co.kr/zip">
+<link rel="alternate" type="application/rss+xml" title="caretsoft" href="https://caretsoft.co.kr/ja/rss.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#121417;--sub:#3f454e;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#2b8a3e;--mint-d:#237032;--mint-l:#e3f6e8;--warn:#fff4d6}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.85}
+a{color:var(--mint-d)}
+header{position:sticky;top:0;z-index:5;background:rgba(246,247,245,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .in{max-width:1200px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
+header nav a{color:var(--sub);text-decoration:none;font-size:15px;margin-left:20px}
+header nav a.cta{background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;font-weight:700}
+.layout{max-width:1200px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:230px 1fr;gap:56px}
+aside{position:sticky;top:88px;align-self:start;padding-top:40px;font-size:14px}
+aside b{display:block;font-size:13px;color:var(--mute);margin-bottom:8px}
+aside a{display:block;color:var(--sub);text-decoration:none;padding:6px 10px;border-radius:8px;line-height:1.4}
+aside a:hover{background:#fff;color:var(--ink)}
+main{max-width:780px;padding:40px 0 100px}
+.hero{display:flex;gap:22px;align-items:center}
+.hero img{width:96px;filter:drop-shadow(0 10px 20px rgba(43,138,62,.3))}
+h1{font-size:40px;line-height:1.25;margin:0;letter-spacing:-1px;font-weight:900}
+.lead{font-size:19px;color:var(--sub);margin:18px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px;color:var(--sub)}
+.dl{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--mint);color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px;font-size:17px}
+.btn:hover{background:var(--mint-d)}
+.dl small{color:var(--mute);font-size:14px;line-height:1.6}
+h2{font-size:30px;letter-spacing:-.6px;margin:80px 0 6px;padding-top:10px;line-height:1.3;font-weight:900}
+h2 .no{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--mint);color:#fff;font-size:19px;margin-right:12px;vertical-align:4px}
+h3{font-size:21px;margin:36px 0 6px}
+.sum{color:var(--mute);margin:0 0 18px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:18px 0}
+.steps li{counter-increment:s;position:relative;padding:14px 18px 14px 62px;background:#fff;border:1px solid var(--line);border-radius:14px;margin:10px 0}
+.steps li::before{content:counter(s);position:absolute;left:18px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--mint-l);color:var(--mint-d);font-weight:900;display:grid;place-items:center;font-size:15px}
+figure{margin:20px 0}
+figure img{width:100%;border-radius:14px;display:block;box-shadow:0 18px 40px rgba(18,20,23,.14);background:#1a1c20}
+figure.narrow img{max-width:430px}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px}
+.tip,.warn,.why{border-radius:14px;padding:16px 20px;margin:18px 0;font-size:16px}
+.tip{background:var(--mint-l)}
+.warn{background:var(--warn)}
+.why{background:#fff;border-left:5px solid var(--mint)}
+.tip b:first-child,.warn b:first-child{display:block;margin-bottom:2px}
+kbd{background:#fff;border:1px solid #cfd2cc;border-bottom-width:3px;border-radius:7px;padding:1px 8px;font-family:inherit;font-size:.9em;white-space:nowrap}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line);font-size:16px;margin:16px 0}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#fafbf9;font-size:14px;color:var(--mute);font-weight:500}
+tr:last-child td{border-bottom:0}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 20px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;padding:12px 0}
+details p{margin:0 0 14px;color:var(--sub)}
+.house{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:60px;color:var(--ink);text-decoration:none}
+.house .tag{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.house .go{margin-left:auto;color:var(--mint-d);font-weight:700;white-space:nowrap}
+footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font-size:13px;color:var(--mute);line-height:1.8}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{display:none}h1{font-size:30px}h2{font-size:25px}header nav a:not(.cta){display:none}}
+
+.solo{max-width:860px;margin:0 auto;padding:0 22px 40px}
+.uinote{background:#fff8e6;border:1px solid #ffe3a3;border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.6;margin:14px 0}
+.feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;padding:0;list-style:none;margin:16px 0}
+.feat li{background:#fff;border:1px solid var(--line,#e3e5e0);border-radius:12px;padding:12px 14px;font-weight:600;font-size:15px}
+.feat li:before{content:"✓ ";color:var(--mint,#12b886)}
+.langsw{display:inline-flex;gap:4px;align-items:center;font-size:14px}
+.langsw a{padding:6px 9px;border-radius:8px;color:var(--sub,#4a5059);text-decoration:none}
+.langsw a.on{background:#121417;color:#fff}
+.hd{display:flex;align-items:center;justify-content:space-between;max-width:1100px;margin:0 auto;padding:14px 22px;gap:12px;flex-wrap:wrap}
+.hd nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.hd nav a{color:var(--sub,#4a5059);text-decoration:none;font-size:15px}
+.grid7{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:20px 0}
+.card7{background:#fff;border:1px solid var(--line,#e3e5e0);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.card7 img{width:52px;height:52px}.card7 h3{margin:4px 0 0;font-size:20px}.card7 .k{color:var(--mute,#6b7079);font-size:13px}
+.card7 p{margin:4px 0 8px;color:var(--sub,#4a5059);line-height:1.55}.card7 .row{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.b{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none}
+.b.p{background:var(--mint,#12b886);color:#fff}.b.g{background:#f1f3f0;color:#121417}
+.hero7{padding:40px 0 10px}.hero7 h1{font-size:44px;line-height:1.2;letter-spacing:-1px;margin:0 0 14px}.hero7 p{font-size:18px;color:var(--sub,#4a5059);line-height:1.7;max-width:720px}
+@media(max-width:700px){.hero7 h1{font-size:32px}}
+footer.f7{border-top:1px solid #e3e5e0;color:#6b7079;font-size:13px;line-height:1.8;padding:26px 20px;text-align:center;margin-top:40px}
+footer.f7 a{color:#3f454e}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "CaretZip", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Windows用の無料圧縮・解凍ソフト。ZIP・7Z・RAR・TAR・ISOを解凍、韓国語などで作られたZIPのファイル名の文字化けを自動で解決、右クリック「ここに解凍」、パスワード付きZIP/7Z作成。", "url": "https://caretsoft.co.kr/ja/zip", "inLanguage": "ja", "downloadUrl": "https://caretsoft.co.kr/download/zip", "publisher": {"@type": "Organization", "name": "caretsoft (Caretbio Inc.)"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "LZHやALZは開けますか?", "acceptedAnswer": {"@type": "Answer", "text": "いいえ、対応していません。"}}, {"@type": "Question", "name": "7-Zipが入っていますか?", "acceptedAnswer": {"@type": "Answer", "text": "はい、7-Zipのエンジン(LGPL)を使っています。"}}, {"@type": "Question", "name": "既定のソフトにできますか?", "acceptedAnswer": {"@type": "Answer", "text": "はい、設定またはWindowsの「プログラムから開く」で設定できます。"}}]}]}</script>
+</head>
+<body>
+<header><div class="hd"><a href="/ja/"><img src="/brand/caretsoft_wordmark.svg" alt="caretsoft" height="38"></a>
+<nav><a href="/ja/#tools">ソフト</a><a href="/ja/blog/">ブログ</a><span class="langsw"><a href="/zip" hreflang="ko" lang="ko">한국어</a><a href="/en/zip" hreflang="en" lang="en">EN</a><a href="/ja/zip" hreflang="ja" lang="ja" class="on">日本語</a></span></nav></div></header>
+<main class="solo">
+<div class="hero"><img src="/brand/caretzip.svg" alt="CaretZip"><div><h1>CaretZip</h1><div style="color:var(--mute);font-size:15px">圧縮・解凍 · Windows</div></div></div>
+<p class="lead">圧縮ファイルを右クリックして「ここに解凍」。他の国のPCで作られたZIPでよく起きるファイル名の文字化けも自動で直ります。</p>
+<div class="chips"><span>個人・法人とも無料</span><span>登録不要</span><span>Windows 10 · 11</span></div>
+<div class="dl" id="download"><div><b style="font-size:18px">CaretZip · Windows 10/11</b><br><small>Windows 10 / 11 · 個人・法人とも無料 · 登録不要</small></div><a class="btn" href="/download/zip?from=ja_guide">↓ Windows版をダウンロード (.exe)</a></div>
+<div class="uinote"><b>ご注意:</b> ソフトの画面は現在韓国語です。日本語の画面を準備しています。ボタンの位置はこのページの画像と同じです。</div>
+<ul class="feat"><li>ZIP・7Z・RAR・TAR・ISOを解凍</li><li>ファイル名の文字化けを自動解決</li><li>右クリック「ここに解凍」</li><li>パスワード付きZIP / 7Z作成</li><li>必要なファイルだけ解凍</li></ul>
+<figure><img src="/img/cz_extract.webp" alt="CaretZip — 解凍: ファイル名は自動で修正。" loading="lazy"><figcaption>解凍: ファイル名は自動で修正。</figcaption></figure><figure><img src="/img/cz_compress.webp" alt="CaretZip — パスワード付きでZIP・7Zを作成。" loading="lazy"><figcaption>パスワード付きでZIP・7Zを作成。</figcaption></figure>
+<h2>使い方</h2>
+<ol class="steps"><li>インストール後、圧縮ファイルを右クリック。</li><li>「ここに解凍」を選ぶか、開いてファイルを選択。</li><li>圧縮するときはファイルを右クリックしてCaretZipを選択。</li></ol>
+<div class="tip">青い<b>「WindowsによってPCが保護されました」</b>画面が出たら、<b>[詳細情報] → [実行]</b>を押してください。新しいソフトでよく表示される案内です。</div>
+<h2 id="faq">よくある質問</h2>
+<details><summary>LZHやALZは開けますか?</summary><p>いいえ、対応していません。</p></details><details><summary>7-Zipが入っていますか?</summary><p>はい、7-Zipのエンジン(LGPL)を使っています。</p></details><details><summary>既定のソフトにできますか?</summary><p>はい、設定またはWindowsの「プログラムから開く」で設定できます。</p></details>
+<div class="dl" style="margin-top:28px"><div><b>CaretZip</b><br><small>誰でも無料 · 作業中に広告なし · ファイルはPCの外に出ません</small></div><a class="btn" href="/download/zip?from=ja_guide">↓ 無料ダウンロード</a></div>
+</main>
+<footer class="f7">Caretbio Inc. · 韓国ソウル · cs@caretbio.com · © 2026 caretsoft<br><a href="/terms">利用規約(韓国語)</a> · <a href="/privacy">プライバシーポリシー(韓国語)</a> · <a href="/licenses">オープンソースライセンス</a></footer>
+<script>
+/* 휴대폰에서는 설치 파일 대신 'PC로 링크 보내기' */
+(function(){var m=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));if(!m)return;
+document.querySelectorAll('a[href^="/download/"]').forEach(function(a){a.textContent="\u30d1\u30bd\u30b3\u30f3\u306b\u30ea\u30f3\u30af\u3092\u9001\u308b";a.addEventListener('click',function(e){e.preventDefault();var u=location.origin+location.pathname+'?from=share';
+if(navigator.share)navigator.share({title:document.title,text:"\u3053\u308c\u306fWindows\u30d1\u30bd\u30b3\u30f3\u7528\u306e\u30bd\u30d5\u30c8\u3067\u3059\u3002\u3053\u306e\u30da\u30fc\u30b8\u3092\u30d1\u30bd\u30b3\u30f3\u306b\u9001\u3063\u3066\u3001\u30d1\u30bd\u30b3\u30f3\u3067\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u3057\u3066\u304f\u3060\u3055\u3044\u3002",url:u}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){alert("\u3053\u308c\u306fWindows\u30d1\u30bd\u30b3\u30f3\u7528\u306e\u30bd\u30d5\u30c8\u3067\u3059\u3002\u3053\u306e\u30da\u30fc\u30b8\u3092\u30d1\u30bd\u30b3\u30f3\u306b\u9001\u3063\u3066\u3001\u30d1\u30bd\u30b3\u30f3\u3067\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u3057\u3066\u304f\u3060\u3055\u3044\u3002")});});});})();
+</script>
+<script src="/hit.js" defer></script>
+<script src="/share.js" defer></script>
+</body>
+</html>

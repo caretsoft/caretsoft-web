@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""영어(/en/)·일본어(/ja/) 사이트 페이지 만들기: python3 tools/i18n_build.py
+- 문구는 tools/i18n_content.py. 홈 1장 + 프로그램 사용법 7장씩.
+- 한국어 원문 쪽(index.html·capture.html…)에는 hreflang 링크를 넣는다(lang.js가 언어 선택 버튼을 만든다)."""
+import json, os, re, sys
+sys.path.insert(0, os.path.dirname(__file__))
+from i18n_content import APPS, NAME, IMGS, C
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = "https://caretsoft.co.kr"
+LANGS = ["en", "ja"]
+
+def guide_css():
+    s = open(os.path.join(ROOT, "sheet.html"), encoding="utf-8").read()
+    return s[s.index("<style>") + 7:s.index("</style>")]
+
+EXTRA = """
+.solo{max-width:860px;margin:0 auto;padding:0 22px 40px}
+.uinote{background:#fff8e6;border:1px solid #ffe3a3;border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.6;margin:14px 0}
+.feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;padding:0;list-style:none;margin:16px 0}
+.feat li{background:#fff;border:1px solid var(--line,#e3e5e0);border-radius:12px;padding:12px 14px;font-weight:600;font-size:15px}
+.feat li:before{content:"✓ ";color:var(--mint,#12b886)}
+.langsw{display:inline-flex;gap:4px;align-items:center;font-size:14px}
+.langsw a{padding:6px 9px;border-radius:8px;color:var(--sub,#4a5059);text-decoration:none}
+.langsw a.on{background:#121417;color:#fff}
+.hd{display:flex;align-items:center;justify-content:space-between;max-width:1100px;margin:0 auto;padding:14px 22px;gap:12px;flex-wrap:wrap}
+.hd nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.hd nav a{color:var(--sub,#4a5059);text-decoration:none;font-size:15px}
+.grid7{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:20px 0}
+.card7{background:#fff;border:1px solid var(--line,#e3e5e0);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.card7 img{width:52px;height:52px}.card7 h3{margin:4px 0 0;font-size:20px}.card7 .k{color:var(--mute,#6b7079);font-size:13px}
+.card7 p{margin:4px 0 8px;color:var(--sub,#4a5059);line-height:1.55}.card7 .row{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.b{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none}
+.b.p{background:var(--mint,#12b886);color:#fff}.b.g{background:#f1f3f0;color:#121417}
+.hero7{padding:40px 0 10px}.hero7 h1{font-size:44px;line-height:1.2;letter-spacing:-1px;margin:0 0 14px}.hero7 p{font-size:18px;color:var(--sub,#4a5059);line-height:1.7;max-width:720px}
+@media(max-width:700px){.hero7 h1{font-size:32px}}
+footer.f7{border-top:1px solid #e3e5e0;color:#6b7079;font-size:13px;line-height:1.8;padding:26px 20px;text-align:center;margin-top:40px}
+footer.f7 a{color:#3f454e}
+"""
+
+def alts(path):
+    """path: '' (home) or 'capture'"""
+    ko = f"{SITE}/{path}" if path else f"{SITE}/"
+    out = [("ko", ko)] + [(l, f"{SITE}/{l}/{path}" if path else f"{SITE}/{l}/") for l in LANGS] + [("x-default", ko)]
+    return "\n".join(f'<link rel="alternate" hreflang="{h}" href="{u}">' for h, u in out)
+
+def langsw(cur, path):
+    items = [("ko", "한국어", "/" + path), ("en", "EN", f"/en/{path}"), ("ja", "日本語", f"/ja/{path}")]
+    return '<span class="langsw">' + "".join(f'<a href="{u}" hreflang="{k}" lang="{k}"{" class=\"on\"" if k == cur else ""}>{n}</a>' for k, n, u in items) + "</span>"
+
+def head(L, title, desc, url, og, path, ld):
+    return f"""<!doctype html>
+<html lang="{L['lang']}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="caretsoft">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="{SITE}/{og}">
+<meta property="og:url" content="{url}">
+<meta property="og:locale" content="{'en_US' if L['lang']=='en' else 'ja_JP'}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsoft_180.png">
+<link rel="canonical" href="{url}">
+{alts(path)}
+<link rel="alternate" type="application/rss+xml" title="caretsoft" href="{SITE}/{L['lang']}/rss.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+{'JP' if L['lang']=='ja' else 'KR'}:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>{guide_css()}{EXTRA}</style>
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+</head>
+<body>
+<header><div class="hd"><a href="/{L['lang']}/"><img src="/brand/caretsoft_wordmark.svg" alt="caretsoft" height="38"></a>
+<nav><a href="/{L['lang']}/#tools">{L['programs']}</a><a href="/{L['lang']}/blog/">{L['blog']}</a>{langsw(L['lang'], path)}</nav></div></header>
+"""
+
+def foot(L):
+    return f"""<footer class="f7">{L['foot']}<br><a href="/terms">{L['terms']}</a> · <a href="/privacy">{L['privacy']}</a> · <a href="/licenses">{L['licenses']}</a></footer>
+<script>
+/* 휴대폰에서는 설치 파일 대신 'PC로 링크 보내기' */
+(function(){{var m=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));if(!m)return;
+document.querySelectorAll('a[href^="/download/"]').forEach(function(a){{a.textContent={json.dumps(L['mobile_btn'])};a.addEventListener('click',function(e){{e.preventDefault();var u=location.origin+location.pathname+'?from=share';
+if(navigator.share)navigator.share({{title:document.title,text:{json.dumps(L['mobile'])},url:u}}).catch(function(){{}});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){{alert({json.dumps(L['mobile'])})}});}});}});}})();
+</script>
+<script src="/hit.js" defer></script>
+<script src="/share.js" defer></script>
+</body>
+</html>
+"""
+
+def guide(lang, app):
+    L, A = C[lang], C[lang]["apps"][app]
+    url = f"{SITE}/{lang}/{app}"
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "SoftwareApplication", "name": NAME[app], "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication",
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": A["desc"], "url": url, "inLanguage": lang,
+         "downloadUrl": f"{SITE}/download/{app}", "publisher": {"@type": "Organization", "name": "caretsoft (Caretbio Inc.)"}},
+        {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in A["faq"]]}]}
+    figs = "".join(f'<figure><img src="/img/{im}.webp" alt="{NAME[app]} — {A["caps"][i]}" loading="lazy"><figcaption>{A["caps"][i]}</figcaption></figure>' for im, i in IMGS[app])
+    dl = f"/download/{app}?from={lang}_guide"
+    body = f"""<main class="solo">
+<div class="hero"><img src="/brand/caret{app}.svg" alt="{NAME[app]}"><div><h1>{NAME[app]}</h1><div style="color:var(--mute);font-size:15px">{A['kind']} · Windows</div></div></div>
+<p class="lead">{A['lead']}</p>
+<div class="chips"><span>{L['dl_sub'].split(' · ')[1]}</span><span>{L['dl_sub'].split(' · ')[2]}</span><span>Windows 10 · 11</span></div>
+<div class="dl" id="download"><div><b style="font-size:18px">{NAME[app]} · Windows 10/11</b><br><small>{L['dl_sub']}</small></div><a class="btn" href="{dl}">↓ {L['dl_win']}</a></div>
+<div class="uinote">{L['ui_note']}</div>
+<ul class="feat">{''.join(f'<li>{f}</li>' for f in A['feat'])}</ul>
+{figs}
+<h2>{L['how']}</h2>
+<ol class="steps">{''.join(f'<li>{s}</li>' for s in A['steps'])}</ol>
+<div class="tip">{L['smartscreen']}</div>
+<h2 id="faq">{L['faq']}</h2>
+{''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in A['faq'])}
+<div class="dl" style="margin-top:28px"><div><b>{NAME[app]}</b><br><small>{L['all_free']}</small></div><a class="btn" href="{dl}">↓ {L['dl']}</a></div>
+</main>
+"""
+    return head(L, A["title"], A["desc"], url, "og_main.jpg", app, ld) + body + foot(L)
+
+def home(lang):
+    L = C[lang]
+    url = f"{SITE}/{lang}/"
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebSite", "name": "caretsoft", "url": url, "inLanguage": lang},
+        {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": {"@type": "SoftwareApplication", "name": NAME[a],
+          "url": f"{SITE}/{lang}/{a}", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication",
+          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": L["apps"][a]["short"]}} for i, a in enumerate(APPS)]}]}
+    cards = "".join(f"""<article class="card7"><img src="/brand/caret{a}.svg" alt=""><h3>{NAME[a]}</h3><div class="k">{L['apps'][a]['kind']} · Windows</div>
+<p>{L['apps'][a]['short']}</p><div class="row"><a class="b p" href="/download/{a}?from={lang}_home">↓ {L['dl']}</a><a class="b g" href="/{lang}/{a}">{L['see_guide']}</a></div></article>""" for a in APPS)
+    body = f"""<main class="solo" style="max-width:1100px">
+<section class="hero7"><h1>{L['home_h1']}</h1><p>{L['home_lead']}</p>
+<div class="uinote">{L['ui_note']}</div></section>
+<h2 id="tools">{L['home_tools']}</h2>
+<div class="grid7">{cards}</div>
+<p style="margin-top:26px"><a class="b g" href="/{lang}/blog/">{L['blog_cta']}</a></p>
+</main>
+"""
+    return head(L, L["home_title"], L["home_desc"], url, "og_main.jpg", "", ld) + body + foot(L)
+
+def add_hreflang_ko():
+    for path, f in [("", "index.html")] + [(a, f"{a}.html") for a in APPS]:
+        p = os.path.join(ROOT, f); s = open(p, encoding="utf-8").read()
+        s = re.sub(r'\n?<link rel="alternate" hreflang="[^"]+" href="[^"]+">', "", s)
+        s = s.replace('<link rel="canonical"', alts(path) + '\n<link rel="canonical"', 1)
+        if "/lang.js" not in s:
+            s = s.replace("</body>", '<script src="/lang.js" defer></script>\n</body>', 1)
+        open(p, "w", encoding="utf-8").write(s)
+
+if __name__ == "__main__":
+    for lang in LANGS:
+        os.makedirs(os.path.join(ROOT, lang), exist_ok=True)
+        open(os.path.join(ROOT, lang, "index.html"), "w", encoding="utf-8").write(home(lang))
+        for a in APPS:
+            open(os.path.join(ROOT, lang, f"{a}.html"), "w", encoding="utf-8").write(guide(lang, a))
+    add_hreflang_ko()
+    print("ok")

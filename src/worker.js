@@ -46,7 +46,7 @@ let schemaPromise = null;
 // 스키마 DDL 은 isolate 마다 매번 돌리지 않고, D1 config 에 적어 둔 버전이 다를 때만 한 번 돌린다.
 //  - SCHEMA · BLOG_SCHEMA · ANALYTICS_SCHEMA · COMMENTS_SCHEMA 에 항목을 더하면 이 값을 올릴 것.
 //  - 모든 DDL 은 IF NOT EXISTS 라 이미 있는 표·인덱스는 건드리지 않는다.
-const SCHEMA_VERSION = "2026-12-24-a";
+const SCHEMA_VERSION = "2026-12-27-i18n";
 
 async function ensureSchema(d) {
   let v = null;
@@ -54,6 +54,8 @@ async function ensureSchema(d) {
   if (v === SCHEMA_VERSION) return;
   await d.batch([...SCHEMA, ...BLOG_SCHEMA, ...ANALYTICS_SCHEMA, ...COMMENTS_SCHEMA].map((s) => d.prepare(s)));
   await migrate(d);
+  // 블로그 언어(ko·en·ja). 예전 글은 모두 한국어
+  await d.prepare("ALTER TABLE blog_posts ADD COLUMN lang TEXT DEFAULT 'ko'").run().catch(() => null);
   await d.prepare("INSERT INTO config (k, v, updated) VALUES ('schema_v', ?, ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, updated=excluded.updated")
     .bind(SCHEMA_VERSION, Date.now()).run();
 }
@@ -115,12 +117,12 @@ export default {
       if (p === "/api/contact") return await contact(req, env);
       if (p === "/api/aff") return await affList(req, env);
       if (p === "/api/hit") return env.DB ? await hit(req, env, await db(env)) : new Response(null, { status: 204 });
-      if (p === "/api/blog/latest") { if (env.DB) await db(env); return await latestJson(env); }
+      if (p === "/api/blog/latest") { if (env.DB) await db(env); return await latestJson(env, url.searchParams.get("lang") || "ko"); }
       if (p === "/api/blog/comments" || p === "/api/blog/comments/delete") {
         if (env.DB) await db(env);
         return await commentsApi(req, env, p, HttpError, json, checkToken);
       }
-      if (p === "/blog" || p.startsWith("/blog/")) {
+      if (p === "/blog" || p.startsWith("/blog/") || /^\/(en|ja)\/(blog(\/.*)?|rss\.xml)$/.test(p)) {
         if (env.DB) await db(env);
         const r = await blogRoute(req, env, ctx, p);
         if (r) return r;
@@ -349,8 +351,12 @@ async function login(req, env) {
   try { b = await req.json(); } catch { /* 빈 요청 */ }
   const okId = await safeEqual(String(b.id || ""), adminId(env), env.ADMIN_KEY);
   const okPw = await safeEqual(String(b.password || ""), env.ADMIN_KEY, env.ADMIN_KEY);
-  const blogOk = !!env.BLOG_KEY && env.BLOG_KEY.length >= 12 &&
+  // 블로그 작성자: 피클(BLOG_ID·BLOG_KEY)과 뮤즈(아이디 muse·MUSE_KEY). 둘 다 '블로그' 탭만 쓴다
+  const pickleOk = !!env.BLOG_KEY && env.BLOG_KEY.length >= 12 &&
     (await safeEqual(String(b.id || ""), blogId(env), env.ADMIN_KEY)) && (await safeEqual(String(b.password || ""), env.BLOG_KEY, env.ADMIN_KEY));
+  const museOk = !pickleOk && !!env.MUSE_KEY && env.MUSE_KEY.length >= 12 &&
+    (await safeEqual(String(b.id || ""), "muse", env.ADMIN_KEY)) && (await safeEqual(String(b.password || ""), env.MUSE_KEY, env.ADMIN_KEY));
+  const blogOk = pickleOk || museOk;
   if (!(okId && okPw) && !blogOk) {
     await d.batch([
       d.prepare("INSERT INTO login_fail VALUES (?,?)").bind(ip, Date.now()),
@@ -360,7 +366,7 @@ async function login(req, env) {
   }
   await d.batch([
     d.prepare("DELETE FROM login_fail WHERE ip=?").bind(ip),
-    d.prepare("INSERT INTO audit VALUES (?,?,?)").bind(Date.now(), "login", (blogOk && !(okId && okPw) ? "블로그 작성자 · " : "") + (req.cf?.country || "")),
+    d.prepare("INSERT INTO audit VALUES (?,?,?)").bind(Date.now(), "login", (blogOk && !(okId && okPw) ? `블로그 작성자(${museOk ? "뮤즈" : "피클"}) · ` : "") + (req.cf?.country || "")),
   ]);
   const role = okId && okPw ? "admin" : "blog";
   return json({ token: await makeToken(env, role), hours: SESSION_HOURS, role });

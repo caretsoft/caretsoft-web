@@ -15,6 +15,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsoft_180.png">
 <meta name="naver-site-verification" content="1e7ca873835125dcfc5d8285ce90fa88995809f6">
+<link rel="alternate" hreflang="ko" href="https://caretsoft.co.kr/">
+<link rel="alternate" hreflang="en" href="https://caretsoft.co.kr/en/">
+<link rel="alternate" hreflang="ja" href="https://caretsoft.co.kr/ja/">
+<link rel="alternate" hreflang="x-default" href="https://caretsoft.co.kr/">
 <link rel="canonical" href="https://caretsoft.co.kr/">
 <link rel="alternate" type="application/rss+xml" title="caretsoft" href="https://caretsoft.co.kr/rss.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -396,5 +400,6 @@ fetch('/api/blog/latest').then(r=>r.json()).then(d=>{const x=d.items||[];if(!x.l
 document.querySelector('#blog .posts').innerHTML=x.map(p=>`<a class="post" href="/blog/${e(p.slug)}/"><small>${e(p.category)}</small><h3>${e(p.title)}</h3><p>${e(p.description)}</p></a>`).join('')}).catch(()=>{});</script>
 <script src="/hit.js" defer></script>
 <script src="/share.js" defer></script><script src="/dlnote.js" defer></script><script src="/dlmenu.js" defer></script>
+<script src="/lang.js" defer></script>
 </body>
 </html>
