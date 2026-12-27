@@ -250,7 +250,7 @@ function barTo(c,val,fmt,h,show,opt){JsBarcode(c,val,Object.assign({format:fmt,h
 let barOK=false;
 function drawBar(){const f=$('bf').value,v=$('bv').value.trim();$('bhint').textContent=BHINT[f];$('berr').textContent='';barOK=false;
  if(!v){$('bcv').width=1;return;}try{barTo($('bcv'),v,f,+$('bh').value||90,$('bt').value==='1');barOK=true;}catch(e){$('berr').textContent='이 종류에 맞지 않는 번호예요. '+BHINT[f];}}
-$('bf').onchange=()=>{const f=$('bf').value,v=$('bv').value;const ex={EAN13:'880123456789',EAN8:'1234567',UPC:'01234567890',ITF14:'1880123456789',CODE128:'CARET-2026-0001',CODE39:'CARET-0001'};if(f!=='CODE128'&&f!=='CODE39'&&!/^\d+$/.test(v))$('bv').value=ex[f];if((f==='CODE128'||f==='CODE39')&&/^\d+$/.test(v)&&v.length<6)$('bv').value=ex[f];drawBar();};
+$('bf').onchange=()=>{const f=$('bf').value,v=$('bv').value;const ex={EAN13:'880123456789',EAN8:'1234567',UPC:'01234567890',ITF14:'1880123456789',CODE128:'CARET-2026-0001',CODE39:'CARET-0001'};if(f!=='CODE128'&&f!=='CODE39'){let ok=/^\d+$/.test(v);if(ok){try{barTo(document.createElement('canvas'),v.trim(),f,40,false);}catch(e){ok=false;}}if(!ok)$('bv').value=ex[f];}if((f==='CODE128'||f==='CODE39')&&/^\d+$/.test(v)&&v.length<6)$('bv').value=ex[f];drawBar();};
 ['bv','bh','bt'].forEach(k=>$(k).addEventListener('input',drawBar));
 $('b_png').onclick=()=>{if(!barOK)return;const c=document.createElement('canvas');barTo(c,$('bv').value.trim(),$('bf').value,(+$('bh').value||90)*2,$('bt').value==='1',{width:4.4,fontSize:Math.max(28,(+$('bh').value||90)*.4),margin:28});c.toBlob(b=>download(b,'barcode_'+$('bf').value+'.png'));ev('bar_png');};
 $('b_svg').onclick=()=>{if(!barOK)return;const s=document.createElementNS('http://www.w3.org/2000/svg','svg');barTo(s,$('bv').value.trim(),$('bf').value,+$('bh').value||90,$('bt').value==='1');download(new Blob([new XMLSerializer().serializeToString(s)],{type:'image/svg+xml'}),'barcode_'+$('bf').value+'.svg');ev('bar_svg');};
@@ -274,7 +274,7 @@ const FIELDS={
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 LF.date_made=today();
 function fmtD(d){return d.getFullYear()+'. '+String(d.getMonth()+1).padStart(2,'0')+'. '+String(d.getDate()).padStart(2,'0')+'.';}
-function expiry(){const m=new Date(LF.date_made+'T00:00:00');if(isNaN(m))return null;const n=parseInt(LF.date_days)||0;const e=new Date(m);if(LF.date_unit==='m'){e.setMonth(e.getMonth()+n);}else e.setDate(e.getDate()+n);return [m,e];}
+function expiry(){const m=new Date(LF.date_made+'T00:00:00');if(isNaN(m))return null;const n=parseInt(LF.date_days)||0;const e=new Date(m);if(LF.date_unit==='m'){e.setDate(1);e.setMonth(e.getMonth()+n);const last=new Date(e.getFullYear(),e.getMonth()+1,0).getDate();e.setDate(Math.min(m.getDate(),last));}else e.setDate(e.getDate()+n);return [m,e];}
 function buildFields(){const box=$('lf');box.innerHTML='';FIELDS[tpl].forEach(([k,lab,type,opts])=>{const w=document.createElement('div');w.className='row';w.style.marginTop='10px';
  let inp;if(type==='sel'){inp=document.createElement('select');(opts||[]).forEach(o=>{const op=document.createElement('option');if(Array.isArray(o)){op.value=o[0];op.textContent=o[1];}else{op.value=op.textContent=o;}inp.appendChild(op);});}
  else{inp=document.createElement('input');inp.type=type==='date'?'date':type==='num'?'number':'text';if(type!=='date'&&type!=='num')inp.maxLength=60;}

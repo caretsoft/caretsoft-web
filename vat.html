@@ -196,7 +196,7 @@ function setTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classL
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 // ── 금액 하나
 let mode='supply',last={};
-function calcOne(a,m,rate,rnd){const r=rate/100,f=R[rnd];if(m==='supply'){const s=f(a),v=f(s*r);return {s,v,t:s+v};}const s=f(a/(1+r)),t=Math.round(a);return {s,v:t-s,t};}
+function calcOne(a,m,rate,rnd){const r=rate/100,f=R[rnd];if(m==='supply'){const s=f(a),v=f(s*r);return {s,v,t:s+v};}const t=Math.round(a),s=f(+(t/(1+r)).toFixed(6));return {s,v:t-s,t};}
 function one(){const a=num($('amt').value),rate=+$('rate').value;const x=last=calcOne(a,mode,rate,$('rnd').value);
  $('res').innerHTML=[['공급가액',x.s,'s'],['부가세 ('+rate+'%)',x.v,'v'],['합계 (부가세 포함)',x.t,'t']].map(([l,v,k])=>`<div class="r${k==='t'?' tot':''}"><span>${l}</span><div><b>${won(v)}</b>원<button data-c="${v}">복사</button></div></div>`).join('');
  $('res').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{copy(won(+b.dataset.c),won(+b.dataset.c)+'원을 복사했어요');ev('copy_num');});
@@ -210,7 +210,7 @@ $('toItems').onclick=()=>{rows=[{n:'품목 1',q:1,p:mode==='supply'?num($('amt')
 // ── 여러 품목
 let rows=[{n:'',q:1,p:0},{n:'',q:1,p:0},{n:'',q:1,p:0}];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function line(r){const amt=num(r.q)*num(r.p);if(segv('imode')==='supply'){const s=Math.floor(amt),v=Math.floor(s*0.1);return {s,v,t:s+v};}const t=Math.round(amt),s=Math.floor(t/1.1);return {s,v:t-s,t};}
+function line(r){const amt=num(r.q)*num(r.p);if(segv('imode')==='supply'){const s=Math.floor(amt),v=Math.floor(s*0.1);return {s,v,t:s+v};}const t=Math.round(amt),s=Math.floor(+(t/1.1).toFixed(6));return {s,v:t-s,t};}
 function drawRows(){const tb=$('rows');tb.innerHTML=rows.map((r,i)=>`<tr data-i="${i}"><td><input data-k="n" value="${esc(r.n)}" placeholder="품목 ${i+1}"></td><td><input data-k="q" inputmode="decimal" value="${r.q}"></td><td><input data-k="p" inputmode="numeric" value="${r.p?Number(r.p).toLocaleString('ko-KR'):''}" placeholder="0"></td><td class="n"></td><td class="n"></td><td class="n"></td><td><button class="x" title="지우기">×</button></td></tr>`).join('');
  tb.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{const i=+inp.closest('tr').dataset.i,k=inp.dataset.k;if(k==='p'){const v=inp.value.replace(/[^\d]/g,'');inp.value=v?Number(v).toLocaleString('ko-KR'):'';rows[i].p=num(v);}else rows[i][k]=inp.value;sumRows();if(!used.items){used.items=1;ev('items');}}));
  tb.querySelectorAll('.x').forEach(b=>b.onclick=()=>{rows.splice(+b.closest('tr').dataset.i,1);if(!rows.length)rows.push({n:'',q:1,p:0});drawRows();});sumRows();}

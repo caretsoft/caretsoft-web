@@ -13,7 +13,7 @@
     items.forEach(function (x) {
       var a = document.createElement("a");
       a.href = new URL(x[1]).pathname; a.textContent = NAME[x[0]]; a.hreflang = x[0]; a.lang = x[0];
-      a.style.cssText = "padding:5px 8px;border-radius:8px;text-decoration:none;color:" + (x[0] === cur ? "#fff;background:#121417" : "#4a5059");
+      a.style.cssText = "display:inline-block;padding:5px 8px;border-radius:8px;text-decoration:none;color:" + (x[0] === cur ? "#fff;background:#121417" : "#4a5059");
       box.appendChild(a);
     });
     var spot = document.querySelector("header nav") || document.querySelector("header .wrap") || document.querySelector("header");
