@@ -43,7 +43,8 @@
     "CaretCare":    { "latest": "1.1.5", "download": "", "notes": "새 기능: 광고 없애기 (구석 광고 창 차단, 광고 예약 작업 끄기, Windows 광고·추천 끄기)", "force_below": "" },
     "CaretView":    { "latest": "1.0.0", "download": "", "notes": "", "force_below": "" },
     "CaretRecord":  { "latest": "1.0.0", "download": "", "notes": "", "force_below": "" },
-    "CaretSheet":   { "latest": "1.0.0", "download": "", "notes": "", "force_below": "" }
+    "CaretSheet":   { "latest": "1.0.0", "download": "", "notes": "", "force_below": "" },
+    "CaretDup":     { "latest": "1.0.0", "download": "", "notes": "", "force_below": "" }
   },
   "notice": { "id": "", "text": "", "url": "" }
 }

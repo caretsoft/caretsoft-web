@@ -12,9 +12,9 @@ export const BLOG_SCHEMA = [
      views INTEGER DEFAULT 0, author TEXT, created INTEGER, updated INTEGER)`,
   `CREATE INDEX IF NOT EXISTS blog_pub ON blog_posts (status, published)`,
 ];
-export const CATS = { capture: "캡처", image: "이미지", pdf: "PDF", zip: "압축", care: "PC·휴대폰 점검", view: "사진 보기·인쇄", record: "화면 녹화", sheet: "엑셀", box: "택배·포장", tip: "업무 팁", news: "칼렛소프트 소식" };
+export const CATS = { capture: "캡처", image: "이미지", pdf: "PDF", zip: "압축", care: "PC·휴대폰 점검", view: "사진 보기·인쇄", record: "화면 녹화", sheet: "엑셀", dup: "PC 정리", box: "택배·포장", seller: "셀러 도구", tip: "업무 팁", news: "칼렛소프트 소식" };
 const SITE = "https://caretsoft.co.kr";
-const APPS = { capture: ["CaretCapture", "칼렛캡처 · 무료 화면 캡처"], image: ["CaretImage", "칼렛이미지 · 사진 크기·용량 한 번에"], pdf: ["CaretPDF", "칼렛PDF · 내 PC에서 PDF 편집"], zip: ["CaretZip", "칼렛압축 · 압축 풀기·압축하기, 한글 깨짐 해결"], care: ["CaretCare", "칼렛케어 · PC 보안 점검·용량 정리"], view: ["CaretView", "칼렛뷰 · 광고 없는 사진 뷰어·편집·인쇄"], record: ["CaretRecord", "칼렛녹화 · 화면 녹화·소리까지 MP4"], sheet: ["CaretSheet", "칼렛시트 · 엑셀 합치기·나누기"] };
+const APPS = { capture: ["CaretCapture", "칼렛캡처 · 무료 화면 캡처"], image: ["CaretImage", "칼렛이미지 · 사진 크기·용량 한 번에"], pdf: ["CaretPDF", "칼렛PDF · 내 PC에서 PDF 편집"], zip: ["CaretZip", "칼렛압축 · 압축 풀기·압축하기, 한글 깨짐 해결"], care: ["CaretCare", "칼렛케어 · PC 보안 점검·용량 정리"], view: ["CaretView", "칼렛뷰 · 광고 없는 사진 뷰어·편집·인쇄"], record: ["CaretRecord", "칼렛녹화 · 화면 녹화·소리까지 MP4"], sheet: ["CaretSheet", "칼렛시트 · 엑셀 합치기·나누기"], dup: ["CaretDup", "칼렛정리 · 중복 사진·큰 파일 정리"] };
 const DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
 const DISCLOSURE_TOSS = "이 포스팅은 토스쇼핑 쉐어링크 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
 const TOSS_LINK = /https:\/\/(toss\.im\/_m\/|toss\.shopping\/)/;
@@ -48,6 +48,9 @@ function shortcode(name, arg) {
   if (name === "guide" && APPS[arg]) return `<p class="more"><a href="/${arg}">${APPS[arg][0]} 자세한 사용법 보기 →</a></p>`;
   if (name === "phone") return `<div class="dl"><div><b>휴대폰 점검 체크리스트</b><br><small>안드로이드·아이폰 · 설치 없이 10분 · 무료</small></div><a class="btn" href="/phone?from=blog">점검 시작</a></div>`;
   if (name === "box") return `<div class="dl"><div><b>CaretBox 택배박스 계산기</b><br><small>상품 크기만 넣으면 딱 맞는 박스를 찾아드려요 · 설치 없음</small></div><a class="btn" href="/box?from=blog">박스 찾기</a></div>`;
+  if (name === "margin") return `<div class="dl"><div><b>CaretMargin 마진 계산기</b><br><small>스마트스토어·쿠팡 수수료·부가세·택배비 빼고 한 개당 순이익 · 설치 없음</small></div><a class="btn" href="/margin?from=blog">계산하기</a></div>`;
+  if (name === "mask") return `<div class="dl"><div><b>CaretMask 개인정보 가리기</b><br><small>신분증·통장 사본 주민번호·계좌 자동으로 가리기 · 서버 업로드 없음</small></div><a class="btn" href="/mask?from=blog">가리러 가기</a></div>`;
+  if (name === "qr") return `<div class="dl"><div><b>CaretQR QR·바코드·라벨</b><br><small>와이파이 QR, 상품 바코드, 취급주의·유통기한 라벨 인쇄 · 설치 없음</small></div><a class="btn" href="/qr?from=blog">만들기</a></div>`;
   if (name === "tip" || name === "warn") return `<div class="${name}"><p>${inline(arg)}</p></div>`;
   if (name === "aff") return AFF_MARK; // 제휴 상품 카드 자리: blogPost 가 글 분류에 맞는 자리로 바꾼다
   return `<p>${esc(`[[${name}${arg ? ":" + arg : ""}]]`)}</p>`;
@@ -55,7 +58,7 @@ function shortcode(name, arg) {
 // 글 상세의 제휴 상품 카드: 글 분류와 같은 이름의 사용법 페이지 자리(capture·pdf…) 상품을 먼저 쓰고, 비어 있으면 blog 자리 상품.
 // 기본은 본문이 끝난 바로 뒤(댓글·함께 보면 좋은 글보다 위)에 3장. 본문에 [[aff]] 를 두면 그 자리에 한 번만 나온다.
 const AFF_MARK = "<!--aff-->";
-const AFF_CAT_SLOT = { capture: "capture", image: "image", pdf: "pdf", zip: "zip", care: "care", view: "view", record: "record", sheet: "sheet", box: "box" };
+const AFF_CAT_SLOT = { capture: "capture", image: "image", pdf: "pdf", zip: "zip", care: "care", view: "view", record: "record", sheet: "sheet", dup: "dup", box: "box", seller: "margin" };
 export function affBlock(cat) {
   const slot = AFF_CAT_SLOT[cat] || "blog";
   const title = cat === "box" ? "포장할 때 함께 쓰면 좋은 도구" : "이 글과 함께 쓰면 좋은 PC 소품";
@@ -295,7 +298,9 @@ const CAT_DESC = {
   view: "광고 없는 사진 뷰어로 사진 보기·편집·인쇄하는 방법을 모았습니다.",
   record: "무료 화면 녹화로 PC 소리까지 담는 방법과 녹화 팁을 모았습니다.",
   sheet: "엑셀·CSV 합치기와 나누기, 한글 깨짐 해결 방법을 모았습니다.",
+  dup: "중복 사진 지우기, C드라이브 용량 정리, 다운로드 폴더 정리 방법을 모았습니다.",
   box: "택배박스 크기 고르기와 부피·무게 계산 팁을 모았습니다.",
+  seller: "스마트스토어·쿠팡 마진 계산, 개인정보 가리기, QR·라벨 인쇄 같은 셀러 실무 팁을 모았습니다.",
   tip: "PC·업무를 빨리 끝내는 실무 팁을 모았습니다.",
   news: "칼렛소프트 프로그램 업데이트 소식을 모았습니다.",
 };

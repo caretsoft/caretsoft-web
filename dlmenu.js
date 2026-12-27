@@ -9,7 +9,8 @@
     ["care", "CaretCare", "칼렛케어 · PC 보안 점검·용량 정리"],
     ["view", "CaretView", "칼렛뷰 · 광고 없는 사진 뷰어·간단 편집·인쇄"],
     ["record", "CaretRecord", "칼렛녹화 · 화면 녹화 · 소리까지 MP4 · GIF"],
-    ["sheet", "CaretSheet", "칼렛시트 · 엑셀 합치기·나누기"]
+    ["sheet", "CaretSheet", "칼렛시트 · 엑셀 합치기·나누기"],
+    ["dup", "CaretDup", "칼렛정리 · 중복 사진·큰 파일 정리"]
   ];
   var ua = navigator.userAgent || "";
   var plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";

@@ -9,9 +9,10 @@
     ["view", "CaretView", "사진 뷰어"],
     ["record", "CaretRecord", "화면 녹화"],
     ["sheet", "CaretSheet", "엑셀 합치기"],
+    ["dup", "CaretDup", "중복·용량 정리"],
     ["care", "CaretCare", "PC 점검"]
   ];
-  var WEB = [["/calm", "caretcalm", "칼렛멍", true], ["/phone", "caretcare", "휴대폰 점검"], ["/box", "caretbox", "박스 계산기"]];
+  var WEB = [["/margin", "caretmargin", "마진 계산기"], ["/mask", "caretmask", "개인정보 가리기"], ["/qr", "caretqr", "QR·라벨"], ["/box", "caretbox", "박스 계산기"], ["/calm", "caretcalm", "칼렛멍", true], ["/phone", "caretcare", "휴대폰 점검"]];
   var slug = (location.pathname.replace(/^\/+|\.html$|\/+$/g, "") || "").toLowerCase();
   var me = null;
   APPS.forEach(function (a) { if (a[0] === slug) me = a; });
@@ -52,6 +53,9 @@
     h += "</div>";
     var nav = document.createElement("nav"); nav.className = "gnav"; nav.setAttribute("aria-label", "다른 프로그램"); nav.innerHTML = h;
     header.parentNode.insertBefore(nav, header.nextSibling);
+    // 머리글이 고정이 아니면(웹 도구 페이지) 막대를 화면 맨 위에 붙인다
+    var hp = getComputedStyle(header).position;
+    if (hp !== "sticky" && hp !== "fixed") { nav.style.top = "0"; document.documentElement.style.setProperty("--gnav-top", "52px"); }
     var on = nav.querySelector("a.on");
     if (on && on.scrollIntoView) { var box = nav.firstChild; box.scrollLeft = on.offsetLeft - box.clientWidth / 2 + on.clientWidth / 2; }
   }

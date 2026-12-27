@@ -3,6 +3,7 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api/
+Disallow: /vendor/
 Allow: /api/apps.json
 
 # AI 검색·답변 서비스 (명시적으로 허용)
