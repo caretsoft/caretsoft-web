@@ -31,3 +31,4 @@
 - CaretMargin 수수료 기본값(스마트스토어 판매 2.73%/0.91%, 브랜드 3.64%/1.82%, 결제 1.77~3.30%, 쿠팡 카테고리 요율·배송비 3%)은 공개 요율 기준이라 바뀌면 고치고 페이지 '기준' 문구도 같이 고친다.
 - CaretMask는 `vendor/`의 Tesseract.js(코어·kor·eng 학습 데이터)·PDF.js·jsPDF를 자체 호스팅한다(외부 CDN 쓰지 않음, robots에서 `/vendor/` 제외). 모자이크보다 검은 박스를 기본으로, 저장은 그림으로 다시 만들어 원본 글자·EXIF가 남지 않게.
 - CaretQR은 `vendor/barcode`(qrcode-generator·JsBarcode). 라벨은 캔버스로 그려 mm 크기 그림으로 인쇄한다(A4 라벨지 규격은 `SIZES`).
+- 웹 도구 세부 SEO 랜딩(`/vat/reverse`·`/margin/smartstore`·`/mask/rrn`·`/qr/wifi`·`/box/volume`·`/calm/fire` 등 18장)은 `tools/seo_landings.py`가 만든다(생성된 HTML은 손으로 고치지 않는다). `python3 tools/seo_landings.py --check`가 title·canonical 중복, JSON-LD(WebApplication·FAQPage·BreadcrumbList), FAQ 문구 일치, 내부 링크, sitemap을 검사한다. 랜딩 주소를 더하거나 바꾸면 `src/analytics.js`의 `LANDING_PATHS`(두 칸 주소인 랜딩을 이벤트가 아닌 페이지뷰로 세기 위한 목록)와 `sitemap.xml`도 맞춘다. 도구의 요율·계산식을 고치면 이 파일의 예시 값도 함께 맞추고, 각 도구 페이지의 링크 프리셋(`?mode=total&amt=…` 등)이 랜딩 CTA 주소와 이어지는지 확인한다.

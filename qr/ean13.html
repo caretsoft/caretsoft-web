@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EAN-13 바코드 생성기 — 12자리 번호로 상품 바코드 만들기 | CaretQR</title>
+<meta name="description" content="상품용 EAN-13(국내 880 등) 바코드를 번호만 넣어 만들고 PNG·SVG로 저장합니다. 12자리를 넣으면 검증 숫자는 자동 계산. EAN-8·UPC-A·ITF-14·CODE128·CODE39도 지원. 무료.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="caretsoft 칼렛소프트">
+<meta property="og:title" content="EAN-13 바코드 생성기 — 12자리 번호로 상품 바코드 만들기 | CaretQR">
+<meta property="og:description" content="상품용 EAN-13(국내 880 등) 바코드를 번호만 넣어 만들고 PNG·SVG로 저장합니다. 12자리를 넣으면 검증 숫자는 자동 계산. EAN-8·UPC-A·ITF-14·CODE128·CODE39도 지원. 무료.">
+<meta property="og:image" content="https://caretsoft.co.kr/og_qr.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://caretsoft.co.kr/qr/ean13">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsoft_180.png">
+<link rel="canonical" href="https://caretsoft.co.kr/qr/ean13">
+<link rel="alternate" type="application/rss+xml" title="caretsoft" href="https://caretsoft.co.kr/rss.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
+<style>:root{--ink:#121417;--sub:#4a5059;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#343a40;--mint-d:#121417;--mint-l:#eceef0}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--mint-d);text-decoration:none}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:900;font-size:19px}
+header nav a{color:var(--sub);font-size:14px;white-space:nowrap}
+.crumb{font-size:13px;color:var(--mute);margin-bottom:6px}
+.crumb a{color:var(--mute)}
+.eyebrow{margin-top:18px;font-size:15px;font-weight:800;color:var(--sub);display:flex;align-items:center;gap:8px}
+.eyebrow img{width:26px;height:26px}
+h1{font-size:38px;font-weight:900;letter-spacing:-1px;margin:6px 0 8px;line-height:1.25}
+.lead{color:var(--sub);font-size:17px;margin:0 0 16px}
+.safe{display:inline-flex;align-items:center;gap:6px;background:var(--mint-l);color:var(--mint-d);font-weight:700;font-size:13px;border-radius:999px;padding:6px 12px}
+.cta{margin:24px 0 0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.cta b{font-size:18px}
+.cta p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.cta .btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--mint);color:#fff;font-weight:700;font-size:16px;padding:13px 20px;border-radius:12px;white-space:nowrap}
+.btn:hover{background:var(--mint-d)}
+.btn.g{background:#fff;color:var(--ink);border:1px solid var(--line);font-size:15px;padding:12px 16px}
+.btn.g:hover{border-color:var(--mint)}
+section{margin-top:38px}
+h2{font-size:24px;letter-spacing:-.5px;margin:0 0 12px}
+h3{font-size:18px;margin:18px 0 6px}
+p{margin:8px 0}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#fafbf9;color:var(--mute);font-size:13px;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tnote{font-size:13px;color:var(--mute);margin-top:8px}
+ul.uses{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+ul.uses li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+ul.uses li b{display:block;font-size:15px}
+ul.uses li small{color:var(--sub);font-size:13px;line-height:1.55}
+ol.steps{color:var(--sub);line-height:1.9;padding-left:22px}
+.faq details{border-bottom:1px solid var(--line);padding:14px 2px}
+.faq summary{font-weight:700;cursor:pointer}
+.faq p{color:var(--sub);margin:8px 0 0}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.rel a{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--ink);display:block}
+.rel a:hover{border-color:var(--mint)}
+.rel a b{display:block;font-size:15px}
+.rel a small{color:var(--mute);font-size:13px}
+footer{border-top:1px solid #e3e5e0;color:#6b7079;font-size:13px;line-height:1.8;padding:26px 20px;text-align:center;margin-top:44px}
+footer a{color:#3f454e}
+@media(max-width:760px){h1{font-size:30px}}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"EAN-13 바코드 생성기","alternateName":"CaretQR EAN-13","url":"https://caretsoft.co.kr/qr/ean13","description":"EAN-13 등 상품·물류 바코드를 번호만 넣어 만들어 PNG·SVG로 저장하는 무료 웹 도구 (CaretQR)","applicationCategory":"DesignApplication","operatingSystem":"모든 최신 브라우저","browserRequirements":"모든 최신 브라우저","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"isPartOf":{"@type":"WebApplication","name":"CaretQR","alternateName":"칼렛QR","url":"https://caretsoft.co.kr/qr"},"publisher":{"@type":"Organization","name":"caretsoft (㈜칼렛바이오)","url":"https://caretsoft.co.kr"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"EAN-13 바코드는 어떻게 만드나요?","acceptedAnswer":{"@type":"Answer","text":"바코드 탭에서 'EAN-13 · 상품 (880…)'을 고르고 번호 칸에 12자리(또는 13자리) 번호를 넣으면 바로 만들어져요. PNG·SVG로 저장하거나 '라벨로 인쇄 →'로 인쇄할 수 있습니다."}},{"@type":"Question","name":"검증 숫자는 어떻게 정해지나요?","acceptedAnswer":{"@type":"Answer","text":"EAN-13의 마지막 1자리는 앞 12자리로 계산한 검증 숫자예요. 12자리까지만 넣으면 계산기가 자동으로 붙여 주고, 13자리를 다 넣으면 그대로 확인해요."}},{"@type":"Question","name":"880으로 시작하면 되는 번호인가요?","acceptedAnswer":{"@type":"Answer","text":"880은 대한민국의 GS1 국가 코드예요. 판매용 상품 바코드 번호는 GS1 Korea(대한상공회의소)에서 발급받은 번호를 넣어야 합니다. 예시 번호는 연습용이에요."}},{"@type":"Question","name":"다른 바코드도 만들 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. EAN-8, UPC-A, 물류용 ITF-14, 사내 관리용 CODE128·CODE39를 만들 수 있어요. 종류마다 맞는 번호 자릿수 안내가 화면에 나와요."}},{"@type":"Question","name":"만든 바코드를 인쇄할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. '라벨로 인쇄 →'를 누르면 만든 바코드/QR을 라벨지 규격(A4 21칸·14칸·8칸·4칸, 감열 100×150·60×40·50×30·40×30mm)에 맞춰 인쇄하거나 PDF로 저장할 수 있어요."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://caretsoft.co.kr/"},{"@type":"ListItem","position":2,"name":"CaretQR QR·바코드·라벨","item":"https://caretsoft.co.kr/qr"},{"@type":"ListItem","position":3,"name":"EAN-13 바코드 생성기","item":"https://caretsoft.co.kr/qr/ean13"}]}</script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="/"><img src="/brand/caretsoft_wordmark.svg" alt="caretsoft" height="40"></a>
+<nav><a href="/qr">← CaretQR QR·라벨</a></nav>
+</div></header>
+<nav class="crumb" aria-label="위치"><div class="wrap"><a href="/">홈</a> › <a href="/qr">CaretQR QR·바코드·라벨</a> › <span>EAN-13 바코드 생성기</span></div></nav>
+<main class="wrap">
+<div class="eyebrow"><img src="/brand/caretqr.svg" alt="">CaretQR · 칼렛QR</div>
+<h1>EAN-13 바코드 생성기</h1>
+<p class="lead">상품에 붙이는 <b>EAN-13 바코드</b>를 번호만 넣어 바로 만들 수 있어요. 12자리를 넣으면 마지막 <b>검증 숫자는 자동으로 계산</b>되고, PNG·SVG 저장이나 라벨지 인쇄까지 이어집니다.</p>
+<span class="safe">🔒 입력한 내용은 기기 안에서만 · 무료 · 설치 없음</span>
+<div class="cta"><div><b>EAN-13 바코드 바로 만들기</b><p>바코드 탭의 EAN-13이 선택되고 예시 번호 880123456789가 들어간 상태로 열려요.</p></div><div class="btns"><a class="btn" href="/qr?tab=bar&amp;bf=EAN13&amp;bv=880123456789">EAN-13 바코드 만들기 →</a><a class="btn g" href="/qr">QR·바코드·라벨 전체</a></div></div>
+<section><h2>만들 수 있는 바코드 종류</h2><div class="tablewrap"><table><thead><tr><th>바코드</th><th>번호 자릿수</th><th>쓰는 곳</th><th>예시 (검증 숫자 포함)</th></tr></thead><tbody><tr><td>EAN-13</td><td>12~13자리 (검증 숫자 자동)</td><td>상품 바코드 (국내 880)</td><td>8801234567893</td></tr><tr><td>EAN-8</td><td>7~8자리</td><td>작은 상품</td><td>12345670</td></tr><tr><td>UPC-A</td><td>11~12자리</td><td>미국·캐나다 상품</td><td>012345678905</td></tr><tr><td>ITF-14</td><td>13~14자리</td><td>물류 박스</td><td>18801234567890</td></tr><tr><td>CODE128</td><td>영문·숫자·기호 (한글 제외)</td><td>사내 관리·송장</td><td>CARET-2026-0001</td></tr><tr><td>CODE39</td><td>영문 대문자·숫자·- . $ / + % 공백</td><td>자산·부품</td><td>CARET-0001</td></tr></tbody></table></div><p class="tnote">EAN-13은 12자리를 넣으면 마지막 검증 숫자를 자동으로 계산해요. 마지막 숫자까지 13자리를 넣으면 그대로 확인해요.</p></section>
+<section><h2>EAN-13 번호 구조</h2><p><b>13자리 = 국가·지역 코드 + 제조사·상품 코드 + 검증 숫자 1자리</b></p><p>앞 3자리 <b>880</b>은 대한민국의 GS1 국가 코드예요. 판매용 상품 바코드 번호는 GS1 Korea(대한상공회의소)에서 발급받은 번호를 넣어야 하고, 예시 번호(880123456789)는 모양을 확인하기 위한 예시일 뿐 실제로 판매에 쓸 수 없어요.</p><p>바코드 번호는 상품마다 하나씩 붙여요. 같은 상품의 다른 옵션(색·크기)은 다른 번호를 써야 구분돼요.</p></section>
+<section><h2>이렇게 쓰세요</h2><ol class="steps"><li>위의 <b>EAN-13 바코드 만들기</b>를 누르면 바코드 탭의 EAN-13과 예시 번호가 들어간 상태로 열려요.</li><li>'번호' 칸에 GS1 Korea에서 받은 12자리(또는 13자리) 번호를 넣어요.</li><li>미리보기에서 바코드를 확인하고 PNG 저장·SVG 저장·이미지 복사 중 하나로 받아요.</li><li>라벨에 붙이려면 '라벨로 인쇄 →'를 눌러 라벨지 규격을 고르고 인쇄해요.</li></ol></section>
+<section><h2>이럴 때 쓰세요</h2><ul class="uses"><li><b>상품 바코드 만들기</b><small>GS1 번호가 있을 때 바로 EAN-13 바코드 이미지 만들기</small></li><li><b>라벨지 인쇄</b><small>A4 라벨지·감열 프린터 규격으로 여러 장 인쇄</small></li><li><b>물류·박스 바코드</b><small>ITF-14로 박스마다 붙이는 물류 바코드</small></li><li><b>사내 관리·자산</b><small>CODE128·CODE39로 자산 번호·송장 번호 만들기</small></li></ul></section>
+<section class="faq" id="faq"><h2>자주 묻는 질문</h2><details><summary>EAN-13 바코드는 어떻게 만드나요?</summary><p>바코드 탭에서 'EAN-13 · 상품 (880…)'을 고르고 번호 칸에 12자리(또는 13자리) 번호를 넣으면 바로 만들어져요. PNG·SVG로 저장하거나 '라벨로 인쇄 →'로 인쇄할 수 있습니다.</p></details><details><summary>검증 숫자는 어떻게 정해지나요?</summary><p>EAN-13의 마지막 1자리는 앞 12자리로 계산한 검증 숫자예요. 12자리까지만 넣으면 계산기가 자동으로 붙여 주고, 13자리를 다 넣으면 그대로 확인해요.</p></details><details><summary>880으로 시작하면 되는 번호인가요?</summary><p>880은 대한민국의 GS1 국가 코드예요. 판매용 상품 바코드 번호는 GS1 Korea(대한상공회의소)에서 발급받은 번호를 넣어야 합니다. 예시 번호는 연습용이에요.</p></details><details><summary>다른 바코드도 만들 수 있나요?</summary><p>네. EAN-8, UPC-A, 물류용 ITF-14, 사내 관리용 CODE128·CODE39를 만들 수 있어요. 종류마다 맞는 번호 자릿수 안내가 화면에 나와요.</p></details><details><summary>만든 바코드를 인쇄할 수 있나요?</summary><p>네. '라벨로 인쇄 →'를 누르면 만든 바코드/QR을 라벨지 규격(A4 21칸·14칸·8칸·4칸, 감열 100×150·60×40·50×30·40×30mm)에 맞춰 인쇄하거나 PDF로 저장할 수 있어요.</p></details></section>
+<section id="related"><h2>함께 보면 좋은 페이지</h2><div class="rel"><a href="/qr"><b>CaretQR QR·바코드·라벨</b><small>QR·바코드·포장 라벨 만들기·인쇄</small></a><a href="/qr/wifi"><b>와이파이 QR코드 만들기</b><small>찍으면 바로 연결, PNG·SVG·라벨</small></a><a href="/qr/label"><b>취급주의·냉장·유통기한 라벨</b><small>A4 라벨지·감열 프린터 인쇄</small></a><a href="/box"><b>CaretBox 박스 계산기</b><small>상품 크기로 맞는 택배박스·부피무게</small></a><a href="/margin"><b>CaretMargin 마진 계산기</b><small>스마트스토어·쿠팡 순이익·마진율</small></a></div></section>
+<div class="aff" data-slot="qr" data-title="라벨 인쇄에 쓰면 좋은 도구"></div>
+</main>
+<footer>
+㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com · © 2026 caretsoft<br>
+<a href="/terms">이용약관</a> · <a href="/privacy"><b>개인정보처리방침</b></a> · <a href="/licenses">오픈소스 라이선스</a>
+</footer>
+<script src="/aff.js" defer></script>
+<script src="/hit.js" defer></script>
+<script src="/share.js" defer></script>
+<script src="/guidenav.js" defer></script>
+</body>
+</html>

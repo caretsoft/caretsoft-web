@@ -158,6 +158,12 @@ label,.lab{display:block;font-size:14px;font-weight:700;margin:0 0 8px}
 <li>빠진 곳은 직접 끌어서 가리고, 필요하면 '○○ 제출용' 문구를 겹쳐 넣으세요.</li>
 <li>PNG·JPG·PDF로 저장하거나 '이미지 복사'로 카톡·메일에 바로 붙여 넣으면 끝.</li>
 </ol></section>
+<section class="subtools" style="margin:36px 0 0"><h2 style="font-size:22px;margin:0 0 10px">개인정보 가리기 세부 페이지</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
+<a href="/mask/rrn" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--ink)"><b style="display:block;font-size:15px">주민등록번호 뒷자리 가리기</b><small style="color:var(--mute);font-size:13px">신분증 사본 자동 마스킹</small></a>
+<a href="/mask/account" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--ink)"><b style="display:block;font-size:15px">통장사본 계좌번호 가리기</b><small style="color:var(--mute);font-size:13px">계좌번호 자동으로 찾아 가리기</small></a>
+<a href="/mask/watermark" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--ink)"><b style="display:block;font-size:15px">제출용 워터마크 넣기</b><small style="color:var(--mute);font-size:13px">용도·날짜 문구 겹쳐 넣기</small></a>
+</div></section>
 <section class="faq">
 <h2>자주 묻는 질문</h2>
 <details><summary>사진이나 서류가 서버로 올라가나요?</summary><p>아니요. 파일은 브라우저 안에서만 열고 가리고 저장합니다. 글자 자동 찾기도 이 컴퓨터(휴대폰)에서 직접 돌아가요. 처음 자동 찾기를 쓸 때 글자 인식 데이터(약 7MB)를 caretsoft.co.kr에서 한 번 받아 두지만, 내 사진은 어디로도 보내지 않습니다. 인터넷을 끊은 상태에서도 가리기와 저장은 그대로 됩니다.</p></details>
@@ -339,6 +345,17 @@ $('s_pdf').onclick=async()=>{if(!needCheck())return;try{await loadScript(V+'jspd
   if(!doc)doc=new jsPDF({orientation:o,unit:'mm',format:'a4'});else doc.addPage('a4',o);doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',(pw-W*r)/2,(ph-H*r)/2,W*r,H*r);});
  download(doc.output('blob'),fname('pdf'));ev('save_pdf');}catch(e){toast('PDF를 만들지 못했어요');}};
 $('s_copy').onclick=()=>{if(!needCheck())return;compose(pages[cur]).toBlob(async b=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);toast('복사했어요. 카톡·메일 창에 Ctrl+V로 붙여 넣으세요');ev('copy');}catch(e){toast('이 브라우저는 이미지 복사를 지원하지 않아요. PNG로 저장해 주세요');}},'image/png');};
+// 링크 프리셋(세부 랜딩 CTA): ?only=rrn|acc|tel|card|lic|mail, rrnmode=back|sex|all, wm=1&wtext=제출용, demo=1
+(function(){
+ const q=new URLSearchParams(location.search);
+ if(!['only','rrnmode','wm','wtext','demo'].some(k=>q.has(k)))return;
+ const only=q.get('only'),all=['o_rrn','o_acc','o_tel','o_card','o_lic','o_mail'];
+ if(only&&all.includes('o_'+only))all.forEach(k=>$(k).checked=(k==='o_'+only));
+ const rm=q.get('rrnmode');if(rm&&['back','sex','all'].includes(rm))$('o_rrnmode').value=rm;
+ if(q.get('wm')==='1')$('wm_on').checked=true;
+ if(q.has('wtext'))$('wm_text').value=q.get('wtext').slice(0,40);
+ if(q.get('demo')==='1')setTimeout(demo,60);
+})();
 })();
 </script>
 <script src="aff.js" defer></script>

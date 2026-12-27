@@ -6,7 +6,18 @@
 //  - 관리자 '분석' 탭: 일자별 표, 전환 깔때기, 유입·기기 분석, 설치 사용자 목록, 재방문(리텐션)
 
 // 웹 도구 이벤트(/calm/start_fire, /mask/draw, /<쪽>/share_x …)는 /api/hit 로 함께 들어온다. 페이지와 나눠 센다.
-export const EV_SQL = "(path GLOB '/*/*' AND path NOT LIKE '/blog/%' AND path NOT LIKE '/download/%')";
+// 세부 SEO 랜딩(/vat/reverse …)은 /<도구>/<랜딩> 두 칸 주소라 이벤트(/vat/calc)와 모양이 같다.
+// 랜딩 주소는 페이지뷰로 세도록 이벤트에서 뺀다(목록은 tools/seo_landings.py 가 만드는 주소와 같게 유지).
+export const LANDING_PATHS = [
+  "/vat/reverse", "/vat/simple", "/vat/hangul", "/vat/table",
+  "/margin/smartstore", "/margin/coupang", "/margin/target",
+  "/mask/rrn", "/mask/account", "/mask/watermark",
+  "/qr/wifi", "/qr/ean13", "/qr/label",
+  "/box/sum", "/box/volume",
+  "/calm/fire", "/calm/rain", "/calm/bowl",
+];
+const LANDING_SQL = LANDING_PATHS.map((p) => `'${p}'`).join(",");
+export const EV_SQL = `(path GLOB '/*/*' AND path NOT LIKE '/blog/%' AND path NOT LIKE '/download/%' AND path NOT IN (${LANDING_SQL}))`;
 export const PAGE_SQL = "NOT " + EV_SQL;
 // 다운로드 봇 거르기: 원격 설정(/api/apps.json)을 읽고 주소를 따라온 점검기, 하루에 3개 이상 프로그램을 받아 간 같은 방문자
 export const DL_CLEAN = `(COALESCE(ref,'')!='/api/apps.json' AND (vid IS NULL OR (day||vid) NOT IN
@@ -182,7 +193,7 @@ export async function journeyData(q, from) {
   const sess = {};
   for (const r of rows) {
     const k = r.vid + r.day, s = (sess[k] = sess[k] || { pages: [], ev: 0, dev: r.device || "", dl: dlBy[k] || [] });
-    const isEv = /^\/[^/]+\/[^/]+$/.test(r.path) && !r.path.startsWith("/blog/");
+    const isEv = /^\/[^/]+\/[^/]+/.test(r.path) && !r.path.startsWith("/blog/") && !r.path.startsWith("/download/") && !LANDING_PATHS.includes(r.path);
     if (isEv) { s.ev++; continue; }
     const g = pageGroup(r.path);
     if (s.pages.length && s.pages[s.pages.length - 1].p === g) continue; // 새로고침은 한 번으로

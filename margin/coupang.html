@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>쿠팡 수수료 마진 계산기 — 카테고리 요율 4~10.9%로 순이익 계산 | CaretMargin</title>
+<meta name="description" content="쿠팡 판매수수료(카테고리별 4~10.9%, 대부분 10.8%)와 배송비 수수료 3%, 부가세 10%를 빼고 한 개당 순이익과 마진율을 계산합니다. 판매가 19,900원 기준 예시 포함. 무료.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="caretsoft 칼렛소프트">
+<meta property="og:title" content="쿠팡 수수료 마진 계산기 — 카테고리 요율 4~10.9%로 순이익 계산 | CaretMargin">
+<meta property="og:description" content="쿠팡 판매수수료(카테고리별 4~10.9%, 대부분 10.8%)와 배송비 수수료 3%, 부가세 10%를 빼고 한 개당 순이익과 마진율을 계산합니다. 판매가 19,900원 기준 예시 포함. 무료.">
+<meta property="og:image" content="https://caretsoft.co.kr/og_margin.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://caretsoft.co.kr/margin/coupang">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsoft_180.png">
+<link rel="canonical" href="https://caretsoft.co.kr/margin/coupang">
+<link rel="alternate" type="application/rss+xml" title="caretsoft" href="https://caretsoft.co.kr/rss.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
+<style>:root{--ink:#121417;--sub:#4a5059;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#4c7dff;--mint-d:#2f55d4;--mint-l:#e8efff}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--mint-d);text-decoration:none}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:900;font-size:19px}
+header nav a{color:var(--sub);font-size:14px;white-space:nowrap}
+.crumb{font-size:13px;color:var(--mute);margin-bottom:6px}
+.crumb a{color:var(--mute)}
+.eyebrow{margin-top:18px;font-size:15px;font-weight:800;color:var(--sub);display:flex;align-items:center;gap:8px}
+.eyebrow img{width:26px;height:26px}
+h1{font-size:38px;font-weight:900;letter-spacing:-1px;margin:6px 0 8px;line-height:1.25}
+.lead{color:var(--sub);font-size:17px;margin:0 0 16px}
+.safe{display:inline-flex;align-items:center;gap:6px;background:var(--mint-l);color:var(--mint-d);font-weight:700;font-size:13px;border-radius:999px;padding:6px 12px}
+.cta{margin:24px 0 0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.cta b{font-size:18px}
+.cta p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.cta .btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--mint);color:#fff;font-weight:700;font-size:16px;padding:13px 20px;border-radius:12px;white-space:nowrap}
+.btn:hover{background:var(--mint-d)}
+.btn.g{background:#fff;color:var(--ink);border:1px solid var(--line);font-size:15px;padding:12px 16px}
+.btn.g:hover{border-color:var(--mint)}
+section{margin-top:38px}
+h2{font-size:24px;letter-spacing:-.5px;margin:0 0 12px}
+h3{font-size:18px;margin:18px 0 6px}
+p{margin:8px 0}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#fafbf9;color:var(--mute);font-size:13px;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tnote{font-size:13px;color:var(--mute);margin-top:8px}
+ul.uses{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+ul.uses li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+ul.uses li b{display:block;font-size:15px}
+ul.uses li small{color:var(--sub);font-size:13px;line-height:1.55}
+ol.steps{color:var(--sub);line-height:1.9;padding-left:22px}
+.faq details{border-bottom:1px solid var(--line);padding:14px 2px}
+.faq summary{font-weight:700;cursor:pointer}
+.faq p{color:var(--sub);margin:8px 0 0}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.rel a{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--ink);display:block}
+.rel a:hover{border-color:var(--mint)}
+.rel a b{display:block;font-size:15px}
+.rel a small{color:var(--mute);font-size:13px}
+footer{border-top:1px solid #e3e5e0;color:#6b7079;font-size:13px;line-height:1.8;padding:26px 20px;text-align:center;margin-top:44px}
+footer a{color:#3f454e}
+@media(max-width:760px){h1{font-size:30px}}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"쿠팡 수수료 마진 계산기","alternateName":"CaretMargin 쿠팡","url":"https://caretsoft.co.kr/margin/coupang","description":"쿠팡 카테고리별 판매수수료·배송비 수수료·부가세를 빼고 한 개당 순이익과 마진율을 계산하는 무료 웹 계산기 (CaretMargin)","applicationCategory":"BusinessApplication","operatingSystem":"모든 최신 브라우저","browserRequirements":"모든 최신 브라우저","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"isPartOf":{"@type":"WebApplication","name":"CaretMargin","alternateName":"칼렛마진","url":"https://caretsoft.co.kr/margin"},"publisher":{"@type":"Organization","name":"caretsoft (㈜칼렛바이오)","url":"https://caretsoft.co.kr"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"쿠팡 수수료는 몇 %로 잡으면 되나요?","acceptedAnswer":{"@type":"Answer","text":"쿠팡 마켓플레이스는 카테고리마다 약 4%~10.9%이고 많은 카테고리가 10.8%입니다. 수수료에도 부가세 10%가 붙어요. 내 상품의 정확한 요율은 쿠팡 윙의 판매수수료 안내에서 확인해 칸에 넣어 주세요. 배송비에 붙는 수수료와 월 서버이용료도 따로 넣을 수 있습니다."}},{"@type":"Question","name":"판매가 19,900원이면 쿠팡에서 얼마가 남나요?","acceptedAnswer":{"@type":"Answer","text":"원가 8,000원, 택배비 3,200원, 포장비 450원, 카테고리 10.8% 기준이면 수수료 2,364원을 빼고 한 개당 순이익 5,886원(마진율 29.6%)이 남아요. 가전·디지털 일부(7.8%)라면 순이익 6,543원(32.9%)이에요."}},{"@type":"Question","name":"배송비에도 수수료가 붙나요?","acceptedAnswer":{"@type":"Answer","text":"계산기에는 배송비 수수료 기본값이 3%로 들어 있어요. 고객이 내는 배송비에 붙는 수수료까지 계산에 넣고, 실제 요율은 쿠팡 윙 안내에서 확인해 고쳐 주세요."}},{"@type":"Question","name":"쿠팡과 스마트스토어 중 어디가 더 남나요?","acceptedAnswer":{"@type":"Answer","text":"상품·요율에 따라 달라요. 계산기 아래의 '같은 조건, 채널별 한 개당 순이익'에서 스마트스토어·쿠팡·직접 입력을 나란히 비교할 수 있어요. 판매가 19,900원·원가 8,000원 예시에서는 스마트스토어 7,265원, 쿠팡(10.8%) 5,886원이에요."}},{"@type":"Question","name":"월 서버이용료 같은 고정비도 넣을 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. '월 고정비'에 금액을, '월 판매 수량'에 개수를 넣으면 1개당 비용으로 나눠 순이익에 반영돼요."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://caretsoft.co.kr/"},{"@type":"ListItem","position":2,"name":"CaretMargin 마진 계산기","item":"https://caretsoft.co.kr/margin"},{"@type":"ListItem","position":3,"name":"쿠팡 수수료 마진 계산기","item":"https://caretsoft.co.kr/margin/coupang"}]}</script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="/"><img src="/brand/caretsoft_wordmark.svg" alt="caretsoft" height="40"></a>
+<nav><a href="/margin">← CaretMargin 마진 계산기</a></nav>
+</div></header>
+<nav class="crumb" aria-label="위치"><div class="wrap"><a href="/">홈</a> › <a href="/margin">CaretMargin 마진 계산기</a> › <span>쿠팡 수수료 마진 계산기</span></div></nav>
+<main class="wrap">
+<div class="eyebrow"><img src="/brand/caretmargin.svg" alt="">CaretMargin · 칼렛마진</div>
+<h1>쿠팡 수수료 마진 계산기</h1>
+<p class="lead">쿠팡 마켓플레이스 카테고리별 판매수수료(대부분 10.8%)와 배송비 수수료(3%), 부가세 10%를 빼고 <b>한 개당 순이익</b>과 마진율을 계산해요. 같은 상품을 스마트스토어와 나란히 비교할 수도 있어요.</p>
+<span class="safe">🔒 입력값은 어디에도 보내지 않아요 · 무료 · 설치 없음</span>
+<div class="cta"><div><b>쿠팡 조건으로 바로 계산하기</b><p>카테고리 10.8% · 판매가 19,900원 · 원가 8,000원 · 택배 3,200원 · 포장 450원 예시가 미리 들어가요.</p></div><div class="btns"><a class="btn" href="/margin?c=cp&amp;cp_cat=10.8&amp;cp_rate=10.8&amp;cp_ship=3&amp;price=19900&amp;cship=0&amp;cost=8000&amp;ship=3200&amp;pack=450&amp;ad=0&amp;etc=0&amp;goal=25&amp;fixm=0&amp;qty=100&amp;etc_vat=1&amp;vat=0">쿠팡 마진 계산기 열기 →</a><a class="btn g" href="/margin">마진 계산기 전체</a></div></div>
+<section><h2>카테고리 요율별 판매수수료 (판매가 19,900원 · 배송비 수수료 0원)</h2><div class="tablewrap"><table><thead><tr><th class="n">판매수수료</th><th class="n">수수료 (부가세 포함)</th><th>예시 카테고리</th></tr></thead><tbody><tr><td class="n">10.8%</td><td class="n">2,364원</td><td>대부분 카테고리</td></tr><tr><td class="n">10.9%</td><td class="n">2,386원</td><td>일부 식품·잡화</td></tr><tr><td class="n">7.8%</td><td class="n">1,707원</td><td>가전·디지털 일부</td></tr><tr><td class="n">6.4%</td><td class="n">1,401원</td><td>컴퓨터·카메라 일부</td></tr><tr><td class="n">5%</td><td class="n">1,095원</td><td>게임기·일부 가전</td></tr><tr><td class="n">4%</td><td class="n">876원</td><td>상품권·일부</td></tr></tbody></table></div><p class="tnote">쿠팡 마켓플레이스 수수료는 카테고리마다 약 4%~10.9%이고 많은 카테고리가 10.8%예요. 수수료에도 부가세 10%가 붙어요. 정확한 요율은 쿠팡 윙의 판매수수료 안내에서 확인해 칸에 넣어 주세요.</p></section>
+<section><h2>예시 결과 — 카테고리 10.8%로 계산</h2><div class="tablewrap"><table><thead><tr><th>항목</th><th class="n">금액</th></tr></thead><tbody><tr><td>판매가</td><td class="n">19,900원</td></tr><tr><td>쿠팡 판매수수료 10.8% + 배송비 수수료 3% (부가세 포함)</td><td class="n">− 2,364원</td></tr><tr><td>원가</td><td class="n">− 8,000원</td></tr><tr><td>택배비</td><td class="n">− 3,200원</td></tr><tr><td>포장비</td><td class="n">− 450원</td></tr><tr><td><b>한 개당 순이익</b></td><td class="n"><b>5,886원</b></td></tr><tr><td><b>마진율</b></td><td class="n"><b>29.6%</b></td></tr></tbody></table></div><p class="tnote">정산 받는 돈 17,536원 · 손익분기 판매가 13,230원 · 목표 25% 판매가 18,460원 · 월 100개 팔면 588,588원. 같은 조건의 스마트스토어(판매 2.73% + 결제 1.77%)는 순이익 7,265원(36.5%)이에요.</p></section>
+<section><h2>수수료·부가세 계산 기준</h2><p>쿠팡 수수료는 판매가에 붙는 판매수수료와 배송비에 붙는 배송비 수수료로 나뉘어요. 계산기에는 배송비 수수료 기본값이 3%로 들어 있고, 부가세 10%는 계산할 때 더해요.</p><p>월 서버이용료처럼 고정으로 나가는 비용은 '월 고정비'와 '월 판매 수량'에 넣으면 1개당 비용으로 나눠 반영돼요.</p></section>
+<section><h2>이럴 때 쓰세요</h2><ul class="uses"><li><b>쿠팡 상품 가격 정할 때</b><small>카테고리 요율을 넣어 한 개당 순이익 확인</small></li><li><b>쿠팡 vs 스마트스토어 비교</b><small>같은 판매가·원가로 채널별 순이익을 나란히 비교</small></li><li><b>배송비 수수료 반영</b><small>고객이 내는 배송비에 붙는 3% 수수료까지 계산</small></li><li><b>서버이용료 포함</b><small>월 고정비를 판매 수량으로 나눠 1개당 비용에 반영</small></li></ul></section>
+<section><h2>이렇게 쓰세요</h2><ol class="steps"><li>위의 <b>쿠팡 마진 계산기 열기</b>를 누르면 쿠팡 조건과 예시 값이 들어간 계산기가 열려요.</li><li>'카테고리'에서 내 상품과 가까운 요율을 고르거나, 쿠팡 윙에서 확인한 요율을 '판매수수료' 칸에 직접 넣어요.</li><li>판매가·원가·실제 택배비·포장비를 넣고, 필요하면 '월 고정비'에 서버이용료를 넣어요.</li><li>오른쪽에 한 개당 순이익·마진율과 채널별 비교가 나와요.</li></ol></section>
+<section class="faq" id="faq"><h2>자주 묻는 질문</h2><details><summary>쿠팡 수수료는 몇 %로 잡으면 되나요?</summary><p>쿠팡 마켓플레이스는 카테고리마다 약 4%~10.9%이고 많은 카테고리가 10.8%입니다. 수수료에도 부가세 10%가 붙어요. 내 상품의 정확한 요율은 쿠팡 윙의 판매수수료 안내에서 확인해 칸에 넣어 주세요. 배송비에 붙는 수수료와 월 서버이용료도 따로 넣을 수 있습니다.</p></details><details><summary>판매가 19,900원이면 쿠팡에서 얼마가 남나요?</summary><p>원가 8,000원, 택배비 3,200원, 포장비 450원, 카테고리 10.8% 기준이면 수수료 2,364원을 빼고 한 개당 순이익 5,886원(마진율 29.6%)이 남아요. 가전·디지털 일부(7.8%)라면 순이익 6,543원(32.9%)이에요.</p></details><details><summary>배송비에도 수수료가 붙나요?</summary><p>계산기에는 배송비 수수료 기본값이 3%로 들어 있어요. 고객이 내는 배송비에 붙는 수수료까지 계산에 넣고, 실제 요율은 쿠팡 윙 안내에서 확인해 고쳐 주세요.</p></details><details><summary>쿠팡과 스마트스토어 중 어디가 더 남나요?</summary><p>상품·요율에 따라 달라요. 계산기 아래의 '같은 조건, 채널별 한 개당 순이익'에서 스마트스토어·쿠팡·직접 입력을 나란히 비교할 수 있어요. 판매가 19,900원·원가 8,000원 예시에서는 스마트스토어 7,265원, 쿠팡(10.8%) 5,886원이에요.</p></details><details><summary>월 서버이용료 같은 고정비도 넣을 수 있나요?</summary><p>네. '월 고정비'에 금액을, '월 판매 수량'에 개수를 넣으면 1개당 비용으로 나눠 순이익에 반영돼요.</p></details></section>
+<section id="related"><h2>함께 보면 좋은 페이지</h2><div class="rel"><a href="/margin"><b>CaretMargin 마진 계산기</b><small>스마트스토어·쿠팡 순이익·마진율</small></a><a href="/margin/smartstore"><b>스마트스토어 마진 계산기</b><small>판매수수료 2.73%·결제수수료 1.77~3.30%</small></a><a href="/margin/target"><b>목표 마진율 판매가 계산기</b><small>목표 마진 판매가·손익분기 최저가</small></a><a href="/vat/reverse"><b>부가세 역산 계산기</b><small>부가세 포함 금액 → 공급가액·부가세 거꾸로</small></a><a href="/box"><b>CaretBox 박스 계산기</b><small>상품 크기로 맞는 택배박스·부피무게</small></a></div></section>
+<div class="aff" data-slot="margin" data-title="셀러가 많이 쓰는 도구"></div>
+</main>
+<footer>
+㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com · © 2026 caretsoft<br>
+<a href="/terms">이용약관</a> · <a href="/privacy"><b>개인정보처리방침</b></a> · <a href="/licenses">오픈소스 라이선스</a>
+</footer>
+<script src="/aff.js" defer></script>
+<script src="/hit.js" defer></script>
+<script src="/share.js" defer></script>
+<script src="/guidenav.js" defer></script>
+</body>
+</html>
