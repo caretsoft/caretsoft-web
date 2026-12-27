@@ -74,6 +74,12 @@
     if (mobile) e.preventDefault();  // 휴대폰에서는 exe를 받지 않게
     show(a.getAttribute("href"), NAMES[m[1]]);
   }, false);
+  // 휴대폰에서 /download/ 주소를 바로 연 경우(카톡·블로그 링크 등) Worker가 사용법 페이지로 보낸다 → 'PC로 링크 보내기' 안내를 바로 띄운다
+  if (/[?&]from=mobile_dl/.test(location.search)) {
+    var here = location.pathname.replace(/^\/+|\.html$|\/+$/g, "");
+    var go = function () { if (NAMES[here]) show("/download/" + here, NAMES[here]); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+  }
 })();
 
 /* 칼렛멍(웹 멍 화면)은 보던 페이지를 두고 새 창으로 연다 (블로그 글 속 링크 포함) */

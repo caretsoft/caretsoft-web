@@ -1,15 +1,18 @@
 /* 페이지 공유하기 (사용법 페이지 · 박스 계산기 · 휴대폰 점검 공통)
  * - 제목(h1) 아래에 [↗ 공유하기] 버튼. 위치를 정하려면 페이지에 <div data-share></div>
  * - 휴대폰·Windows 크롬/엣지: 기기 공유 창 / 그 밖: 카카오톡(주소 복사)·밴드·페이스북·X·주소 복사
- * - 공유 주소에는 ?from=share 를 붙여 유입을 집계한다 */
+ * - 공유 주소에는 ?from=share 를 붙여 유입을 집계한다
+ * - 다른 페이지를 공유하는 버튼: <button data-share-url="/margin" data-share-title="…" data-share-text="…">
+ *   (홈 카드 등. 이런 버튼이 있는 페이지는 제목 아래 자동 버튼을 달지 않는다) */
 (function () {
   var canon = document.querySelector('link[rel="canonical"]');
   var base = (canon && canon.href) || location.origin + location.pathname;
-  var url = base + (base.indexOf("?") < 0 ? "?" : "&") + "from=share";
+  var withFrom = function (b) { return b + (b.indexOf("?") < 0 ? "?" : "&") + "from=share"; };
+  var url = withFrom(base), pageUrl = url;
   var og = function (p) { var m = document.querySelector('meta[property="og:' + p + '"]'); return m ? m.content : ""; };
-  var title = og("title") || document.title.split("|")[0].trim();
-  var text = og("description") || "";
-  var slug = (location.pathname.replace(/^\/+|\.html$|\/+$/g, "") || "home").toLowerCase();
+  var title = og("title") || document.title.split("|")[0].trim(), pageTitle = title;
+  var text = og("description") || "", pageText = text;
+  var slug = (location.pathname.replace(/^\/+|\.html$|\/+$/g, "") || "home").toLowerCase(), pageSlug = slug;
 
   function hit(ev) { try { navigator.sendBeacon && navigator.sendBeacon("/api/hit", JSON.stringify({ p: "/" + slug + "/" + ev, q: "", r: "" })); } catch (e) {} }
 
@@ -51,7 +54,13 @@
     sheet.querySelector('[data-k="x"]').href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(title) + "&url=" + u;
     sheet.hidden = false; hit("share_sheet");
   }
-  function share() {
+  function share(btn) {
+    var to = btn && btn.getAttribute && btn.getAttribute("data-share-url");
+    if (to) {
+      var abs = new URL(to, "https://caretsoft.co.kr").href;
+      url = withFrom(abs); title = btn.getAttribute("data-share-title") || title; text = btn.getAttribute("data-share-text") || "";
+      slug = (new URL(abs).pathname.replace(/^\/+|\.html$|\/+$/g, "") || "home").toLowerCase();
+    } else { url = pageUrl; title = pageTitle; text = pageText; slug = pageSlug; }
     if (navigator.share) {
       navigator.share({ title: title, text: text, url: url }).then(function () { hit("share_ok"); })
         .catch(function (e) { if (!e || e.name !== "AbortError") openSheet(); });
@@ -70,8 +79,11 @@
 
   function mount() {
     document.body.appendChild(sheet); document.body.appendChild(toastEl);
+    var cards = document.querySelectorAll("[data-share-url]");
+    for (var i = 0; i < cards.length; i++) cards[i].addEventListener("click", function (e) { e.preventDefault(); share(this); });
+    if (cards.length) return;
     var b = document.createElement("button");
-    b.type = "button"; b.className = "shbtn"; b.innerHTML = "↗ 공유하기"; b.onclick = share;
+    b.type = "button"; b.className = "shbtn"; b.innerHTML = "↗ 공유하기"; b.onclick = function () { share(); };
     var spot = document.querySelector("[data-share]");
     if (spot) { spot.appendChild(b); return; }
     var hero = document.querySelector("main .hero"), h1 = document.querySelector("main h1") || document.querySelector("h1");
