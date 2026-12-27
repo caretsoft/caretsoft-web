@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://caretsoft.co.kr/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://caretsoft.co.kr/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://caretsoft.co.kr/box</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://caretsoft.co.kr/box/sum</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://caretsoft.co.kr/box/volume</loc><lastmod>2026-12-27</lastmod></url>
@@ -8,12 +8,12 @@
   <url><loc>https://caretsoft.co.kr/image</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://caretsoft.co.kr/pdf</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://caretsoft.co.kr/zip</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://caretsoft.co.kr/updates</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://caretsoft.co.kr/updates</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://caretsoft.co.kr/view</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://caretsoft.co.kr/record</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://caretsoft.co.kr/sheet</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://caretsoft.co.kr/care</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://caretsoft.co.kr/calm</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://caretsoft.co.kr/calm</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://caretsoft.co.kr/calm/fire</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://caretsoft.co.kr/calm/rain</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://caretsoft.co.kr/calm/bowl</loc><lastmod>2026-12-27</lastmod></url>
@@ -40,7 +40,7 @@
 <url><loc>https://caretsoft.co.kr/vat/simple</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://caretsoft.co.kr/vat/hangul</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://caretsoft.co.kr/vat/table</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://caretsoft.co.kr/en/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://caretsoft.co.kr/en/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://caretsoft.co.kr/en/capture</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://caretsoft.co.kr/en/image</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://caretsoft.co.kr/en/pdf</loc><lastmod>2026-12-27</lastmod></url>
@@ -48,7 +48,7 @@
   <url><loc>https://caretsoft.co.kr/en/view</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://caretsoft.co.kr/en/record</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://caretsoft.co.kr/en/dup</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://caretsoft.co.kr/ja/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://caretsoft.co.kr/ja/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://caretsoft.co.kr/ja/capture</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://caretsoft.co.kr/ja/image</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://caretsoft.co.kr/ja/pdf</loc><lastmod>2026-12-27</lastmod></url>
@@ -62,4 +62,6 @@
   <url><loc>https://caretsoft.co.kr/ja/terms</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://caretsoft.co.kr/ja/privacy</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://caretsoft.co.kr/ja/licenses</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://caretsoft.co.kr/en/calm</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://caretsoft.co.kr/ja/calm</loc><lastmod>2026-12-28</lastmod></url>
 </urlset>
