@@ -98,6 +98,14 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 @media(max-width:700px){.hero7 h1{font-size:32px}}
 footer.f7{border-top:1px solid #e3e5e0;color:#6b7079;font-size:13px;line-height:1.8;padding:26px 20px;text-align:center;margin-top:40px}
 footer.f7 a{color:#3f454e}
+/* MyMyMe 배너 (영어·일본어 페이지 전용) */
+.mymb{display:block;margin-top:26px;border-radius:18px;overflow:hidden;border:1px solid #eadff6;box-shadow:0 12px 30px rgba(108,92,231,.14);line-height:0;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.mymb:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(108,92,231,.22)}
+.mymb:focus-visible{outline:3px solid #6C5CE7;outline-offset:3px}
+.mymb img{display:block;width:100%;height:auto;aspect-ratio:1440/288}
+.mymb.guide{margin-top:56px}
+@media(max-width:640px){.mymb,.mymb.guide{margin-top:22px;border-radius:14px}.mymb img{aspect-ratio:720/340}}
+@media(prefers-reduced-motion:reduce){.mymb{transition:none}.mymb:hover{transform:none}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "CaretDup", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Find duplicate files, similar photos (resized or re-saved copies), large files and old downloads on Windows. Keeps one of each, sends the rest to the Recycle Bin. Free.", "url": "https://caretsoft.co.kr/en/dup", "inLanguage": "en", "downloadUrl": "https://caretsoft.co.kr/download/dup", "publisher": {"@type": "Organization", "name": "caretsoft (Caretbio Inc.)"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I undo?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Files go to the Recycle Bin; restore them from there."}}, {"@type": "Question", "name": "Does it touch system files?", "acceptedAnswer": {"@type": "Answer", "text": "No. System folders and hidden files are skipped."}}, {"@type": "Question", "name": "OneDrive files?", "acceptedAnswer": {"@type": "Answer", "text": "Cloud-only files are skipped so nothing gets downloaded."}}]}]}</script>
 </head>
@@ -118,6 +126,7 @@ footer.f7 a{color:#3f454e}
 <h2 id="faq">FAQ</h2>
 <details><summary>Can I undo?</summary><p>Yes. Files go to the Recycle Bin; restore them from there.</p></details><details><summary>Does it touch system files?</summary><p>No. System folders and hidden files are skipped.</p></details><details><summary>OneDrive files?</summary><p>Cloud-only files are skipped so nothing gets downloaded.</p></details>
 <div class="dl" style="margin-top:28px"><div><b>CaretDup</b><br><small>Free for everyone · No ads in your work · Files stay on your PC</small></div><a class="btn" href="/download/dup?from=en_guide">↓ Free download</a></div>
+<a class="mymb guide" href="https://mymyme.app/?lang=en&amp;utm_source=caretsoft&amp;utm_medium=banner&amp;utm_campaign=en_cross" target="_blank" rel="noopener noreferrer" aria-label="Ad: MyMyMe — free K-Saju × Personality test (opens mymyme.app in a new tab)"><picture><source media="(max-width:640px)" srcset="/banners/mymyme-en-mobile.png"><img src="/banners/mymyme-en.png" alt="MyMyMe — free K-Saju × Personality test (30-second preview, no sign-up)" width="1440" height="288" loading="lazy"></picture></a>
 </main>
 <footer class="f7">Caretbio Inc. · Seoul, Korea · cs@caretbio.com · © 2026 caretsoft<br><a href="/terms">Terms (Korean)</a> · <a href="/privacy">Privacy (Korean)</a> · <a href="/licenses">Open-source licenses</a></footer>
 <script>

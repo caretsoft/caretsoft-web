@@ -34,7 +34,27 @@ EXTRA = """
 @media(max-width:700px){.hero7 h1{font-size:32px}}
 footer.f7{border-top:1px solid #e3e5e0;color:#6b7079;font-size:13px;line-height:1.8;padding:26px 20px;text-align:center;margin-top:40px}
 footer.f7 a{color:#3f454e}
+/* MyMyMe 배너 (영어·일본어 페이지 전용) */
+.mymb{display:block;margin-top:26px;border-radius:18px;overflow:hidden;border:1px solid #eadff6;box-shadow:0 12px 30px rgba(108,92,231,.14);line-height:0;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.mymb:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(108,92,231,.22)}
+.mymb:focus-visible{outline:3px solid #6C5CE7;outline-offset:3px}
+.mymb img{display:block;width:100%;height:auto;aspect-ratio:1440/288}
+.mymb.guide{margin-top:56px}
+@media(max-width:640px){.mymb,.mymb.guide{margin-top:22px;border-radius:14px}.mymb img{aspect-ratio:720/340}}
+@media(prefers-reduced-motion:reduce){.mymb{transition:none}.mymb:hover{transform:none}}
 """
+
+def mymyme_banner(L, guide=False):
+    """영어·일본어 페이지 하단/홈의 MyMyMe 배너. 도착 언어는 ?lang=en·?lang=ja (mymyme.app이 바로 그 언어로 열림)."""
+    # 문구에 따옴표가 들어가도 안전하도록 html escape
+    from html import escape
+    lang = L["lang"]
+    url = L["mymyme_url"].replace("&", "&amp;")
+    cls = "mymb guide" if guide else "mymb home"
+    laz = ' loading="lazy"' if guide else ""  # 홈 배너는 첫 화면이라 바로 불러온다
+    return (f'<a class="{cls}" href="{url}" target="_blank" rel="noopener noreferrer" aria-label="{escape(L["mymyme_aria"], quote=True)}">'
+            f'<picture><source media="(max-width:640px)" srcset="/banners/mymyme-{lang}-mobile.png">'
+            f'<img src="/banners/mymyme-{lang}.png" alt="{escape(L["mymyme_alt"], quote=True)}" width="1440" height="288"{laz}></picture></a>')
 
 def alts(path):
     """path: '' (home) or 'capture'"""
@@ -114,6 +134,7 @@ def guide(lang, app):
 <h2 id="faq">{L['faq']}</h2>
 {''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in A['faq'])}
 <div class="dl" style="margin-top:28px"><div><b>{NAME[app]}</b><br><small>{L['all_free']}</small></div><a class="btn" href="{dl}">↓ {L['dl']}</a></div>
+{mymyme_banner(L, guide=True)}
 </main>
 """
     return head(L, A["title"], A["desc"], url, "og_main.jpg", app, ld) + body + foot(L)
@@ -131,6 +152,7 @@ def home(lang):
     body = f"""<main class="solo" style="max-width:1100px">
 <section class="hero7"><h1>{L['home_h1']}</h1><p>{L['home_lead']}</p>
 <div class="uinote">{L['ui_note']}</div></section>
+{mymyme_banner(L)}
 <h2 id="tools">{L['home_tools']}</h2>
 <div class="grid7">{cards}</div>
 <p style="margin-top:26px"><a class="b g" href="/{lang}/blog/">{L['blog_cta']}</a></p>

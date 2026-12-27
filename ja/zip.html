@@ -98,6 +98,14 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 @media(max-width:700px){.hero7 h1{font-size:32px}}
 footer.f7{border-top:1px solid #e3e5e0;color:#6b7079;font-size:13px;line-height:1.8;padding:26px 20px;text-align:center;margin-top:40px}
 footer.f7 a{color:#3f454e}
+/* MyMyMe 배너 (영어·일본어 페이지 전용) */
+.mymb{display:block;margin-top:26px;border-radius:18px;overflow:hidden;border:1px solid #eadff6;box-shadow:0 12px 30px rgba(108,92,231,.14);line-height:0;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.mymb:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(108,92,231,.22)}
+.mymb:focus-visible{outline:3px solid #6C5CE7;outline-offset:3px}
+.mymb img{display:block;width:100%;height:auto;aspect-ratio:1440/288}
+.mymb.guide{margin-top:56px}
+@media(max-width:640px){.mymb,.mymb.guide{margin-top:22px;border-radius:14px}.mymb img{aspect-ratio:720/340}}
+@media(prefers-reduced-motion:reduce){.mymb{transition:none}.mymb:hover{transform:none}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "CaretZip", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Windows用の無料圧縮・解凍ソフト。ZIP・7Z・RAR・TAR・ISOを解凍、韓国語などで作られたZIPのファイル名の文字化けを自動で解決、右クリック「ここに解凍」、パスワード付きZIP/7Z作成。", "url": "https://caretsoft.co.kr/ja/zip", "inLanguage": "ja", "downloadUrl": "https://caretsoft.co.kr/download/zip", "publisher": {"@type": "Organization", "name": "caretsoft (Caretbio Inc.)"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "LZHやALZは開けますか?", "acceptedAnswer": {"@type": "Answer", "text": "いいえ、対応していません。"}}, {"@type": "Question", "name": "7-Zipが入っていますか?", "acceptedAnswer": {"@type": "Answer", "text": "はい、7-Zipのエンジン(LGPL)を使っています。"}}, {"@type": "Question", "name": "既定のソフトにできますか?", "acceptedAnswer": {"@type": "Answer", "text": "はい、設定またはWindowsの「プログラムから開く」で設定できます。"}}]}]}</script>
 </head>
@@ -118,6 +126,7 @@ footer.f7 a{color:#3f454e}
 <h2 id="faq">よくある質問</h2>
 <details><summary>LZHやALZは開けますか?</summary><p>いいえ、対応していません。</p></details><details><summary>7-Zipが入っていますか?</summary><p>はい、7-Zipのエンジン(LGPL)を使っています。</p></details><details><summary>既定のソフトにできますか?</summary><p>はい、設定またはWindowsの「プログラムから開く」で設定できます。</p></details>
 <div class="dl" style="margin-top:28px"><div><b>CaretZip</b><br><small>誰でも無料 · 作業中に広告なし · ファイルはPCの外に出ません</small></div><a class="btn" href="/download/zip?from=ja_guide">↓ 無料ダウンロード</a></div>
+<a class="mymb guide" href="https://mymyme.app/?lang=ja&amp;utm_source=caretsoft&amp;utm_medium=banner&amp;utm_campaign=ja_cross" target="_blank" rel="noopener noreferrer" aria-label="広告: MyMyMe — 無料 K-四柱推命×性格診断（30秒お試し・登録不要・新しいタブで開きます）"><picture><source media="(max-width:640px)" srcset="/banners/mymyme-ja-mobile.png"><img src="/banners/mymyme-ja.png" alt="MyMyMe — 無料 K-四柱推命×性格診断（30秒お試し・登録不要）" width="1440" height="288" loading="lazy"></picture></a>
 </main>
 <footer class="f7">Caretbio Inc. · 韓国ソウル · cs@caretbio.com · © 2026 caretsoft<br><a href="/terms">利用規約(韓国語)</a> · <a href="/privacy">プライバシーポリシー(韓国語)</a> · <a href="/licenses">オープンソースライセンス</a></footer>
 <script>

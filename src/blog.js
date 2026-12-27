@@ -229,6 +229,12 @@ code{background:#eef0ec;border-radius:6px;padding:1px 6px;font-size:.9em}
 .house small{display:block;color:var(--sub);font-size:14px}
 .house .go{margin-left:auto;color:var(--mint-d);font-weight:700;white-space:nowrap}
 @media(max-width:560px){.house{flex-wrap:wrap}.house .go{margin-left:0}}
+.mymb{display:block;margin-top:40px;border-radius:18px;overflow:hidden;border:1px solid #eadff6;box-shadow:0 12px 30px rgba(108,92,231,.14);line-height:0;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.mymb:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(108,92,231,.22)}
+.mymb:focus-visible{outline:3px solid #6C5CE7;outline-offset:3px}
+.mymb img{display:block;width:100%;height:auto;aspect-ratio:1440/288}
+@media(max-width:640px){.mymb{border-radius:14px}.mymb img{aspect-ratio:720/340}}
+@media(prefers-reduced-motion:reduce){.mymb{transition:none}.mymb:hover{transform:none}}
 footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font-size:13px;color:var(--mute);line-height:1.8}
 @media(max-width:700px){h1{font-size:28px}article h2{font-size:22px}header nav a:not(.cta){display:none}}
 .views{color:var(--mute)}
@@ -263,10 +269,23 @@ pre{background:#1b1d23;color:#e9ecef;border-radius:12px;padding:14px 16px;overfl
 .cm-del-msg{font-size:13px;color:#e03131}
 @media(max-width:560px){.cm-row{grid-template-columns:1fr}}`;
 
-/* 칼렛스토어 하우스 배너 (블로그: utm_medium=blog_banner, utm_campaign=글 주소) */
+/* 해외(영어·일본어) 블로그 하단: MyMyMe 배너 (그 언어 버전 mymyme.app으로 보냄. utm_source=caretsoft) */
+const MYMYME_BANNER = {
+  en: { url: "https://mymyme.app/?lang=en&utm_source=caretsoft&utm_medium=banner&utm_campaign=en_cross",
+    img: "/banners/mymyme-en.png", imgM: "/banners/mymyme-en-mobile.png",
+    alt: "MyMyMe — free K-Saju × Personality test (30-second preview, no sign-up)", ad: "Ad" },
+  ja: { url: "https://mymyme.app/?lang=ja&utm_source=caretsoft&utm_medium=banner&utm_campaign=ja_cross",
+    img: "/banners/mymyme-ja.png", imgM: "/banners/mymyme-ja-mobile.png",
+    alt: "MyMyMe — 無料 K-四柱推命×性格診断（30秒お試し・登録不要）", ad: "広告" },
+};
+function mymymeBanner(lang) {
+  const m = MYMYME_BANNER[lang];
+  if (!m) return "";
+  return `<a class="mymb" href="${m.url.replace(/&/g, "&amp;")}" target="_blank" rel="noopener noreferrer" aria-label="${esc(m.ad + ": " + m.alt)}"><picture><source media="(max-width:640px)" srcset="${m.imgM}"><img src="${m.img}" alt="${esc(m.alt)}" width="1440" height="288" loading="lazy"></picture></a>`;
+}
+/* 칼렛스토어 하우스 배너 (한국어 블로그: utm_medium=blog_banner, utm_campaign=글 주소) */
 function house(campaign, lang = "ko") {
-  if (lang === "en") return `<a class="house" href="/en/?from=blog_banner"><span class="tag">caretsoft</span><div><b>Free Windows tools by caretsoft</b><small>Capture, image, PDF, zip, photo viewer, screen recording — free for everyone, no sign-up.</small></div><span class="go">See all →</span></a>`;
-  if (lang === "ja") return `<a class="house" href="/ja/?from=blog_banner"><span class="tag">caretsoft</span><div><b>caretsoftの無料Windowsソフト</b><small>キャプチャ、画像、PDF、圧縮、写真ビューア、画面録画。誰でも無料・登録不要。</small></div><span class="go">一覧を見る →</span></a>`;
+  if (lang === "en" || lang === "ja") return mymymeBanner(lang);
   const u = `https://www.caretstore.co.kr/?utm_source=caretsoft&amp;utm_medium=blog_banner&amp;utm_campaign=${encodeURIComponent(campaign)}`;
   return `<a class="house" href="${u}" target="_blank" rel="noopener"><span class="tag">광고</span><div><b>국내 1위 친환경 패키지 솔루션, 칼렛스토어</b><small>박스·봉투·테이프·완충재부터 소량 맞춤 제작까지</small></div><span class="go">보러 가기 →</span></a>`;
 }

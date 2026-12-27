@@ -16,6 +16,9 @@ C = {
  "home_desc": "Free Windows programs from Korea: screen capture, bulk photo resizing, PDF editing, zip & unzip, ad-free photo viewer, screen recording and duplicate photo cleanup. No sign-up, files stay on your PC.",
  "home_h1": "Free Windows tools<br>for everyday PC work", "home_lead": "Capture, photos, PDF, zip, screen recording and cleanup — simple programs that do one job well. Free for personal and business use, no sign-up, and your files never leave your PC.",
  "home_tools": "Programs", "see_guide": "Guide", "blog_cta": "Read the blog →",
+ "mymyme_url": "https://mymyme.app/?lang=en&utm_source=caretsoft&utm_medium=banner&utm_campaign=en_cross",
+ "mymyme_alt": "MyMyMe — free K-Saju × Personality test (30-second preview, no sign-up)",
+ "mymyme_aria": "Ad: MyMyMe — free K-Saju × Personality test (opens mymyme.app in a new tab)",
  "apps": {
   "capture": {"kind": "Screen capture", "short": "Capture in 3 seconds — region, window, full screen, scrolling pages.",
    "title": "CaretCapture — Free screen capture for Windows (scrolling capture, OCR, GIF)",
@@ -86,6 +89,9 @@ C = {
  "home_desc": "画面キャプチャ、写真の一括リサイズ、PDF編集、圧縮・解凍、広告なし写真ビューア、画面録画、重複写真整理。登録不要で、ファイルはPCの外に出ない無料Windowsソフト。",
  "home_h1": "毎日のPC作業に<br>無料のWindowsソフト", "home_lead": "キャプチャ、写真、PDF、圧縮、画面録画、整理。ひとつの仕事をしっかりこなすシンプルなソフトです。個人・法人とも無料、登録不要、ファイルはPCの外に出ません。",
  "home_tools": "ソフト一覧", "see_guide": "使い方", "blog_cta": "ブログを読む →",
+ "mymyme_url": "https://mymyme.app/?lang=ja&utm_source=caretsoft&utm_medium=banner&utm_campaign=ja_cross",
+ "mymyme_alt": "MyMyMe — 無料 K-四柱推命×性格診断（30秒お試し・登録不要）",
+ "mymyme_aria": "広告: MyMyMe — 無料 K-四柱推命×性格診断（30秒お試し・登録不要・新しいタブで開きます）",
  "apps": {
   "capture": {"kind": "画面キャプチャ", "short": "範囲・ウィンドウ・全画面・スクロールを3秒で。",
    "title": "CaretCapture — 無料の画面キャプチャソフト(スクロールキャプチャ・OCR・GIF)",
