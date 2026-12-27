@@ -349,7 +349,7 @@ def render(tool, page):
 <link rel="alternate" type="application/rss+xml" title="caretsoft" href="https://caretsoft.co.kr/rss.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
-<style>{css}</style>
+<style>h1,h2,h3{{word-break:keep-all}}{css}</style>
 {ld}
 </head>
 <body>
