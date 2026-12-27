@@ -434,7 +434,7 @@ async function blogIndex(req, env, lang = "ko") {
 ${feed}
 ${house("blog_list", lang)}</main>`;
   const pageUrl = `${SITE}${base}${cat ? "?c=" + cat : ""}`;
-  const blogLd = { "@type": "Blog", "@id": SITE + base + "#blog", name: t.blogName, url: SITE + base, inLanguage: lang, publisher: BLOG_LD.publisher };
+  const blogLd = { "@type": "Blog", "@id": SITE + base + "#blog", name: t.blogName, url: SITE + base, inLanguage: lang, publisher: { ...BLOG_LD.publisher, name: lang === "ko" ? BLOG_LD.publisher.name : "caretsoft (Caretbio Inc.)" } };
   const crumb = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: t.home, item: SITE + LB(lang) + "/" }, { "@type": "ListItem", position: 2, name: t.blog, item: SITE + base }] };
   const ld = cat ? [
@@ -471,8 +471,8 @@ async function blogPost(req, env, ctx, slug, lang = "ko") {
     mainEntityOfPage: { "@type": "WebPage", "@id": url }, inLanguage: lang, articleSection: C[p.category] || undefined,
     wordCount: wordCount(aff.article), keywords: p.keywords || undefined,
     author: { "@type": "Organization", name: t.site, url: SITE + LB(lang) + "/" },
-    publisher: { "@type": "Organization", name: "caretsoft (㈜칼렛바이오)", url: SITE, logo: { "@type": "ImageObject", url: SITE + "/brand/caretsoft_180.png" } },
-    isPartOf: { ...BLOG_LD, "@id": SITE + base + "#blog", name: t.blogName, url: SITE + base, inLanguage: lang },
+    publisher: { "@type": "Organization", name: lang === "ko" ? "caretsoft (㈜칼렛바이오)" : "caretsoft (Caretbio Inc.)", url: SITE, logo: { "@type": "ImageObject", url: SITE + "/brand/caretsoft_180.png" } },
+    isPartOf: { ...BLOG_LD, "@id": SITE + base + "#blog", name: t.blogName, url: SITE + base, inLanguage: lang, publisher: { ...BLOG_LD.publisher, name: lang === "ko" ? BLOG_LD.publisher.name : "caretsoft (Caretbio Inc.)" } },
   },
   { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: t.home, item: SITE + LB(lang) + "/" },

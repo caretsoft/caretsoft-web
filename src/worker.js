@@ -655,7 +655,8 @@ async function download(req, env, ctx, slug) {
       await d.prepare("INSERT INTO pageviews VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
         .bind(Date.now(), v.day, v.hour, `/${page}/dl_mobile`, "", src, "", "", v.country, v.device, v.os, v.browser, v.vid).run();
     })().catch((e) => console.error(e)));
-    return Response.redirect(new URL(`/${page}?from=mobile_dl#download`, req.url).toString(), 302);
+    const lp = (src.match(/^(?:blog_)?(en|ja)(?:_|$)/) || [])[1];  // 영어·일본어 페이지·블로그에서 온 링크는 그 언어 사용법으로
+    return Response.redirect(new URL(`${lp ? "/" + lp : ""}/${page}?from=mobile_dl#download`, req.url).toString(), 302);
   }
   if (env.DB) {
     ctx.waitUntil((async () => {

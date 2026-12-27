@@ -29,14 +29,23 @@
     "#shSheet .u button{background:var(--mint,#12b886);color:#fff;border:0;border-radius:10px;padding:0 14px;font-weight:700;font-family:inherit}" +
     "#shSheet .x{display:block;width:100%;margin-top:12px;background:transparent;border:0;color:#6b7079;padding:8px;font-family:inherit}" +
     "#shToast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:61;background:rgba(18,20,23,.94);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}#shToast.on{opacity:1}";
+  // 페이지 언어별 문구 (영어·일본어 페이지에 한국어가 섞이지 않게)
+  var LG = (document.documentElement.lang || "ko").slice(0, 2);
+  var S = {
+    ko: { btn: "↗ 공유하기", card: "↗ 공유", head: "이 페이지 공유하기", copy: "복사", close: "닫기", copied: "주소를 복사했어요", hold: "주소를 길게 눌러 복사해 주세요" },
+    en: { btn: "↗ Share", card: "↗ Share", head: "Share this page", copy: "Copy", close: "Close", copied: "Link copied", hold: "Press and hold the link to copy" },
+    ja: { btn: "↗ 共有", card: "↗ 共有", head: "このページを共有", copy: "コピー", close: "閉じる", copied: "リンクをコピーしました", hold: "リンクを長押ししてコピーしてください" }
+  }[LG] || null;
+  if (!S) S = { btn: "↗ 공유하기", card: "↗ 공유", head: "이 페이지 공유하기", copy: "복사", close: "닫기", copied: "주소를 복사했어요", hold: "주소를 길게 눌러 복사해 주세요" };
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   var sheet = document.createElement("div");
   sheet.id = "shSheet"; sheet.hidden = true; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true");
-  sheet.innerHTML = '<div class="bx"><h3>공유하기</h3><p></p><div class="g">' +
-    '<button type="button" data-k="kakao"><i>💬</i>카카오톡</button><a data-k="band" target="_blank" rel="noopener"><i>🅑</i>밴드</a>' +
-    '<a data-k="fb" target="_blank" rel="noopener"><i>ⓕ</i>페이스북</a><a data-k="x" target="_blank" rel="noopener"><i>𝕏</i>X</a></div>' +
-    '<div class="u"><input readonly aria-label="공유 주소"><button type="button" data-k="copy">복사</button></div><button type="button" class="x">닫기</button></div>';
+  sheet.innerHTML = '<div class="bx"><h3></h3><p></p><div class="g">' +
+    (LG === "ko" ? '<button type="button" data-k="kakao"><i>💬</i>카카오톡</button><a data-k="band" target="_blank" rel="noopener"><i>🅑</i>밴드</a>'
+      : '<a data-k="line" target="_blank" rel="noopener"><i>💬</i>LINE</a><a data-k="mail"><i>✉</i>' + (LG === "ja" ? "メール" : "Email") + '</a>') +
+    '<a data-k="fb" target="_blank" rel="noopener"><i>ⓕ</i>' + (LG === "ko" ? "페이스북" : "Facebook") + '</a><a data-k="x" target="_blank" rel="noopener"><i>𝕏</i>X</a></div>' +
+    '<div class="u"><input readonly aria-label="URL"><button type="button" data-k="copy">' + S.copy + '</button></div><button type="button" class="x">' + S.close + '</button></div>';
   var toastEl = document.createElement("div"); toastEl.id = "shToast"; toastEl.setAttribute("role", "status");
 
   function toast(t) { toastEl.textContent = t; toastEl.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(function () { toastEl.classList.remove("on"); }, 2400); }
@@ -46,10 +55,12 @@
   }
   function openSheet() {
     var u = encodeURIComponent(url), t = encodeURIComponent(title + (text ? " — " + text : ""));
-    sheet.querySelector("h3").textContent = "이 페이지 공유하기";
+    sheet.querySelector("h3").textContent = S.head;
     sheet.querySelector("p").textContent = text;
     sheet.querySelector("input").value = url;
-    sheet.querySelector('[data-k="band"]').href = "https://band.us/plugin/share?body=" + t + "%0A" + u + "&route=caretsoft.co.kr";
+    var band = sheet.querySelector('[data-k="band"]'); if (band) band.href = "https://band.us/plugin/share?body=" + t + "%0A" + u + "&route=caretsoft.co.kr";
+    var line = sheet.querySelector('[data-k="line"]'); if (line) line.href = "https://social-plugins.line.me/lineit/share?url=" + u;
+    var mail = sheet.querySelector('[data-k="mail"]'); if (mail) mail.href = "mailto:?subject=" + encodeURIComponent(title) + "&body=" + u;
     sheet.querySelector('[data-k="fb"]').href = "https://www.facebook.com/sharer/sharer.php?u=" + u;
     sheet.querySelector('[data-k="x"]').href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(title) + "&url=" + u;
     sheet.hidden = false; hit("share_sheet");
@@ -71,7 +82,7 @@
     if (e.target === sheet || (e.target.classList && e.target.classList.contains("x"))) { sheet.hidden = true; return; }
     if (!k) return;
     var key = k.getAttribute("data-k");
-    if (key === "copy") copy(url).then(function () { toast("주소를 복사했어요"); hit("share_copy"); }, function () { sheet.querySelector("input").select(); toast("주소를 길게 눌러 복사해 주세요"); });
+    if (key === "copy") copy(url).then(function () { toast(S.copied); hit("share_copy"); }, function () { sheet.querySelector("input").select(); toast(S.hold); });
     else if (key === "kakao") copy(title + "\n" + url).then(function () { toast("복사했어요 · 카카오톡 대화창에 붙여 넣어 주세요"); hit("share_kakao"); }, function () { toast("주소를 복사해 카카오톡에 붙여 넣어 주세요"); });
     else hit("share_" + key);
   });
@@ -83,7 +94,7 @@
     for (var i = 0; i < cards.length; i++) cards[i].addEventListener("click", function (e) { e.preventDefault(); share(this); });
     if (cards.length) return;
     var b = document.createElement("button");
-    b.type = "button"; b.className = "shbtn"; b.innerHTML = "↗ 공유하기"; b.onclick = function () { share(); };
+    b.type = "button"; b.className = "shbtn"; b.innerHTML = S.btn; b.onclick = function () { share(); };
     var spot = document.querySelector("[data-share]");
     if (spot) { spot.appendChild(b); return; }
     var hero = document.querySelector("main .hero"), h1 = document.querySelector("main h1") || document.querySelector("h1");
