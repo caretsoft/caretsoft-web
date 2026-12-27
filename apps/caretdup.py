@@ -28,7 +28,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretDup"
 APP_KO = "칼렛정리"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 ICON = "banners/caretdup_icon.png"
 HELP_URL = "https://caretsoft.co.kr/dup"
 SPEC = ui.AppSpec(APP, VERSION, "중복 사진·큰 파일 정리", ICON, sendto=False,
@@ -421,7 +421,7 @@ class App:
             for gi, g in enumerate(res[:2000]):
                 waste = sum(x["size"] for x in g[1:])
                 gid = tv.insert("", "end", text=f"  {os.path.basename(g[0]['path'])}  외 {len(g) - 1}개",
-                                values=("", D.human(waste), "", "남는 공간" if m == "dup" else cc.tr(f"비슷한 사진 {len(g)}장")),
+                                values=("", D.human(waste), "", cc.tr("남는 공간") if m == "dup" else cc.tr(f"비슷한 사진 {len(g)}장")),
                                 open=gi < 60, tags=("grp",))
                 for i, it in enumerate(g):
                     it["group"] = gid
@@ -639,8 +639,8 @@ class App:
                         waste = sum(sum(x["size"] for x in g[1:]) for g in res) if m in ("dup", "similar") else sum(x["size"] for x in res)
                         what = {"dup": f"중복 묶음 {len(res):,}개", "similar": f"비슷한 사진 묶음 {len(res):,}개",
                                 "big": f"큰 파일 {n:,}개", "junk": f"정리 후보 {n:,}개"}[m]
-                        self.status.config(text=f"{what} · {D.human(waste)}{' 비울 수 있어요' if m != 'big' else ''}"
-                                                f"{' (멈춤)' if self.cancel else ''} · {sec:.0f}초", fg=C["acc_h"] if n else C["sub"])
+                        self.status.config(text=cc.tr(what) + " · " + (cc.tr(f"{D.human(waste)} 비울 수 있어요") if m != 'big' else D.human(waste))
+                                            + (cc.tr(" (멈춤)") if self.cancel else "") + " · " + cc.tr(f"{sec:.0f}초"), fg=C["acc_h"] if n else C["sub"])
                         cc.ping(APP, VERSION, self.settings.get("telemetry", True), event="dup_scan_" + m)
                     else:
                         self.status.config(text=cc.tr("문제가 생겼어요: ") + val, fg=C["danger"])

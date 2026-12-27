@@ -29,7 +29,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretZip"
 APP_KO = "칼렛압축"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 ICON = "banners/caretzip_icon.png"
 HELP_URL = "https://caretsoft.co.kr/zip"
 SPEC = ui.AppSpec(APP, VERSION, "압축 풀기·압축하기", ICON, sendto=True,
@@ -495,19 +495,19 @@ class App:
                 elif info.get("error"):
                     st, tag = info["error"], "bad"
                 elif info.get("need_pw"):
-                    st, tag = "🔒 암호 필요 (풀 때 물어봐요)", ""
+                    st, tag = cc.tr("🔒 암호 필요 (풀 때 물어봐요)"), ""
                 elif info.get("done"):
                     st, tag = "✓ " + info["done"], "done"
                 else:
                     n = len([e for e in info["entries"] if not e["dir"]])
-                    st = f"파일 {n:,}개" + (f" · 한글 이름 {info['fixed']}개 바로잡음" if info["fixed"] else "") + \
+                    st = cc.tr(f"파일 {n:,}개") + (cc.tr(f" · 한글 이름 {info['fixed']}개 바로잡음") if info["fixed"] else "") + \
                         (" · 🔒" if info.get("encrypted") else "")
                     tag = ""
                 self.tv.insert("", "end", iid=p, values=(os.path.basename(p), Z.kind_of(p), size, st), tags=(tag,))
             else:
                 isdir = os.path.isdir(p)
-                size = "폴더" if isdir else Z.human(os.path.getsize(p)) if os.path.exists(p) else "-"
-                self.tv.insert("", "end", iid=p, values=(os.path.basename(p) or p, "폴더" if isdir else (os.path.splitext(p)[1].lstrip(".").upper() or "파일"),
+                size = cc.tr("폴더") if isdir else Z.human(os.path.getsize(p)) if os.path.exists(p) else "-"
+                self.tv.insert("", "end", iid=p, values=(os.path.basename(p) or p, cc.tr("폴더") if isdir else (os.path.splitext(p)[1].lstrip(".").upper() or cc.tr("파일")),
                                                           "" if isdir else size, os.path.dirname(p)))
         for i in keep & set(lst):
             self.tv.selection_add(i)
@@ -621,10 +621,10 @@ class App:
             for p in lst:
                 if os.path.isfile(p):
                     tot += os.path.getsize(p)
-            self.summary.config(text=f"{len(lst)}개를 {self.v['c_name'].get() or '압축'}.{self.v['c_fmt'].get()} 하나로 묶어요."
-                                + (f"  (파일 {Z.human(tot)})" if tot else ""), fg=C["sub"])
+            self.summary.config(text=cc.trf(f"{len(lst)}개를 {self.v['c_name'].get() or cc.tr('압축')}.{self.v['c_fmt'].get()} 하나로 묶어요.")
+                                + (cc.tr(f"  (파일 {Z.human(tot)})") if tot else ""), fg=C["sub"])
         picked = self.picked_inner() if ext and not self.result_msg else []
-        self.go.config(text=(f"고른 {len(picked)}개만 풀기" if picked else ("풀기" if ext else "압축하기") + (f"  ({len(lst)})" if ext and lst else "")))
+        self.go.config(text=(cc.tr(f"고른 {len(picked)}개만 풀기") if picked else cc.tr("풀기" if ext else "압축하기") + (f"  ({len(lst)})" if ext and lst else "")))
         self.go.set_enabled(bool(lst))
         self.go.restyle(bg=C["acc"] if lst else C["surf"], hover=C["acc_h"] if lst else C["surf"],
                         fg="white" if lst else C["mute"])

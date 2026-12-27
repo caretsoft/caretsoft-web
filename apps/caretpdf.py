@@ -27,7 +27,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretPDF"
 APP_KO = "칼렛PDF"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 ICON = "banners/caretpdf_icon.png"
 HELP_URL = "https://caretsoft.co.kr/pdf"
 QUOTE_URL = ("https://www.caretstore.co.kr/customizing/customizing-products/new/?first=M0001&code=M0004"
@@ -445,7 +445,7 @@ class App:
             name = os.path.basename(pg.src.path)
             if len(name) > 20:
                 name = name[:9] + "…" + name[-9:]
-            sub = name + (f" · {pg.index + 1}쪽" if pg.src.reader is not None and len(pg.src.reader.pages) > 1 else "")
+            sub = name + (cc.tr(f" · {pg.index + 1}번째 쪽") if pg.src.reader is not None and len(pg.src.reader.pages) > 1 else "")
             cv.create_text(cx, y + T + P(40), text=sub, fill=C["mute"], font=(FONT, 7))
             if pg.stamps:
                 cv.create_text(x + P(10), y + P(10), text="도장", anchor="nw", fill="white", font=(FONT, 7, "bold"))

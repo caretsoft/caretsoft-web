@@ -30,7 +30,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretImage"
 APP_KO = "칼렛이미지"
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 ICON = "banners/caretimage_icon.png"
 HELP_URL = "https://caretsoft.co.kr/image"
 SPEC = ui.AppSpec(APP, VERSION, "사진 한 번에 줄이기·바꾸기", ICON, sendto=True,
@@ -929,7 +929,7 @@ class App:
         self.set_preview("before", src, f"{it['w']}×{it['h']}  ·  {E.human(it['size'])}")
         pct = (1 - n / it["size"]) * 100 if it["size"] else 0
         cut = self.v["cut"].get()
-        tail = f"  ({pct:.0f}% 줄어요)" if pct >= 1 else ("  (원본보다 커요)" if pct < -1 and not cut else "")
+        tail = cc.tr(f"  ({pct:.0f}% 줄어요)") if pct >= 1 else (cc.tr("  (원본보다 커요)") if pct < -1 and not cut else "")
         if cut and im.mode == "RGBA":  # 투명한 곳을 바둑판으로 보여 준다
             note = ""
             tile = 12
@@ -1058,7 +1058,7 @@ class App:
         self.refresh_list()
         if res:
             pct = (1 - after / before) * 100 if before else 0
-            msg = f"{len(res)}장 완료  ·  {E.human(before)} → {E.human(after)}" + (f"  ({pct:.0f}% 줄었어요)" if pct >= 1 else "")
+            msg = cc.tr(f"{len(res)}장 완료  ·  {E.human(before)} → {E.human(after)}") + (cc.tr(f"  ({pct:.0f}% 줄었어요)") if pct >= 1 else "")
             if self.cancel.is_set():
                 msg = cc.tr("멈췄어요. ") + msg
             self.summary.config(text=msg, fg=C["acc_h"])

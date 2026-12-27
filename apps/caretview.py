@@ -33,7 +33,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretView"
 APP_KO = "칼렛뷰"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 ICON = "banners/caretview_icon.png"
 HELP_URL = "https://caretsoft.co.kr/view"
 SPEC = ui.AppSpec(APP, VERSION, "사진 보기·간단 편집·인쇄", ICON, sendto=True,
@@ -752,7 +752,7 @@ class App:
             return
         im = self.cur_image()
         pct = self.z() * im.width / max(1, self.pic.orig_size[0]) * 100
-        self.status_r.config(text=f"{pct:.0f}%" + ("  ·  맞춤" if self.zoom is None else ""))
+        self.status_r.config(text=f"{pct:.0f}%" + (cc.tr("  ·  맞춤") if self.zoom is None else ""))
 
     def update_status(self):
         if self.mode == "browse":

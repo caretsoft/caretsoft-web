@@ -298,8 +298,8 @@ function page({ title, desc, url, body, image, type = "website", ld, robots, lan
     : `<nav><a href="${B}/">${t.programs}</a><a href="${B}/blog/">${t.blog}</a><a class="cta" href="${B}/#tools">${t.dl}</a></nav>`;
   const foot = lang === "ko" ? "" : `<footer>
 <img src="/brand/caretsoft_wordmark.svg" alt="caretsoft" height="24"><br>
-Caretbio Inc. · CEO Youngsam Kwon · Seoul, Korea · cs@caretbio.com · © 2026 caretsoft<br>
-<a href="/terms">Terms (Korean)</a> · <a href="/privacy"><b>Privacy (Korean)</b></a> · <a href="/licenses">Open-source licenses</a>
+${lang === "ja" ? "株式会社カレットバイオ · 代表 権永三 · 韓国ソウル" : "Caretbio Inc. · CEO Youngsam Kwon · Seoul, Korea"} · cs@caretbio.com · © 2026 caretsoft<br>
+<a href="${B}/terms">${lang === "ja" ? "利用規約" : "Terms of use"}</a> · <a href="${B}/privacy"><b>${lang === "ja" ? "プライバシーポリシー" : "Privacy policy"}</b></a> · <a href="${B}/licenses">${lang === "ja" ? "オープンソースライセンス" : "Open-source licenses"}</a>
 </footer>
 <script src="/hit.js" defer></script><script src="/share.js" defer></script><script src="/lang.js" defer></script>
 </body>
