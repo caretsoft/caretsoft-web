@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR코드·바코드·포장 라벨 만들기 — 와이파이 QR, 취급주의·유통기한 라벨 인쇄 | CaretQR(칼렛QR) · caretsoft 칼렛소프트</title>
+<meta name="description" content="주소·와이파이·연락처 QR코드, EAN-13·CODE128 바코드, 취급주의·이쪽 위로·냉장보관·유통기한·감사 카드 라벨을 만들어 A4 라벨지나 감열 프린터로 바로 인쇄합니다. 만료 없는 정적 QR, 무료, 설치 없음.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="caretsoft 칼렛소프트">
+<meta property="og:title" content="QR코드·바코드·포장 라벨, 1분이면 인쇄까지 | CaretQR">
+<meta property="og:description" content="와이파이 QR, 상품 바코드, 취급주의·유통기한 라벨을 라벨지 규격에 맞춰 바로 인쇄. 광고·만료 없음, 무료.">
+<meta property="og:image" content="https://caretsoft.co.kr/og_qr.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://caretsoft.co.kr/qr">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsoft_180.png">
+<link rel="canonical" href="https://caretsoft.co.kr/qr">
+<link rel="alternate" type="application/rss+xml" title="caretsoft" href="https://caretsoft.co.kr/rss.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#121417;--sub:#4a5059;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#343a40;--mint-d:#121417;--mint-l:#eceef0}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--mint-d);text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:900;font-size:19px}
+.eyebrow{margin-top:28px;font-size:15px;font-weight:800;color:var(--sub);display:flex;align-items:center;gap:8px}
+.eyebrow img{width:26px;height:26px}
+h1{font-size:38px;font-weight:900;letter-spacing:-1px;margin:6px 0 8px}
+.lead{color:var(--sub);font-size:17px;margin:0 0 22px;line-height:1.6}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}
+label,.lab{display:block;font-size:14px;font-weight:700;margin:0 0 8px}
+.f{position:relative}
+.f input,.f select{width:100%;font:inherit;font-size:17px;font-weight:700;padding:11px 40px 11px 12px;border:1.5px solid #d6d9d2;border-radius:10px;outline:none;background:#fff}
+.f select{padding-right:12px;font-size:15px}
+.f input:focus,.f select:focus{border-color:var(--mint)}
+.f em{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mute);font-size:13px;pointer-events:none}
+.row{margin-top:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{flex:1;border:0;background:none;font:inherit;font-size:14px;padding:9px 6px;border-radius:8px;cursor:pointer;color:var(--sub);white-space:nowrap}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.hint{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:var(--mint);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:12px 18px;border-radius:10px;cursor:pointer}
+.btn:hover{background:var(--mint-d)}.btn.g{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.g:hover{border-color:var(--mint)}
+.btn[disabled]{opacity:.45;cursor:default}
+.cta{margin-top:20px;background:linear-gradient(135deg,#0f3d30,#12b886);color:#fff;border-radius:16px;padding:22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.cta b{font-size:18px}.cta p{margin:4px 0 0;color:#d6f5ea;font-size:14px}
+.cta a{background:#fff;color:#0f3d30;font-weight:700;padding:12px 18px;border-radius:10px;white-space:nowrap}
+.faq{margin:48px 0}.faq h2{font-size:26px}
+.faq details{border-bottom:1px solid var(--line);padding:16px 2px}
+.faq summary{font-weight:700;cursor:pointer}.faq p{color:var(--sub);line-height:1.7;margin:10px 0 0}
+.howto{margin:40px 0 0}.howto h2{font-size:24px}.howto ol{color:var(--sub);line-height:1.9;padding-left:22px}
+.safe{display:inline-flex;align-items:center;gap:6px;background:var(--mint-l);color:var(--mint-d);font-weight:700;font-size:13px;border-radius:999px;padding:6px 12px}
+@media(max-width:860px){h1{font-size:30px}}
+
+.tabs{display:flex;gap:6px;margin:6px 0 18px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:#fff;font:inherit;font-weight:700;font-size:15px;padding:11px 18px;border-radius:12px;cursor:pointer;color:var(--sub)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pane{display:none}.pane.on{display:grid;grid-template-columns:400px 1fr;gap:22px;align-items:start}
+.f textarea{width:100%;font:inherit;font-size:15px;padding:11px 12px;border:1.5px solid #d6d9d2;border-radius:10px;outline:none;resize:vertical;min-height:80px}
+.f textarea:focus{border-color:var(--mint)}
+.f input[type=text],.f input[type=date],.f input[type=url],.f input[type=tel],.f input[type=email]{font-size:15px;font-weight:500;padding-right:12px}
+.f input[type=color]{width:100%;height:44px;padding:4px;border:1.5px solid #d6d9d2;border-radius:10px;background:#fff}
+.preview{display:flex;flex-direction:column;align-items:center;gap:16px}
+.preview .box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;width:100%;display:flex;justify-content:center;align-items:center;min-height:320px}
+.preview canvas{max-width:100%;height:auto}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.sub{font-size:13px;color:var(--mute);text-align:center}
+.err{color:#e03131;font-size:13px;margin-top:6px;min-height:18px}
+.tpls{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tpls button{border:1px solid var(--line);background:#fff;font:inherit;font-size:13px;padding:10px 4px;border-radius:10px;cursor:pointer;line-height:1.3}
+.tpls button b{display:block;font-size:20px}
+.tpls button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.08);position:relative;margin:0 auto}
+.sheet img{position:absolute;display:block}
+.sheet .used{position:absolute;background:repeating-linear-gradient(45deg,#f1f3f5,#f1f3f5 6px,#fff 6px,#fff 12px);border:1px dashed #ced4da;border-radius:4px}
+#printArea{display:none}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#121417;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}.toast.on{opacity:1}
+@media(max-width:900px){.pane.on{grid-template-columns:1fr}.tpls{grid-template-columns:repeat(4,1fr)}}
+@media print{
+ body{background:#fff}body>*:not(#printArea){display:none!important}
+ #printArea{display:block!important}
+ #printArea .pg{position:relative;overflow:hidden;page-break-after:always;break-after:page}
+ #printArea .pg:last-child{page-break-after:auto;break-after:auto}
+ #printArea img{position:absolute;display:block}
+}
+
+</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebApplication", "name": "CaretQR", "alternateName": "칼렛QR", "url": "https://caretsoft.co.kr/qr", "description": "QR코드·바코드·포장 라벨 생성과 인쇄 (웹)", "applicationCategory": "DesignApplication", "browserRequirements": "모든 최신 브라우저", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "publisher": {"@type": "Organization", "name": "caretsoft (㈜칼렛바이오)"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "만든 QR코드는 기간 제한이 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "없습니다. 주소나 글자를 QR 안에 그대로 담는 방식(정적 QR)이라 caretsoft를 거치지 않고, 만료되거나 광고가 끼지 않아요. 대신 담은 내용은 나중에 바꿀 수 없으니 주소가 바뀌면 다시 만들어 주세요."}}, {"@type": "Question", "name": "와이파이 QR은 어떻게 쓰나요?", "acceptedAnswer": {"@type": "Answer", "text": "와이파이 이름(SSID)과 비밀번호를 넣고 만든 QR을 매장·사무실에 붙여 두면, 손님이 휴대폰 카메라로 찍기만 해도 바로 연결됩니다. 비밀번호는 이 기기 안에서만 QR로 바뀌고 어디에도 저장되지 않아요."}}, {"@type": "Question", "name": "바코드는 어떤 종류를 만들 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "상품용 EAN-13(국내 880 바코드)·EAN-8·UPC-A, 물류용 ITF-14, 사내 관리용 CODE128·CODE39를 만들 수 있어요. 판매용 상품 바코드 번호는 대한상공회의소(GS1 Korea)에서 발급받은 번호를 넣어야 합니다."}}, {"@type": "Question", "name": "라벨지에 맞춰 인쇄할 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "A4 라벨지(21칸·14칸·8칸 등 많이 쓰는 규격)와 감열 라벨 프린터용 크기(100×150, 60×40, 50×30, 40×30mm)를 고를 수 있어요. 이미 몇 칸 쓴 라벨지는 '시작 칸'을 바꿔 남은 칸부터 인쇄하세요. 인쇄 창에서 배율은 '실제 크기(100%)'로 두어야 칸이 맞습니다."}}, {"@type": "Question", "name": "유통기한 라벨의 날짜는 어떻게 정해지나요?", "acceptedAnswer": {"@type": "Answer", "text": "제조일(또는 포장일)과 기간(일·개월)을 넣으면 유통기한(소비기한)을 자동으로 계산해 넣어요. 표시 문구와 기간은 식품 표시 기준에 맞게 직접 확인해 고쳐 주세요."}}, {"@type": "Question", "name": "만든 QR·라벨을 상업적으로 써도 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 만든 이미지와 인쇄물은 자유롭게 쓰셔도 됩니다. 'QR코드'는 덴소웨이브의 등록상표예요."}}]}
+</script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="/"><img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="40"></a>
+<a href="/" style="color:var(--sub);font-size:15px">← 프로그램 모음</a>
+</div></header>
+<main class="wrap">
+<div class="eyebrow"><img src="brand/caretqr.svg" alt="">CaretQR · 칼렛QR</div>
+<h1>QR코드·바코드·포장 라벨 만들기</h1>
+<p class="lead">주소·와이파이·연락처 QR, 상품·물류 바코드, <b>취급주의·유통기한·감사 카드 라벨</b>까지 만들어 A4 라벨지나 감열 라벨 프린터로 바로 인쇄하세요. 광고 없는 정적 QR이라 만료도 없어요.</p>
+<span class="safe">🔒 입력한 내용은 기기 안에서만 · 무료 · 설치 없음</span>
+<div class="tabs" id="tabs" style="margin-top:22px"><button data-t="qr" class="on">▦ QR코드</button><button data-t="bar">║ 바코드</button><button data-t="lab">🏷 포장 라벨</button></div>
+
+<div class="pane on" id="p_qr">
+<div class="card">
+<label>무엇을 담을까요?</label>
+<div class="seg" id="qtype"><button data-v="url" class="on">주소</button><button data-v="wifi">와이파이</button><button data-v="text">글자</button><button data-v="tel">전화</button><button data-v="vcard">연락처</button></div>
+<div id="q_url" class="row qf"><div class="f"><input id="qu" type="url" value="https://www.caretstore.co.kr" placeholder="https://"></div><div class="hint">스토어·리뷰 페이지·설문·메뉴판 주소를 넣으세요.</div></div>
+<div id="q_wifi" class="row qf" hidden><div class="two"><div><label>와이파이 이름</label><div class="f"><input id="qw_s" type="text" placeholder="Caret_WiFi"></div></div><div><label>비밀번호</label><div class="f"><input id="qw_p" type="text" placeholder="비밀번호"></div></div></div>
+<div class="row"><div class="seg" id="qw_t"><button data-v="WPA" class="on">WPA/WPA2</button><button data-v="WEP">WEP</button><button data-v="nopass">비밀번호 없음</button></div></div></div>
+<div id="q_text" class="row qf" hidden><div class="f"><textarea id="qt" placeholder="QR에 담을 글자 (예: 매장 안내, 일련번호)"></textarea></div></div>
+<div id="q_tel" class="row qf" hidden><div class="f"><input id="qp" type="tel" placeholder="02-1234-5678"></div></div>
+<div id="q_vcard" class="row qf" hidden><div class="two"><div><label>이름</label><div class="f"><input id="qv_n" type="text"></div></div><div><label>회사</label><div class="f"><input id="qv_o" type="text"></div></div></div>
+<div class="two row"><div><label>전화</label><div class="f"><input id="qv_t" type="tel"></div></div><div><label>이메일</label><div class="f"><input id="qv_e" type="email"></div></div></div>
+<div class="row"><label>웹사이트</label><div class="f"><input id="qv_u" type="url"></div></div></div>
+<div class="two row"><div><label>색</label><div class="f"><input id="qc" type="color" value="#111111"></div></div><div><label>오류 복원</label><div class="f"><select id="qe"><option value="L">낮음 (7%)</option><option value="M" selected>보통 (15%)</option><option value="Q">높음 (25%)</option><option value="H">최고 (30%)</option></select></div></div></div>
+<div class="row"><label>가운데 글자 (선택)</label><div class="f"><input id="qlab" type="text" maxlength="8" placeholder="예) 리뷰, MENU"></div><div class="hint">가운데에 짧은 글자를 넣으면 오류 복원이 자동으로 '최고'가 돼요.</div></div>
+<div class="err" id="qerr"></div>
+</div>
+<div class="preview"><div class="box"><canvas id="qcv" width="600" height="600"></canvas></div>
+<div class="acts"><button class="btn" id="q_png">PNG 저장</button><button class="btn g" id="q_svg">SVG 저장 (인쇄용)</button><button class="btn g" id="q_copy">이미지 복사</button><button class="btn g" id="q_lab">라벨로 인쇄 →</button></div>
+<div class="sub">휴대폰 카메라로 찍어 제대로 열리는지 꼭 확인한 뒤 인쇄하세요.</div></div>
+</div>
+
+<div class="pane" id="p_bar">
+<div class="card">
+<label>바코드 종류</label>
+<div class="f"><select id="bf"><option value="EAN13">EAN-13 · 상품 (880…)</option><option value="EAN8">EAN-8 · 작은 상품</option><option value="UPC">UPC-A · 미국 상품</option><option value="ITF14">ITF-14 · 물류 박스</option><option value="CODE128" selected>CODE128 · 사내 관리·송장</option><option value="CODE39">CODE39 · 자산·부품</option></select></div>
+<div class="row"><label>번호</label><div class="f"><input id="bv" type="text" value="CARET-2026-0001"></div><div class="hint" id="bhint"></div></div>
+<div class="two row"><div><label>막대 높이</label><div class="f"><input id="bh" type="number" value="90" min="30" max="300"><em>px</em></div></div><div><label>숫자 표시</label><div class="f"><select id="bt"><option value="1">보이기</option><option value="0">숨기기</option></select></div></div></div>
+<div class="err" id="berr"></div>
+</div>
+<div class="preview"><div class="box"><canvas id="bcv"></canvas></div>
+<div class="acts"><button class="btn" id="b_png">PNG 저장</button><button class="btn g" id="b_svg">SVG 저장</button><button class="btn g" id="b_copy">이미지 복사</button><button class="btn g" id="b_lab">라벨로 인쇄 →</button></div>
+<div class="sub">판매용 상품 바코드는 GS1 Korea에서 발급받은 번호를 쓰세요.</div></div>
+</div>
+
+<div class="pane" id="p_lab">
+<div class="card">
+<label>라벨 종류</label>
+<div class="tpls" id="tpls">
+<button data-v="fragile" class="on"><b>🍷</b>취급주의</button><button data-v="up"><b>⇈</b>이쪽 위로</button><button data-v="dry"><b>☂</b>물기주의</button><button data-v="cold"><b>❄</b>냉장·냉동</button>
+<button data-v="date"><b>📅</b>유통기한</button><button data-v="thanks"><b>💌</b>감사 카드</button><button data-v="code"><b>▦</b>QR·바코드</button><button data-v="free"><b>✎</b>자유 문구</button></div>
+<div id="lf" class="row"></div>
+<div class="row"><label>라벨 크기</label><div class="f"><select id="lsz">
+<option value="a4-21">A4 라벨지 21칸 · 63.5×38.1mm</option><option value="a4-14">A4 라벨지 14칸 · 99.1×38.1mm</option><option value="a4-8">A4 라벨지 8칸 · 99.1×67.7mm</option><option value="a4-4">A4 라벨지 4칸 · 99.1×139mm</option>
+<option value="t-100x150">감열 라벨 100×150mm (송장 크기)</option><option value="t-60x40">감열 라벨 60×40mm</option><option value="t-50x30">감열 라벨 50×30mm</option><option value="t-40x30">감열 라벨 40×30mm</option></select></div></div>
+<div class="two row"><div><label>인쇄 장수</label><div class="f"><input id="lcnt" type="number" min="1" max="500" value="21"><em>장</em></div></div><div id="lstartw"><label>시작 칸</label><div class="f"><input id="lstart" type="number" min="1" value="1"><em>칸</em></div></div></div>
+<div class="row"><label>라벨 색</label><div class="seg" id="lcol"><button data-v="red" class="on">빨강</button><button data-v="black">검정</button><button data-v="blue">파랑</button><button data-v="green">초록</button></div><div class="hint">감열 프린터는 검정으로 고르세요.</div></div>
+</div>
+<div>
+<div class="preview"><div class="box" id="lsheet" style="padding:18px"></div>
+<div class="acts"><button class="btn" id="l_print">🖨 인쇄하기</button><button class="btn g" id="l_pdf">PDF 저장</button><button class="btn g" id="l_png">라벨 1장 PNG</button></div>
+<div class="sub">인쇄 창에서 배율은 <b>실제 크기(100%)</b>, 여백은 <b>없음</b>으로 두세요.</div></div>
+<div class="aff" data-slot="qr" data-title="라벨 인쇄에 쓰면 좋은 도구"></div>
+<div class="cta"><div><b>라벨 붙일 박스·테이프도 함께</b><p>칼렛스토어에서 택배박스·종이 테이프·완충재를 소량부터 받아 보세요. 인쇄 테이프 제작도 됩니다.</p></div>
+<a href="https://www.caretstore.co.kr/?utm_source=caretsoft&utm_medium=tool&utm_campaign=caretqr" target="_blank" rel="noopener">칼렛스토어 보기 →</a></div>
+
+</div>
+</div>
+<section class="howto"><h2>이렇게 써 보세요</h2><ol>
+<li><b>QR코드</b>: 스토어·리뷰 주소나 와이파이 정보를 넣고 PNG(화면용)나 SVG(인쇄용)로 저장하세요.</li>
+<li><b>바코드</b>: 상품용 EAN-13이나 관리용 CODE128을 골라 번호를 넣으면 바로 만들어져요.</li>
+<li><b>포장 라벨</b>: 취급주의·유통기한·감사 카드 중 하나를 고르고 라벨지 규격을 맞춘 뒤 '인쇄하기'를 누르면 끝.</li>
+<li>만든 QR·바코드는 '라벨로 인쇄 →'를 눌러 라벨지에 여러 장 바로 찍을 수 있어요.</li>
+</ol></section>
+<section class="faq">
+<h2>자주 묻는 질문</h2>
+<details><summary>만든 QR코드는 기간 제한이 있나요?</summary><p>없습니다. 주소나 글자를 QR 안에 그대로 담는 방식(정적 QR)이라 caretsoft를 거치지 않고, 만료되거나 광고가 끼지 않아요. 대신 담은 내용은 나중에 바꿀 수 없으니 주소가 바뀌면 다시 만들어 주세요.</p></details>
+<details><summary>와이파이 QR은 어떻게 쓰나요?</summary><p>와이파이 이름(SSID)과 비밀번호를 넣고 만든 QR을 매장·사무실에 붙여 두면, 손님이 휴대폰 카메라로 찍기만 해도 바로 연결됩니다. 비밀번호는 이 기기 안에서만 QR로 바뀌고 어디에도 저장되지 않아요.</p></details>
+<details><summary>바코드는 어떤 종류를 만들 수 있나요?</summary><p>상품용 EAN-13(국내 880 바코드)·EAN-8·UPC-A, 물류용 ITF-14, 사내 관리용 CODE128·CODE39를 만들 수 있어요. 판매용 상품 바코드 번호는 대한상공회의소(GS1 Korea)에서 발급받은 번호를 넣어야 합니다.</p></details>
+<details><summary>라벨지에 맞춰 인쇄할 수 있나요?</summary><p>A4 라벨지(21칸·14칸·8칸 등 많이 쓰는 규격)와 감열 라벨 프린터용 크기(100×150, 60×40, 50×30, 40×30mm)를 고를 수 있어요. 이미 몇 칸 쓴 라벨지는 '시작 칸'을 바꿔 남은 칸부터 인쇄하세요. 인쇄 창에서 배율은 '실제 크기(100%)'로 두어야 칸이 맞습니다.</p></details>
+<details><summary>유통기한 라벨의 날짜는 어떻게 정해지나요?</summary><p>제조일(또는 포장일)과 기간(일·개월)을 넣으면 유통기한(소비기한)을 자동으로 계산해 넣어요. 표시 문구와 기간은 식품 표시 기준에 맞게 직접 확인해 고쳐 주세요.</p></details>
+<details><summary>만든 QR·라벨을 상업적으로 써도 되나요?</summary><p>네. 만든 이미지와 인쇄물은 자유롭게 쓰셔도 됩니다. 'QR코드'는 덴소웨이브의 등록상표예요.</p></details>
+</section>
+<div id="printArea"></div></main>
+<footer style="border-top:1px solid #e3e5e0;color:#6b7079;font-size:13px;line-height:1.8;padding:26px 20px;text-align:center;margin-top:40px">
+㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com · © 2026 caretsoft<br>
+<a href="terms" style="color:#3f454e">이용약관</a> · <a href="privacy" style="color:#3f454e"><b>개인정보처리방침</b></a> · <a href="licenses" style="color:#3f454e">오픈소스 라이선스</a>
+</footer>
+<div class="toast" id="toast"></div>
+<script src="/vendor/barcode/qrcode.js"></script>
+<script src="/vendor/barcode/qrcode_UTF8.js"></script>
+<script src="/vendor/barcode/JsBarcode.all.min.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+function ev(e){try{navigator.sendBeacon&&navigator.sendBeacon('/api/hit',JSON.stringify({p:'/qr/'+e,q:'',r:''}));}catch(x){}}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2000);}
+function seg(id,cb){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v);});}
+const segv=id=>$(id).querySelector('.on').dataset.v;
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
+async function copyCanvas(c){c.toBlob(async b=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);toast('이미지를 복사했어요');}catch(e){toast('이 브라우저는 이미지 복사를 지원하지 않아요');}},'image/png');}
+// ── 탭
+let tab='qr';
+function setTab(t){tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['qr','bar','lab'].forEach(k=>$('p_'+k).classList.toggle('on',k===t));if(t==='lab')renderSheet();history.replaceState(null,'',t==='qr'?location.pathname:'#'+t);}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{setTab(b.dataset.t);ev('tab_'+b.dataset.t);});
+// ── QR
+let qtype='url';
+seg('qtype',v=>{qtype=v;document.querySelectorAll('.qf').forEach(x=>x.hidden=x.id!=='q_'+v);drawQR();});
+seg('qw_t',()=>drawQR());
+const esc=s=>String(s||'').replace(/([\\;,:"])/g,'\\$1');
+function qrText(){
+ if(qtype==='url'){let u=$('qu').value.trim();if(u&&!/^[a-z][a-z0-9+.-]*:/i.test(u))u='https://'+u;return u;}
+ if(qtype==='wifi'){const s=$('qw_s').value.trim();if(!s)return '';const t=segv('qw_t');return 'WIFI:T:'+t+';S:'+esc(s)+';'+(t==='nopass'?'':'P:'+esc($('qw_p').value)+';')+';';}
+ if(qtype==='text')return $('qt').value;
+ if(qtype==='tel'){const p=$('qp').value.replace(/[^\d+]/g,'');return p?'tel:'+p:'';}
+ const n=$('qv_n').value.trim();if(!n&&!$('qv_t').value)return '';
+ return ['BEGIN:VCARD','VERSION:3.0','FN:'+n,'N:'+n+';;;;',$('qv_o').value&&'ORG:'+$('qv_o').value,$('qv_t').value&&'TEL;TYPE=CELL:'+$('qv_t').value,$('qv_e').value&&'EMAIL:'+$('qv_e').value,$('qv_u').value&&'URL:'+$('qv_u').value,'END:VCARD'].filter(Boolean).join('\n');
+}
+function makeQR(text,ecl){qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const q=qrcode(0,ecl);q.addData(text,'Byte');q.make();return q;}
+function paintQR(g,q,x,y,size,color,quiet){const n=q.getModuleCount(),m=size/(n+quiet*2);g.fillStyle='#fff';g.fillRect(x,y,size,size);g.fillStyle=color;
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))g.fillRect(x+(c+quiet)*m,y+(r+quiet)*m,Math.ceil(m),Math.ceil(m));}
+let lastQ=null;
+function drawQR(){
+ const t=qrText(),c=$('qcv'),g=c.getContext('2d');$('qerr').textContent='';
+ if(!t){g.fillStyle='#f6f7f5';g.fillRect(0,0,c.width,c.height);g.fillStyle='#868e96';g.font='500 22px "Noto Sans KR",sans-serif';g.textAlign='center';g.fillText('내용을 넣으면 QR이 만들어져요',300,300);g.textAlign='left';lastQ=null;return;}
+ const lab=$('qlab').value.trim();const ecl=lab?'H':$('qe').value;
+ try{lastQ={q:makeQR(t,ecl),lab,color:$('qc').value,text:t};}catch(e){$('qerr').textContent='내용이 너무 길어요. 줄여 주세요.';lastQ=null;return;}
+ renderQRTo(c,600);
+}
+function renderQRTo(c,size){const g=c.getContext('2d');c.width=c.height=size;paintQR(g,lastQ.q,0,0,size,lastQ.color,4);
+ if(lastQ.lab){const n=lastQ.q.getModuleCount(),m=size/(n+8);const bw=Math.min(size*.34,m*n*.3),bh=bw*.44;g.fillStyle='#fff';const x=(size-bw)/2,y=(size-bh)/2;g.beginPath();g.roundRect?g.roundRect(x,y,bw,bh,bh*.2):g.rect(x,y,bw,bh);g.fill();
+  g.fillStyle=lastQ.color;g.textAlign='center';g.textBaseline='middle';let fs=bh*.6;g.font='800 '+fs+'px "Noto Sans KR",sans-serif';while(g.measureText(lastQ.lab).width>bw*.86&&fs>8){fs-=1;g.font='800 '+fs+'px "Noto Sans KR",sans-serif';}g.fillText(lastQ.lab,size/2,size/2+fs*.04);g.textAlign='left';g.textBaseline='alphabetic';}}
+function qrSVG(){const q=lastQ.q,n=q.getModuleCount(),N=n+8;let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+='M'+(c+4)+' '+(r+4)+'h1v1h-1z';
+ let lab='';if(lastQ.lab){const bw=n*.3,bh=bw*.44;lab='<rect x="'+((N-bw)/2)+'" y="'+((N-bh)/2)+'" width="'+bw+'" height="'+bh+'" rx="'+(bh*.2)+'" fill="#fff"/><text x="'+N/2+'" y="'+N/2+'" font-family="Noto Sans KR,sans-serif" font-weight="800" font-size="'+(bh*.55)+'" text-anchor="middle" dominant-baseline="central" fill="'+lastQ.color+'">'+lastQ.lab.replace(/[<&>]/g,'')+'</text>';}
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+N+' '+N+'" width="1000" height="1000" shape-rendering="crispEdges"><rect width="'+N+'" height="'+N+'" fill="#fff"/><path d="'+d+'" fill="'+lastQ.color+'"/>'+lab+'</svg>';}
+document.querySelectorAll('#p_qr input,#p_qr textarea,#p_qr select').forEach(el=>el.addEventListener('input',drawQR));
+let qUsed=false;$('p_qr').addEventListener('input',()=>{if(!qUsed){qUsed=true;ev('qr_make');}});
+$('q_png').onclick=()=>{if(!lastQ)return toast('내용을 먼저 넣어 주세요');const c=document.createElement('canvas');renderQRTo(c,1200);c.toBlob(b=>download(b,'QR_'+qtype+'.png'));ev('qr_png_'+qtype);};
+$('q_svg').onclick=()=>{if(!lastQ)return toast('내용을 먼저 넣어 주세요');download(new Blob([qrSVG()],{type:'image/svg+xml'}),'QR_'+qtype+'.svg');ev('qr_svg');};
+$('q_copy').onclick=()=>{if(!lastQ)return;const c=document.createElement('canvas');renderQRTo(c,800);copyCanvas(c);ev('qr_copy');};
+$('q_lab').onclick=()=>{if(!lastQ)return toast('내용을 먼저 넣어 주세요');LF.code_kind='qr';setTpl('code');setTab('lab');ev('qr_to_label');};
+// ── 바코드
+const BHINT={EAN13:'숫자 12자리(검증 숫자는 자동) 또는 13자리',EAN8:'숫자 7자리 또는 8자리',UPC:'숫자 11자리 또는 12자리',ITF14:'숫자 13자리 또는 14자리',CODE128:'영문·숫자·기호 (한글 제외)',CODE39:'영문 대문자·숫자·- . $ / + % 공백'};
+function barTo(c,val,fmt,h,show,opt){JsBarcode(c,val,Object.assign({format:fmt,height:h,displayValue:show,font:'Noto Sans KR, sans-serif',fontSize:Math.max(14,h*.2),margin:14,width:2.2,background:'#ffffff',lineColor:'#000'},opt||{}));}
+let barOK=false;
+function drawBar(){const f=$('bf').value,v=$('bv').value.trim();$('bhint').textContent=BHINT[f];$('berr').textContent='';barOK=false;
+ if(!v){$('bcv').width=1;return;}try{barTo($('bcv'),v,f,+$('bh').value||90,$('bt').value==='1');barOK=true;}catch(e){$('berr').textContent='이 종류에 맞지 않는 번호예요. '+BHINT[f];}}
+$('bf').onchange=()=>{const f=$('bf').value,v=$('bv').value;const ex={EAN13:'880123456789',EAN8:'1234567',UPC:'01234567890',ITF14:'1880123456789',CODE128:'CARET-2026-0001',CODE39:'CARET-0001'};if(f!=='CODE128'&&f!=='CODE39'&&!/^\d+$/.test(v))$('bv').value=ex[f];if((f==='CODE128'||f==='CODE39')&&/^\d+$/.test(v)&&v.length<6)$('bv').value=ex[f];drawBar();};
+['bv','bh','bt'].forEach(k=>$(k).addEventListener('input',drawBar));
+$('b_png').onclick=()=>{if(!barOK)return;const c=document.createElement('canvas');barTo(c,$('bv').value.trim(),$('bf').value,(+$('bh').value||90)*2,$('bt').value==='1',{width:4.4,fontSize:Math.max(28,(+$('bh').value||90)*.4),margin:28});c.toBlob(b=>download(b,'barcode_'+$('bf').value+'.png'));ev('bar_png');};
+$('b_svg').onclick=()=>{if(!barOK)return;const s=document.createElementNS('http://www.w3.org/2000/svg','svg');barTo(s,$('bv').value.trim(),$('bf').value,+$('bh').value||90,$('bt').value==='1');download(new Blob([new XMLSerializer().serializeToString(s)],{type:'image/svg+xml'}),'barcode_'+$('bf').value+'.svg');ev('bar_svg');};
+$('b_copy').onclick=()=>{if(barOK){copyCanvas($('bcv'));ev('bar_copy');}};
+$('b_lab').onclick=()=>{if(!barOK)return;LF.code_kind='bar';setTpl('code');setTab('lab');ev('bar_to_label');};
+// ── 라벨
+const COL={red:'#d6336c',black:'#111',blue:'#1c7ed6',green:'#2b8a3e'};
+const SIZES={'a4-21':{w:63.5,h:38.1,cols:3,rows:7,top:15.1,left:7.2,gx:2.5,gy:0},'a4-14':{w:99.1,h:38.1,cols:2,rows:7,top:15.1,left:4.65,gx:2.5,gy:0},'a4-8':{w:99.1,h:67.7,cols:2,rows:4,top:13.1,left:4.65,gx:2.5,gy:0},'a4-4':{w:99.1,h:139,cols:2,rows:2,top:9.5,left:4.65,gx:2.5,gy:0},
+ 't-100x150':{w:100,h:150},'t-60x40':{w:60,h:40},'t-50x30':{w:50,h:30},'t-40x30':{w:40,h:30}};
+let tpl='fragile';
+const LF={fragile_t:'취급주의',fragile_s:'FRAGILE · 깨지기 쉬워요',up_t:'이쪽 위로',up_s:'THIS SIDE UP',dry_t:'물기주의',dry_s:'KEEP DRY · 젖지 않게 보관해 주세요',cold_kind:'냉장',cold_s:'받으시면 바로 냉장 보관해 주세요',
+ date_name:'수제 그래놀라 300g',date_made:'',date_days:'90',date_unit:'d',date_keep:'직사광선을 피해 서늘한 곳에 보관',date_maker:'칼렛상회 · 02-000-0000',
+ thanks_t:'구매해 주셔서 감사합니다',thanks_s:'리뷰를 남겨 주시면 큰 힘이 돼요',thanks_url:'',code_kind:'qr',code_cap:'',free_t:'반품 상품',free_s:'박스째로 보내 주세요'};
+const FIELDS={
+ fragile:[['fragile_t','큰 글자'],['fragile_s','작은 글자']],up:[['up_t','큰 글자'],['up_s','작은 글자']],dry:[['dry_t','큰 글자'],['dry_s','작은 글자']],
+ cold:[['cold_kind','보관','sel',['냉장','냉동','실온']],['cold_s','안내 문구']],
+ date:[['date_name','제품명'],['date_made','제조일(포장일)','date'],['date_days','기간','num'],['date_unit','단위','sel',[['d','일까지'],['m','개월까지']]],['date_keep','보관 방법'],['date_maker','업체·연락처']],
+ thanks:[['thanks_t','큰 글자'],['thanks_s','작은 글자'],['thanks_url','QR 주소 (리뷰·스토어, 선택)']],
+ code:[['code_kind','넣을 것','sel',[['qr','QR코드 탭에서 만든 QR'],['bar','바코드 탭에서 만든 바코드']]],['code_cap','아래 글자 (선택)']],
+ free:[['free_t','큰 글자'],['free_s','작은 글자']]};
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+LF.date_made=today();
+function fmtD(d){return d.getFullYear()+'. '+String(d.getMonth()+1).padStart(2,'0')+'. '+String(d.getDate()).padStart(2,'0')+'.';}
+function expiry(){const m=new Date(LF.date_made+'T00:00:00');if(isNaN(m))return null;const n=parseInt(LF.date_days)||0;const e=new Date(m);if(LF.date_unit==='m'){e.setMonth(e.getMonth()+n);}else e.setDate(e.getDate()+n);return [m,e];}
+function buildFields(){const box=$('lf');box.innerHTML='';FIELDS[tpl].forEach(([k,lab,type,opts])=>{const w=document.createElement('div');w.className='row';w.style.marginTop='10px';
+ let inp;if(type==='sel'){inp=document.createElement('select');(opts||[]).forEach(o=>{const op=document.createElement('option');if(Array.isArray(o)){op.value=o[0];op.textContent=o[1];}else{op.value=op.textContent=o;}inp.appendChild(op);});}
+ else{inp=document.createElement('input');inp.type=type==='date'?'date':type==='num'?'number':'text';if(type!=='date'&&type!=='num')inp.maxLength=60;}
+ inp.value=LF[k];inp.oninput=()=>{LF[k]=inp.value;renderSheet();};w.innerHTML='<label>'+lab+'</label>';const f=document.createElement('div');f.className='f';f.appendChild(inp);w.appendChild(f);box.appendChild(w);});}
+function setTpl(v){tpl=v;document.querySelectorAll('#tpls button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));buildFields();renderSheet();}
+document.querySelectorAll('#tpls button').forEach(b=>b.onclick=()=>{setTpl(b.dataset.v);ev('label_'+b.dataset.v);});
+seg('lcol',()=>renderSheet());
+$('lsz').onchange=()=>{const s=SIZES[$('lsz').value];$('lstartw').style.visibility=s.cols?'visible':'hidden';if(s.cols)$('lcnt').value=s.cols*s.rows;else $('lcnt').value=1;renderSheet();};
+['lcnt','lstart'].forEach(k=>$(k).addEventListener('input',renderSheet));
+// 글자를 상자에 맞춰 줄이기
+function fitText(g,t,maxW,fs,weight){g.font=weight+' '+fs+'px "Noto Sans KR",sans-serif';while(g.measureText(t).width>maxW&&fs>4){fs*=.94;g.font=weight+' '+fs+'px "Noto Sans KR",sans-serif';}return fs;}
+// 줄바꿈: 최대 줄 수 안에 들어가도록 글자 크기를 줄여 가며 나눈다
+function wrap(g,t,maxW,fs,weight,maxLines){t=String(t||'');for(let n=0;n<60;n++){g.font=weight+' '+fs+'px "Noto Sans KR",sans-serif';const words=t.split(/(\s+)/);const lines=[];let cur='';
+ for(const w of words){const test=cur+w;if(g.measureText(test).width<=maxW||!cur.trim()){cur=test;}else{lines.push(cur.trim());cur=w.trimStart();}}if(cur.trim())lines.push(cur.trim());
+ if(lines.length<=maxLines&&lines.every(l=>g.measureText(l).width<=maxW))return {lines,fs};fs*=.93;}return {lines:[t],fs};}
+function icon(g,k,x,y,s,c){g.save();g.strokeStyle=c;g.fillStyle=c;g.lineWidth=s*.08;g.lineCap='round';g.lineJoin='round';g.translate(x,y);
+ if(k==='fragile'){g.beginPath();g.moveTo(s*.2,s*.05);g.lineTo(s*.8,s*.05);g.quadraticCurveTo(s*.82,s*.5,s*.5,s*.55);g.quadraticCurveTo(s*.18,s*.5,s*.2,s*.05);g.closePath();g.stroke();g.beginPath();g.moveTo(s*.5,s*.55);g.lineTo(s*.5,s*.9);g.moveTo(s*.3,s*.92);g.lineTo(s*.7,s*.92);g.stroke();g.beginPath();g.moveTo(s*.45,s*.12);g.lineTo(s*.55,s*.25);g.lineTo(s*.44,s*.33);g.lineTo(s*.54,s*.45);g.stroke();}
+ else if(k==='up'){[s*.28,s*.72].forEach(cx=>{g.beginPath();g.moveTo(cx,s*.92);g.lineTo(cx,s*.18);g.stroke();g.beginPath();g.moveTo(cx-s*.17,s*.3);g.lineTo(cx,s*.08);g.lineTo(cx+s*.17,s*.3);g.closePath();g.fill();});g.beginPath();g.moveTo(s*.05,s*.97);g.lineTo(s*.95,s*.97);g.stroke();}
+ else if(k==='dry'){g.beginPath();g.arc(s*.5,s*.48,s*.42,Math.PI,0);g.closePath();g.fill();g.beginPath();g.moveTo(s*.5,s*.48);g.lineTo(s*.5,s*.85);g.arc(s*.4,s*.85,s*.1,0,Math.PI);g.stroke();[[.15,.12],[.85,.15],[.1,.7],[.9,.72]].forEach(([a,b])=>{g.beginPath();g.moveTo(s*a,s*b);g.lineTo(s*a-s*.04,s*b+s*.1);g.stroke();});}
+ else if(k==='cold'){for(let i=0;i<3;i++){g.save();g.translate(s*.5,s*.5);g.rotate(i*Math.PI/3);g.beginPath();g.moveTo(0,-s*.45);g.lineTo(0,s*.45);[-.3,.3].forEach(t=>{g.moveTo(0,s*t);g.lineTo(-s*.12,s*(t+(t<0?-.12:.12)));g.moveTo(0,s*t);g.lineTo(s*.12,s*(t+(t<0?-.12:.12)));});g.stroke();g.restore();}}
+ g.restore();}
+function drawLabel(c,Wmm,Hmm,ppm){
+ c.width=Math.round(Wmm*ppm);c.height=Math.round(Hmm*ppm);const g=c.getContext('2d'),W=c.width,H=c.height,col=COL[segv('lcol')],pad=Math.min(W,H)*.07;
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);
+ const border=()=>{g.strokeStyle=col;g.lineWidth=Math.min(W,H)*.035;const b=g.lineWidth/2+pad*.35;g.strokeRect(b,b,W-b*2,H-b*2);};
+ const banner=(k,big,small)=>{border();const tall=H>W*1.15;g.fillStyle=col;
+  if(tall){const is=Math.min(W*.5,H*.3);const w=W-pad*3;const B=wrap(g,big,w,H*.12,'900',2),S=small?wrap(g,small,w,H*.045,'600',3):{lines:[],fs:0};
+   const tot=is+H*.04+B.lines.length*B.fs*1.18+(S.lines.length?H*.02+S.lines.length*S.fs*1.35:0);let y=(H-tot)/2;
+   icon(g,k,(W-is)/2,y,is,col);y+=is+H*.04;g.textAlign='center';g.textBaseline='top';
+   g.font='900 '+B.fs+'px "Noto Sans KR",sans-serif';g.fillStyle=col;B.lines.forEach(l=>{g.fillText(l,W/2,y);y+=B.fs*1.18;});
+   y+=H*.02;g.font='600 '+S.fs+'px "Noto Sans KR",sans-serif';g.fillStyle='#333';S.lines.forEach(l=>{g.fillText(l,W/2,y);y+=S.fs*1.35;});}
+  else{const is=Math.min(H*.6,W*.3);const ix=pad*1.7,tx=ix+is+pad*1.1,tw=W-tx-pad*1.6;icon(g,k,ix,(H-is)/2,is,col);
+   const B=wrap(g,big,tw,H*.3,'900',1),S=small?wrap(g,small,tw,H*.1,'600',2):{lines:[],fs:0};
+   const tot=B.fs*1.1+(S.lines.length?H*.03+S.lines.length*S.fs*1.3:0);let y=(H-tot)/2;g.textAlign='left';g.textBaseline='top';
+   g.font='900 '+B.fs+'px "Noto Sans KR",sans-serif';g.fillStyle=col;g.fillText(B.lines[0]||'',tx,y);y+=B.fs*1.1+H*.03;
+   g.font='600 '+S.fs+'px "Noto Sans KR",sans-serif';g.fillStyle='#333';S.lines.forEach(l=>{g.fillText(l,tx,y);y+=S.fs*1.3;});}
+  g.textAlign='left';g.textBaseline='alphabetic';};
+ if(tpl==='fragile')banner('fragile',LF.fragile_t,LF.fragile_s);
+ else if(tpl==='up')banner('up',LF.up_t,LF.up_s);
+ else if(tpl==='dry')banner('dry',LF.dry_t,LF.dry_s);
+ else if(tpl==='cold')banner('cold',LF.cold_kind+' 보관',LF.cold_s);
+ else if(tpl==='free'){border();g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;const fs=fitText(g,LF.free_t,W-pad*4,H*.32,'900');g.fillText(LF.free_t,W/2,LF.free_s?H*.42:H/2);if(LF.free_s){fitText(g,LF.free_s,W-pad*4,H*.11,'600');g.fillStyle='#333';g.fillText(LF.free_s,W/2,H*.42+fs*.8);}g.textAlign='left';}
+ else if(tpl==='date'){const ex=expiry();const rows=[['제품명',LF.date_name],['제조일',ex?fmtD(ex[0]):''],['소비기한',ex?fmtD(ex[1])+' 까지':''],['보관방법',LF.date_keep],['제조·판매',LF.date_maker]].filter(r=>r[1]);
+  const lh=(H-pad*2)/rows.length;g.strokeStyle='#222';g.lineWidth=Math.max(1,H*.006);g.strokeRect(pad,pad,W-pad*2,H-pad*2);const kw=(W-pad*2)*.27;
+  rows.forEach((r,i)=>{const y=pad+lh*i;if(i){g.beginPath();g.moveTo(pad,y);g.lineTo(W-pad,y);g.stroke();}g.fillStyle=i===2?col+'22':'#f1f3f5';g.fillRect(pad+g.lineWidth/2,y+g.lineWidth/2,kw-g.lineWidth,lh-g.lineWidth);
+   g.textBaseline='middle';g.fillStyle='#222';fitText(g,r[0],kw*.86,lh*.42,'700');g.fillText(r[0],pad+kw*.07,y+lh/2);g.fillStyle=i===2?col:'#111';fitText(g,r[1],W-pad*2-kw*1.08,lh*(i===2?.5:.42),i===2||i===0?'800':'500');g.fillText(r[1],pad+kw*1.04,y+lh/2);});
+  g.beginPath();g.moveTo(pad+kw,pad);g.lineTo(pad+kw,H-pad);g.stroke();g.textBaseline='alphabetic';}
+ else if(tpl==='thanks'){g.fillStyle=col;g.fillRect(0,0,W,H*.06);g.fillRect(0,H*.94,W,H*.06);let q=null;if(LF.thanks_url.trim()){try{let u=LF.thanks_url.trim();if(!/^[a-z]+:/i.test(u))u='https://'+u;q=makeQR(u,'M');}catch(e){}}
+  const tall=H>W*1.15;let qs=0,tx,tw,al;
+  if(q&&!tall){qs=Math.min(H*.66,W*.4);paintQR(g,q,W-pad*1.2-qs,(H-qs)/2,qs,'#111',2);tw=W-qs-pad*3.4;tx=pad*1.5;al='left';}else{tw=W-pad*3;tx=W/2;al='center';}
+  const B=wrap(g,LF.thanks_t,tw,H*(tall?.075:.15),'800',2),S=LF.thanks_s?wrap(g,LF.thanks_s,tw,H*(tall?.045:.085),'500',2):{lines:[],fs:0};
+  if(q&&tall)qs=Math.min(W*.62,H*.48);
+  const tot=B.lines.length*B.fs*1.2+(S.lines.length?H*.025+S.lines.length*S.fs*1.3:0)+(q&&tall?qs+H*.05:0);let y=(H-tot)/2;
+  g.textAlign=al;g.textBaseline='top';g.font='800 '+B.fs+'px "Noto Sans KR",sans-serif';g.fillStyle='#111';B.lines.forEach(l=>{g.fillText(l,tx,y);y+=B.fs*1.2;});
+  y+=H*.025;g.font='500 '+S.fs+'px "Noto Sans KR",sans-serif';g.fillStyle='#555';S.lines.forEach(l=>{g.fillText(l,tx,y);y+=S.fs*1.3;});
+  if(q&&tall)paintQR(g,q,(W-qs)/2,y+H*.04,qs,'#111',2);
+  g.textAlign='left';g.textBaseline='alphabetic';}
+ else if(tpl==='code'){const cap=LF.code_cap.trim();const ch=cap?H*.18:0;
+  if(LF.code_kind==='bar'&&barOK){const b=document.createElement('canvas');barTo(b,$('bv').value.trim(),$('bf').value,200,$('bt').value==='1',{width:4,fontSize:40,margin:10});const r=Math.min((W-pad*2)/b.width,(H-pad*2-ch)/b.height);g.drawImage(b,(W-b.width*r)/2,pad+(H-pad*2-ch-b.height*r)/2,b.width*r,b.height*r);}
+  else if(lastQ){const qs=Math.min(W-pad*2,H-pad*2-ch);paintQR(g,lastQ.q,(W-qs)/2,pad,qs,lastQ.color,2);}
+  else{g.fillStyle='#adb5bd';g.textAlign='center';g.textBaseline='middle';fitText(g,'QR·바코드 탭에서 먼저 만들어 주세요',W-pad*2,H*.09,'600');g.fillText('QR·바코드 탭에서 먼저 만들어 주세요',W/2,H/2);}
+  if(cap){g.fillStyle='#111';g.textAlign='center';g.textBaseline='middle';fitText(g,cap,W-pad*2,ch*.62,'700');g.fillText(cap,W/2,H-pad-ch/2);}g.textAlign='left';g.textBaseline='alphabetic';}
+ return c;
+}
+function curSize(){return SIZES[$('lsz').value];}
+let sheetURL=null;
+function renderSheet(){
+ const s=curSize(),box=$('lsheet');const c=drawLabel(document.createElement('canvas'),s.w,s.h,8);const url=c.toDataURL('image/png');
+ box.innerHTML='';
+ if(s.cols){const pw=Math.min(box.clientWidth-36||520,520),k=pw/210;const sh=document.createElement('div');sh.className='sheet';sh.style.width=pw+'px';sh.style.height=297*k+'px';
+  const start=Math.max(1,Math.min(s.cols*s.rows,parseInt($('lstart').value)||1)),cnt=Math.max(1,parseInt($('lcnt').value)||1);
+  for(let i=0;i<s.cols*s.rows;i++){const r=Math.floor(i/s.cols),cc=i%s.cols,x=(s.left+cc*(s.w+s.gx))*k,y=(s.top+r*(s.h+s.gy))*k;
+   if(i<start-1){const u=document.createElement('div');u.className='used';Object.assign(u.style,{left:x+'px',top:y+'px',width:s.w*k+'px',height:s.h*k+'px'});sh.appendChild(u);}
+   else if(i<start-1+cnt){const im=new Image();im.src=url;Object.assign(im.style,{left:x+'px',top:y+'px',width:s.w*k+'px',height:s.h*k+'px',outline:'1px dashed #dee2e6'});sh.appendChild(im);}}
+  box.appendChild(sh);const n=Math.ceil((start-1+cnt)/(s.cols*s.rows));if(n>1){const p=document.createElement('div');p.className='sub';p.style.marginTop='10px';p.textContent='A4 '+n+'장에 나눠 인쇄돼요 (첫 장 미리보기)';box.appendChild(p);}box.style.flexDirection='column';}
+ else{const im=new Image();im.src=url;const k=Math.min(420/s.w,420/s.h);im.style.width=s.w*k+'px';im.style.height=s.h*k+'px';im.style.boxShadow='0 6px 24px rgba(0,0,0,.12)';im.style.borderRadius='6px';box.appendChild(im);}
+}
+function pagesFor(){const s=curSize(),cnt=Math.max(1,Math.min(500,parseInt($('lcnt').value)||1));const c=drawLabel(document.createElement('canvas'),s.w,s.h,12);const url=c.toDataURL('image/png');
+ if(!s.cols)return {pw:s.w,ph:s.h,url,c,pages:Array.from({length:cnt},()=>[[0,0]]),s};
+ const per=s.cols*s.rows,start=Math.max(1,Math.min(per,parseInt($('lstart').value)||1))-1;const pages=[];
+ for(let i=0;i<cnt;i++){const slot=start+i,pi=Math.floor(slot/per),j=slot%per;(pages[pi]=pages[pi]||[]).push([s.left+(j%s.cols)*(s.w+s.gx),s.top+Math.floor(j/s.cols)*(s.h+s.gy)]);}
+ return {pw:210,ph:297,url,c,pages,s};}
+$('l_print').onclick=()=>{const P=pagesFor(),pa=$('printArea');let st=document.getElementById('pgsize');if(!st){st=document.createElement('style');st.id='pgsize';document.head.appendChild(st);}
+ st.textContent='@media print{@page{size:'+P.pw+'mm '+P.ph+'mm;margin:0}#printArea .pg{width:'+P.pw+'mm;height:'+P.ph+'mm}}';
+ pa.innerHTML=P.pages.map(pg=>'<div class="pg">'+pg.map(([x,y])=>'<img src="'+P.url+'" style="left:'+x+'mm;top:'+y+'mm;width:'+P.s.w+'mm;height:'+P.s.h+'mm">').join('')+'</div>').join('');
+ ev('label_print');setTimeout(()=>window.print(),120);};
+$('l_pdf').onclick=async()=>{try{await new Promise((ok,no)=>{if(window.jspdf)return ok();const s=document.createElement('script');s.src='/vendor/jspdf/jspdf.umd.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});
+ const P=pagesFor(),{jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:[P.pw,P.ph],orientation:P.pw>P.ph?'l':'p'});
+ P.pages.forEach((pg,i)=>{if(i)doc.addPage([P.pw,P.ph],P.pw>P.ph?'l':'p');pg.forEach(([x,y])=>doc.addImage(P.url,'PNG',x,y,P.s.w,P.s.h,'lab','FAST'));});
+ download(doc.output('blob'),'라벨_'+tpl+'.pdf');ev('label_pdf');}catch(e){toast('PDF를 만들지 못했어요');}};
+$('l_png').onclick=()=>{const s=curSize();drawLabel(document.createElement('canvas'),s.w,s.h,12).toBlob(b=>download(b,'라벨_'+tpl+'.png'));ev('label_png');};
+// 시작
+document.body.appendChild($('printArea'));buildFields();drawQR();drawBar();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawQR();drawBar();if(tab==='lab')renderSheet();});
+const h=location.hash.slice(1);if(h==='bar'||h==='lab')setTab(h);
+window.addEventListener('resize',()=>{if(tab==='lab')renderSheet();});
+})();
+</script>
+<script src="aff.js" defer></script>
+<script src="/hit.js" defer></script>
+<script src="/share.js" defer></script>
+<script src="/guidenav.js" defer></script>
+</body>
+</html>

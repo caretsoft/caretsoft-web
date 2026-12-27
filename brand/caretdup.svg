@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs><linearGradient id="gcaretdup" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#d9432b"/></linearGradient>
+<linearGradient id="scaretdup" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect x="16" y="16" width="480" height="480" rx="118" fill="url(#gcaretdup)"/>
+<rect x="16" y="16" width="480" height="480" rx="118" fill="url(#scaretdup)"/>
+<rect x="168" y="96" width="248" height="216" rx="30" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="26" opacity=".7"/>
+<rect x="96" y="176" width="248" height="216" rx="30" fill="#e2593d" stroke="#fff" stroke-width="26"/>
+<path d="M128 352 L190 284 L236 330 L270 296 L316 352" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="22"/>
+<circle cx="276" cy="236" r="20" fill="#fff"/>
+<path d="M352 352 L408 408 M408 352 L352 408" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="26"/>
+</svg>

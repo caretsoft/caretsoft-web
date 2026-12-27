@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신분증·통장사본 개인정보 가리기 — 주민번호 뒷자리 자동 마스킹, 업로드 없음 | CaretMask(칼렛가림) · caretsoft 칼렛소프트</title>
+<meta name="description" content="신분증·통장 사본·계약서·택배 송장의 주민등록번호 뒷자리, 계좌번호, 전화번호를 자동으로 찾아 가리고 '제출용' 문구를 넣어 저장합니다. 서버 업로드 없이 기기 안에서 처리, 무료, 설치 없음.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="caretsoft 칼렛소프트">
+<meta property="og:title" content="신분증 사본, 주민번호 뒷자리 가려서 보내세요 | CaretMask">
+<meta property="og:description" content="주민번호·계좌·전화번호 자동으로 찾아 가리기 + 제출용 문구. 사진은 서버에 올라가지 않아요. 무료.">
+<meta property="og:image" content="https://caretsoft.co.kr/og_mask.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://caretsoft.co.kr/mask">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsoft_180.png">
+<link rel="canonical" href="https://caretsoft.co.kr/mask">
+<link rel="alternate" type="application/rss+xml" title="caretsoft" href="https://caretsoft.co.kr/rss.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#121417;--sub:#4a5059;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#7048e8;--mint-d:#5433c9;--mint-l:#efeaff}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--mint-d);text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:900;font-size:19px}
+.eyebrow{margin-top:28px;font-size:15px;font-weight:800;color:var(--sub);display:flex;align-items:center;gap:8px}
+.eyebrow img{width:26px;height:26px}
+h1{font-size:38px;font-weight:900;letter-spacing:-1px;margin:6px 0 8px}
+.lead{color:var(--sub);font-size:17px;margin:0 0 22px;line-height:1.6}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}
+label,.lab{display:block;font-size:14px;font-weight:700;margin:0 0 8px}
+.f{position:relative}
+.f input,.f select{width:100%;font:inherit;font-size:17px;font-weight:700;padding:11px 40px 11px 12px;border:1.5px solid #d6d9d2;border-radius:10px;outline:none;background:#fff}
+.f select{padding-right:12px;font-size:15px}
+.f input:focus,.f select:focus{border-color:var(--mint)}
+.f em{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mute);font-size:13px;pointer-events:none}
+.row{margin-top:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{flex:1;border:0;background:none;font:inherit;font-size:14px;padding:9px 6px;border-radius:8px;cursor:pointer;color:var(--sub);white-space:nowrap}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.hint{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:var(--mint);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:12px 18px;border-radius:10px;cursor:pointer}
+.btn:hover{background:var(--mint-d)}.btn.g{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.g:hover{border-color:var(--mint)}
+.btn[disabled]{opacity:.45;cursor:default}
+.cta{margin-top:20px;background:linear-gradient(135deg,#0f3d30,#12b886);color:#fff;border-radius:16px;padding:22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.cta b{font-size:18px}.cta p{margin:4px 0 0;color:#d6f5ea;font-size:14px}
+.cta a{background:#fff;color:#0f3d30;font-weight:700;padding:12px 18px;border-radius:10px;white-space:nowrap}
+.faq{margin:48px 0}.faq h2{font-size:26px}
+.faq details{border-bottom:1px solid var(--line);padding:16px 2px}
+.faq summary{font-weight:700;cursor:pointer}.faq p{color:var(--sub);line-height:1.7;margin:10px 0 0}
+.howto{margin:40px 0 0}.howto h2{font-size:24px}.howto ol{color:var(--sub);line-height:1.9;padding-left:22px}
+.safe{display:inline-flex;align-items:center;gap:6px;background:var(--mint-l);color:var(--mint-d);font-weight:700;font-size:13px;border-radius:999px;padding:6px 12px}
+@media(max-width:860px){h1{font-size:30px}}
+
+.drop{border:2px dashed #c9c2ea;background:#fff;border-radius:18px;padding:46px 20px;text-align:center;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--mint);background:var(--mint-l)}
+.drop b{font-size:20px;display:block;margin-bottom:6px}.drop p{color:var(--sub);margin:6px 0 16px}
+.drop .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.uses{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.uses span{font-size:13px;background:var(--bg);border-radius:999px;padding:6px 12px;color:var(--sub)}
+#ed{display:none}#ed.on{display:grid;grid-template-columns:1fr 330px;gap:18px;align-items:start}
+.tb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:10px;position:sticky;top:calc(var(--gnav-top,0px) + 8px);z-index:3}
+.tb button{border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;padding:8px 12px;border-radius:9px;cursor:pointer;color:var(--ink)}
+.tb button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tb button:disabled{opacity:.4;cursor:default}.tb .sp{flex:1}
+.stage{background:#2b2e35;border-radius:16px;padding:14px;display:flex;justify-content:center;min-height:300px;position:relative}
+.stage canvas{max-width:100%;height:auto;touch-action:none;cursor:crosshair;border-radius:4px;box-shadow:0 6px 24px rgba(0,0,0,.35);background:#fff}
+.pages{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:4px}
+.pages canvas{height:84px;border-radius:6px;border:2px solid transparent;cursor:pointer;flex:none;background:#fff}
+.pages canvas.on{border-color:var(--mint)}
+.side .card{padding:18px;margin-bottom:12px}.side h3{margin:0 0 10px;font-size:16px}
+.opt{display:flex;align-items:center;gap:8px;font-size:14px;margin:7px 0;cursor:pointer}
+.opt input{width:17px;height:17px;accent-color:var(--mint)}
+.side select,.side input[type=text]{width:100%;font:inherit;font-size:14px;padding:9px 10px;border:1.5px solid #d6d9d2;border-radius:9px;background:#fff}
+.side input[type=range]{width:100%;accent-color:var(--mint)}
+.found{font-size:13px;color:var(--sub);margin-top:10px;line-height:1.6}
+.prog{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:10px;display:none}.prog i{display:block;height:100%;width:0;background:var(--mint);transition:width .2s}
+.saves{display:grid;grid-template-columns:1fr 1fr;gap:8px}.saves .btn{font-size:14px;padding:11px 8px}
+.saves .full{grid-column:1/-1}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#121417;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+.warn{font-size:12px;color:#b35c00;background:#fff4e6;border-radius:10px;padding:10px 12px;margin-top:10px;line-height:1.55}
+@media(max-width:900px){#ed.on{grid-template-columns:1fr}.stage{padding:8px}}
+
+</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebApplication", "name": "CaretMask", "alternateName": "칼렛가림", "url": "https://caretsoft.co.kr/mask", "description": "신분증·통장사본·계약서 개인정보 자동 가리기 (웹, 업로드 없음)", "applicationCategory": "UtilitiesApplication", "browserRequirements": "모든 최신 브라우저", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "publisher": {"@type": "Organization", "name": "caretsoft (㈜칼렛바이오)"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "사진이나 서류가 서버로 올라가나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 파일은 브라우저 안에서만 열고 가리고 저장합니다. 글자 자동 찾기도 이 컴퓨터(휴대폰)에서 직접 돌아가요. 처음 자동 찾기를 쓸 때 글자 인식 데이터(약 7MB)를 caretsoft.co.kr에서 한 번 받아 두지만, 내 사진은 어디로도 보내지 않습니다. 인터넷을 끊은 상태에서도 가리기와 저장은 그대로 됩니다."}}, {"@type": "Question", "name": "주민등록번호 뒷자리만 가릴 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 자동 찾기에서 '뒷자리 7자리', '성별 숫자만 남기기', '13자리 전체' 중 고를 수 있어요. 은행·관공서에 낼 신분증 사본은 보통 뒷자리를 가려 제출합니다(제출처 안내를 먼저 확인하세요)."}}, {"@type": "Question", "name": "모자이크와 검은 박스 중 무엇이 안전한가요?", "acceptedAnswer": {"@type": "Answer", "text": "숫자·글자는 검은 박스(또는 흰 박스)를 권합니다. 모자이크는 큰 블록으로 거칠게 만들지만, 글자 수가 적으면 추측될 여지가 남아요. 저장할 때 원본 글자는 지워지고 그림으로 다시 만들어지므로, 가린 부분을 복사하거나 되돌릴 수 없습니다."}}, {"@type": "Question", "name": "'제출용' 문구는 왜 넣나요?", "acceptedAnswer": {"@type": "Answer", "text": "신분증·통장 사본에 '○○은행 제출용 2026.12.27'처럼 용도와 날짜를 겹쳐 두면, 사본이 다른 곳에 쓰이는 것(명의 도용)을 막는 데 도움이 됩니다. 문구·크기·진하기를 바꿀 수 있어요."}}, {"@type": "Question", "name": "PDF 계약서도 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 여러 쪽 PDF도 쪽마다 가린 뒤 한 번에 PDF로 저장합니다. 저장한 PDF는 쪽마다 그림으로 만들어져 가린 글자가 남지 않아요(최대 30쪽)."}}, {"@type": "Question", "name": "자동으로 다 찾아 주나요?", "acceptedAnswer": {"@type": "Answer", "text": "인쇄된 숫자는 대부분 찾지만, 사진이 흐리거나 기울었거나 손글씨면 놓칠 수 있습니다. 자동 찾기 뒤에 꼭 화면을 확인하고, 빠진 곳은 손가락이나 마우스로 끌어서 직접 가려 주세요."}}, {"@type": "Question", "name": "사진 속 위치 정보도 지워지나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 저장할 때 그림을 새로 만들기 때문에 촬영 위치·기기 정보(EXIF)가 함께 지워집니다."}}]}
+</script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="/"><img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="40"></a>
+<a href="/" style="color:var(--sub);font-size:15px">← 프로그램 모음</a>
+</div></header>
+<main class="wrap">
+<div class="eyebrow"><img src="brand/caretmask.svg" alt="">CaretMask · 칼렛가림</div>
+<h1>개인정보 가리기 (신분증·통장사본·계약서)</h1>
+<p class="lead">주민등록번호·계좌번호·전화번호를 <b>자동으로 찾아 가리고</b>, '제출용' 문구까지 넣어 저장해요. 사진과 서류는 <b>서버에 올라가지 않고</b> 이 기기 안에서만 처리됩니다.</p>
+<span class="safe">🔒 업로드 없음 · 기기 안에서 처리 · 무료 · 설치 없음</span>
+<div id="start" style="margin-top:22px">
+<label class="drop" id="drop"><input type="file" id="file" accept="image/*,application/pdf" multiple hidden>
+<b>사진이나 PDF를 여기로 끌어 놓으세요</b>
+<p>신분증·통장 사본·가족관계증명서·계약서·택배 송장 사진 (JPG·PNG·WEBP·PDF)</p>
+<span class="btns"><span class="btn">파일 고르기</span><button type="button" class="btn g" id="demo">견본으로 해 보기</button></span>
+</label>
+<div class="uses"><span>은행·대출 제출</span><span>연말정산·회사 제출</span><span>부동산·전월세 계약</span><span>중고거래 인증</span><span>택배 송장 버리기 전</span></div>
+</div>
+<div id="ed">
+<div>
+<div class="tb">
+<button data-k="black" class="on">■ 검은 박스</button><button data-k="white">□ 흰 박스</button><button data-k="mosaic">▦ 모자이크</button>
+<span class="sp"></span>
+<button id="undo" disabled>↶ 되돌리기</button><button id="del" disabled>선택 지우기</button><button id="clr">모두 지우기</button><button id="new">다른 파일</button>
+</div>
+<div class="stage"><canvas id="cv"></canvas></div>
+<div class="pages" id="pages"></div>
+<div class="hint">가릴 곳을 마우스나 손가락으로 끌어서 상자를 그리세요. 그린 상자를 누르면 선택되고, 끌어서 옮기거나 지울 수 있어요.</div>
+</div>
+<div class="side">
+<div class="card"><h3>① 자동으로 찾기</h3>
+<label class="opt"><input type="checkbox" id="o_rrn" checked>주민등록번호·외국인등록번호</label>
+<select id="o_rrnmode" style="margin:2px 0 6px 25px;width:calc(100% - 25px)"><option value="back">뒷자리 7자리 가리기</option><option value="sex">성별 숫자만 남기기</option><option value="all">13자리 전체</option></select>
+<label class="opt"><input type="checkbox" id="o_acc" checked>계좌번호</label>
+<label class="opt"><input type="checkbox" id="o_tel" checked>휴대폰·전화번호</label>
+<label class="opt"><input type="checkbox" id="o_card" checked>카드번호</label>
+<label class="opt"><input type="checkbox" id="o_lic" checked>운전면허·여권번호</label>
+<label class="opt"><input type="checkbox" id="o_mail">이메일</label>
+<button class="btn" id="auto" style="width:100%;margin-top:8px">자동으로 찾아 가리기</button>
+<div class="prog" id="prog"><i></i></div>
+<div class="found" id="found">처음 한 번은 글자 인식 데이터를 받느라 10~30초 걸릴 수 있어요. 사진은 보내지 않습니다.</div>
+</div>
+<div class="card"><h3>② 제출용 문구 (선택)</h3>
+<label class="opt"><input type="checkbox" id="wm_on">사본 위에 문구 겹치기</label>
+<input type="text" id="wm_text" placeholder="예) OO은행 대출 제출용" maxlength="40">
+<div class="two" style="margin-top:10px"><div><span class="lab" style="font-size:12px">크기</span><input type="range" id="wm_size" min="2" max="9" value="4"></div><div><span class="lab" style="font-size:12px">진하기</span><input type="range" id="wm_op" min="10" max="60" value="28"></div></div>
+<div class="hint">날짜는 자동으로 붙어요. 용도를 적어 두면 사본이 다른 곳에 쓰이는 걸 막는 데 도움이 됩니다.</div>
+</div>
+<div class="card"><h3>③ 저장</h3>
+<div class="saves"><button class="btn" id="s_png">PNG 저장</button><button class="btn g" id="s_jpg">JPG 저장</button><button class="btn g full" id="s_pdf">PDF로 저장 (모든 쪽)</button><button class="btn g full" id="s_copy">이미지 복사 (카톡·메일에 붙여넣기)</button></div>
+<div class="warn">저장 전에 화면을 한 번 더 확인하세요. 자동 찾기는 흐리거나 기운 사진, 손글씨를 놓칠 수 있어요.</div>
+</div>
+<div class="aff" data-slot="mask" data-title="서류 정리에 쓰면 좋은 도구"></div>
+</div>
+</div>
+<div class="cta"><div><b>택배 송장, 이제 가려서 버리세요</b><p>송장 스티커 위 이름·전화번호는 가리고, 포장은 칼렛스토어의 종이 테이프·친환경 박스로 바꿔 보세요.</p></div>
+<a href="https://www.caretstore.co.kr/?utm_source=caretsoft&utm_medium=tool&utm_campaign=caretmask" target="_blank" rel="noopener">칼렛스토어 보기 →</a></div>
+
+<section class="howto"><h2>이렇게 써 보세요</h2><ol>
+<li>신분증·통장 사본 사진이나 PDF를 끌어 놓거나, 휴대폰이면 '파일 고르기'로 사진을 고르세요. 화면 캡처는 Ctrl+V로 바로 붙여 넣어도 돼요.</li>
+<li>'자동으로 찾아 가리기'를 누르면 주민등록번호 뒷자리·계좌·전화번호를 찾아 검은 박스를 씌웁니다.</li>
+<li>빠진 곳은 직접 끌어서 가리고, 필요하면 '○○ 제출용' 문구를 겹쳐 넣으세요.</li>
+<li>PNG·JPG·PDF로 저장하거나 '이미지 복사'로 카톡·메일에 바로 붙여 넣으면 끝.</li>
+</ol></section>
+<section class="faq">
+<h2>자주 묻는 질문</h2>
+<details><summary>사진이나 서류가 서버로 올라가나요?</summary><p>아니요. 파일은 브라우저 안에서만 열고 가리고 저장합니다. 글자 자동 찾기도 이 컴퓨터(휴대폰)에서 직접 돌아가요. 처음 자동 찾기를 쓸 때 글자 인식 데이터(약 7MB)를 caretsoft.co.kr에서 한 번 받아 두지만, 내 사진은 어디로도 보내지 않습니다. 인터넷을 끊은 상태에서도 가리기와 저장은 그대로 됩니다.</p></details>
+<details><summary>주민등록번호 뒷자리만 가릴 수 있나요?</summary><p>네. 자동 찾기에서 '뒷자리 7자리', '성별 숫자만 남기기', '13자리 전체' 중 고를 수 있어요. 은행·관공서에 낼 신분증 사본은 보통 뒷자리를 가려 제출합니다(제출처 안내를 먼저 확인하세요).</p></details>
+<details><summary>모자이크와 검은 박스 중 무엇이 안전한가요?</summary><p>숫자·글자는 검은 박스(또는 흰 박스)를 권합니다. 모자이크는 큰 블록으로 거칠게 만들지만, 글자 수가 적으면 추측될 여지가 남아요. 저장할 때 원본 글자는 지워지고 그림으로 다시 만들어지므로, 가린 부분을 복사하거나 되돌릴 수 없습니다.</p></details>
+<details><summary>'제출용' 문구는 왜 넣나요?</summary><p>신분증·통장 사본에 '○○은행 제출용 2026.12.27'처럼 용도와 날짜를 겹쳐 두면, 사본이 다른 곳에 쓰이는 것(명의 도용)을 막는 데 도움이 됩니다. 문구·크기·진하기를 바꿀 수 있어요.</p></details>
+<details><summary>PDF 계약서도 되나요?</summary><p>네. 여러 쪽 PDF도 쪽마다 가린 뒤 한 번에 PDF로 저장합니다. 저장한 PDF는 쪽마다 그림으로 만들어져 가린 글자가 남지 않아요(최대 30쪽).</p></details>
+<details><summary>자동으로 다 찾아 주나요?</summary><p>인쇄된 숫자는 대부분 찾지만, 사진이 흐리거나 기울었거나 손글씨면 놓칠 수 있습니다. 자동 찾기 뒤에 꼭 화면을 확인하고, 빠진 곳은 손가락이나 마우스로 끌어서 직접 가려 주세요.</p></details>
+<details><summary>사진 속 위치 정보도 지워지나요?</summary><p>네. 저장할 때 그림을 새로 만들기 때문에 촬영 위치·기기 정보(EXIF)가 함께 지워집니다.</p></details>
+</section>
+</main>
+<footer style="border-top:1px solid #e3e5e0;color:#6b7079;font-size:13px;line-height:1.8;padding:26px 20px;text-align:center;margin-top:40px">
+㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com · © 2026 caretsoft<br>
+<a href="terms" style="color:#3f454e">이용약관</a> · <a href="privacy" style="color:#3f454e"><b>개인정보처리방침</b></a> · <a href="licenses" style="color:#3f454e">오픈소스 라이선스</a>
+</footer>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const V='/vendor/';
+let pages=[],cur=0,kind='black',sel=-1,undo=[],baseName='사본';
+const cv=$('cv'),cx=cv.getContext('2d');
+function ev(e){try{navigator.sendBeacon&&navigator.sendBeacon('/api/hit',JSON.stringify({p:'/mask/'+e,q:'',r:''}));}catch(x){}}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200);}
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector('script[src="'+src+'"]'))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('불러오기 실패: '+src));document.head.appendChild(s);});}
+const MAXW=2200;
+function fit(w,h,max){const r=Math.min(1,max/Math.max(w,h));return [Math.round(w*r),Math.round(h*r)];}
+function pageFrom(src,w,h){const [W,H]=fit(w,h,MAXW);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(src,0,0,W,H);return {img:c,boxes:[]};}
+async function openFiles(files){
+ const list=[...files].filter(f=>/^image\/|pdf$/.test(f.type)||/\.(pdf|jpe?g|png|webp|gif|bmp)$/i.test(f.name));
+ if(!list.length){toast('사진(JPG·PNG·WEBP)이나 PDF 파일을 골라 주세요');return;}
+ const out=[];
+ for(const f of list){
+  baseName=f.name.replace(/\.[^.]+$/,'')||'사본';
+  try{
+   if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){
+    toast('PDF를 여는 중이에요…');
+    await loadScript(V+'pdfjs/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=V+'pdfjs/pdf.worker.min.js';
+    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+    const n=Math.min(pdf.numPages,30);
+    for(let i=1;i<=n;i++){const pg=await pdf.getPage(i);const vp0=pg.getViewport({scale:1});const s=Math.min(3,1800/vp0.width);const vp=pg.getViewport({scale:s});
+     const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+     await pg.render({canvasContext:g,viewport:vp}).promise;out.push({img:c,boxes:[]});}
+    if(pdf.numPages>30)toast('앞의 30쪽만 열었어요');
+    ev('open_pdf');
+   }else{
+    let bmp;try{bmp=await createImageBitmap(f,{imageOrientation:'from-image'});}catch(e){bmp=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(e);im.src=URL.createObjectURL(f);});}
+    out.push(pageFrom(bmp,bmp.width,bmp.height));ev('open_img');
+   }
+  }catch(e){console.error(e);toast(/heic|heif/i.test(f.name)?'HEIC 사진은 이 브라우저에서 열 수 없어요. 사진 앱에서 JPG로 내보내 주세요':'파일을 열지 못했어요: '+f.name);}
+ }
+ if(!out.length)return;
+ pages=out;cur=0;sel=-1;undo=[];
+ $('start').style.display='none';$('ed').classList.add('on');
+ thumbs();show();$('found').textContent='자동 찾기를 누르거나 가릴 곳을 직접 끌어 보세요.';
+ window.scrollTo({top:$('ed').getBoundingClientRect().top+scrollY-70,behavior:'smooth'});
+}
+// ── 그리기
+function applyBox(g,img,b){
+ const x=Math.round(b.x),y=Math.round(b.y),w=Math.max(1,Math.round(b.w)),h=Math.max(1,Math.round(b.h));
+ if(b.k==='mosaic'){const bs=Math.max(10,Math.round(Math.min(w,h)/2.2));const sw=Math.max(1,Math.ceil(w/bs)),sh=Math.max(1,Math.ceil(h/bs));
+  const t=document.createElement('canvas');t.width=sw;t.height=sh;const tg=t.getContext('2d');tg.drawImage(img,x,y,w,h,0,0,sw,sh);
+  g.save();g.imageSmoothingEnabled=false;g.drawImage(t,0,0,sw,sh,x,y,w,h);g.restore();}
+ else{g.fillStyle=b.k==='white'?'#fff':'#000';g.fillRect(x,y,w,h);}
+}
+function today(){const d=new Date();return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');}
+function drawWM(g,W,H){
+ if(!$('wm_on').checked)return;const t=($('wm_text').value.trim()||'제출용')+'  '+today();
+ const fs=Math.round(Math.min(W,H)*(+$('wm_size').value)/100);g.save();g.globalAlpha=(+$('wm_op').value)/100;g.fillStyle='#d6336c';
+ g.font='700 '+fs+'px "Noto Sans KR",sans-serif';g.textBaseline='middle';g.translate(W/2,H/2);g.rotate(-Math.PI/7);
+ const tw=g.measureText(t).width+fs*2,step=fs*3.2,R=Math.hypot(W,H);
+ for(let y=-R;y<R;y+=step){const off=(Math.round(y/step)%2)*tw/2;for(let x=-R-off;x<R;x+=tw)g.fillText(t,x,y);}g.restore();
+}
+function compose(p){const c=document.createElement('canvas');c.width=p.img.width;c.height=p.img.height;const g=c.getContext('2d');g.drawImage(p.img,0,0);p.boxes.forEach(b=>applyBox(g,p.img,b));drawWM(g,c.width,c.height);return c;}
+function show(){
+ const p=pages[cur];if(!p)return;cv.width=p.img.width;cv.height=p.img.height;
+ cx.drawImage(p.img,0,0);p.boxes.forEach(b=>applyBox(cx,p.img,b));drawWM(cx,cv.width,cv.height);
+ const lw=Math.max(2,cv.width/400);
+ p.boxes.forEach((b,i)=>{cx.save();cx.lineWidth=i===sel?lw*1.8:lw;cx.strokeStyle=i===sel?'#12b886':(b.auto?'#ffd43b':'rgba(255,255,255,.0)');if(i===sel||b.auto){cx.setLineDash(i===sel?[]:[lw*3,lw*2]);cx.strokeRect(b.x,b.y,b.w,b.h);}cx.restore();});
+ if(drag&&drag.mode==='new'){cx.save();cx.lineWidth=lw;cx.strokeStyle='#12b886';cx.setLineDash([lw*3,lw*2]);const r=norm(drag);cx.strokeRect(r.x,r.y,r.w,r.h);cx.restore();}
+ $('undo').disabled=!undo.length;$('del').disabled=sel<0;
+ const th=$('pages').children[cur];if(th){const g=th.getContext('2d');g.drawImage(compose(p),0,0,th.width,th.height);}
+}
+function thumbs(){const box=$('pages');box.innerHTML='';if(pages.length<2){box.style.display='none';return;}box.style.display='flex';
+ pages.forEach((p,i)=>{const t=document.createElement('canvas');t.height=168;t.width=Math.round(168*p.img.width/p.img.height);t.getContext('2d').drawImage(compose(p),0,0,t.width,t.height);t.onclick=()=>{cur=i;sel=-1;[...box.children].forEach((c,j)=>c.classList.toggle('on',j===i));show();};if(i===cur)t.classList.add('on');box.appendChild(t);});}
+function snap(){undo.push({i:cur,b:JSON.stringify(pages[cur].boxes)});if(undo.length>60)undo.shift();}
+// ── 마우스·터치
+let drag=null;
+function pos(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height};}
+function norm(d){return {x:Math.min(d.x0,d.x1),y:Math.min(d.y0,d.y1),w:Math.abs(d.x1-d.x0),h:Math.abs(d.y1-d.y0)};}
+function hitBox(pt){const b=pages[cur].boxes;for(let i=b.length-1;i>=0;i--){const r=b[i];if(pt.x>=r.x&&pt.x<=r.x+r.w&&pt.y>=r.y&&pt.y<=r.y+r.h)return i;}return -1;}
+cv.addEventListener('pointerdown',e=>{if(!pages.length)return;cv.setPointerCapture(e.pointerId);const pt=pos(e);const i=hitBox(pt);
+ if(i>=0){sel=i;snap();const b=pages[cur].boxes[i];drag={mode:'move',dx:pt.x-b.x,dy:pt.y-b.y,moved:false};}
+ else{sel=-1;drag={mode:'new',x0:pt.x,y0:pt.y,x1:pt.x,y1:pt.y};}show();});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const pt=pos(e);
+ if(drag.mode==='new'){drag.x1=pt.x;drag.y1=pt.y;}else{const b=pages[cur].boxes[sel];b.x=pt.x-drag.dx;b.y=pt.y-drag.dy;drag.moved=true;}show();});
+cv.addEventListener('pointerup',e=>{if(!drag)return;if(drag.mode==='new'){const r=norm(drag);const min=Math.max(6,cv.width/150);if(r.w>min&&r.h>min){snap();pages[cur].boxes.push({...r,k:kind});sel=pages[cur].boxes.length-1;ev('draw');}}
+ else if(!drag.moved){undo.pop();}drag=null;show();});
+document.querySelectorAll('.tb [data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;document.querySelectorAll('.tb [data-k]').forEach(x=>x.classList.toggle('on',x===b));if(sel>=0){snap();pages[cur].boxes[sel].k=kind;show();}});
+$('undo').onclick=()=>{const u=undo.pop();if(!u)return;cur=u.i;pages[cur].boxes=JSON.parse(u.b);sel=-1;show();};
+$('del').onclick=()=>{if(sel<0)return;snap();pages[cur].boxes.splice(sel,1);sel=-1;show();};
+$('clr').onclick=()=>{if(!pages[cur].boxes.length)return;snap();pages[cur].boxes=[];sel=-1;show();};
+$('new').onclick=()=>{pages=[];$('ed').classList.remove('on');$('start').style.display='';$('file').value='';};
+document.addEventListener('keydown',e=>{if(!pages.length||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+ if((e.key==='Delete'||e.key==='Backspace')&&sel>=0){e.preventDefault();$('del').click();}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click();}});
+['wm_on','wm_text','wm_size','wm_op'].forEach(k=>$(k).addEventListener('input',()=>{if(k!=='wm_on')$('wm_on').checked=true;show();if(k==='wm_on'&&$('wm_on').checked)ev('wm');}));
+// ── 파일 열기
+$('file').onchange=e=>openFiles(e.target.files);
+const drop=$('drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>openFiles(e.dataTransfer.files));
+document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)openFiles(e.dataTransfer.files);});
+document.addEventListener('paste',e=>{const fs=[...(e.clipboardData||{}).items||[]].filter(i=>i.kind==='file').map(i=>i.getAsFile());if(fs.length){openFiles(fs);ev('paste');}});
+$('demo').onclick=e=>{e.preventDefault();e.stopPropagation();demo();};
+function demo(){const W=1400,H=880,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#eef6fb');gr.addColorStop(1,'#dbeaf3');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.strokeStyle='#9fb8c8';g.lineWidth=4;g.strokeRect(20,20,W-40,H-40);
+ g.fillStyle='#1d3b55';g.font='700 64px "Noto Sans KR",sans-serif';g.fillText('주민등록증 (견본)',70,130);
+ g.fillStyle='#c9d6df';g.fillRect(990,190,320,400);g.fillStyle='#8aa1b1';g.beginPath();g.arc(1150,330,80,0,7);g.fill();g.fillRect(1040,430,220,160);
+ g.fillStyle='#111';g.font='700 60px "Noto Sans KR",sans-serif';g.fillText('홍 길 동  (洪吉童)',70,260);
+ g.font='600 58px "Noto Sans KR",sans-serif';g.fillText('900101-1234567',70,360);
+ g.font='500 40px "Noto Sans KR",sans-serif';g.fillText('서울특별시 영등포구 견본로 12',70,460);g.fillText('연락처 010-1234-5678',70,530);
+ g.fillText('급여계좌 123456-78-901234',70,600);g.fillStyle='#6b7079';g.font='500 34px "Noto Sans KR",sans-serif';g.fillText('2026. 12. 27.   서울특별시 견본구청장',70,760);
+ c.toBlob(b=>{const f=new File([b],'견본_신분증.png',{type:'image/png'});openFiles([f]);ev('demo');});}
+// ── 자동 찾기 (Tesseract, 이 기기에서)
+let worker=null;
+async function getWorker(){
+ if(worker)return worker;await loadScript(V+'tesseract/tesseract.min.js');
+ const base=location.origin+V+'tesseract/';
+ worker=await Tesseract.createWorker('kor+eng',1,{workerPath:base+'worker.min.js',corePath:base,langPath:base+'lang',gzip:false,
+  logger:m=>{if(m.progress!=null){$('prog').firstChild.style.width=Math.round(m.progress*100)+'%';const s={'loading tesseract core':'인식 엔진 준비','loading language traineddata':'글자 데이터 받는 중','initializing api':'준비','recognizing text':'글자 읽는 중'}[m.status];if(s)$('found').textContent=s+'… '+Math.round(m.progress*100)+'%';}}});
+ return worker;
+}
+const norm1=s=>s.replace(/[Oo]/g,'0').replace(/[Il|]/g,'1').replace(/[—–~_]/g,'-');
+function findRanges(t,tn){
+ const out=[],taken=[];const free=(a,b)=>!taken.some(([x,y])=>a<y&&b>x);
+ const add=(a,b,label)=>{if(b>a&&free(a,b)){taken.push([a,b]);out.push([a,b,label]);}};
+ const run=(re,str,fn)=>{re.lastIndex=0;let m;while((m=re.exec(str))){fn(m);if(!re.global)break;}};
+ if($('o_rrn').checked)run(/(\d{6})\s?-?\s?([1-8])(\d{6})(?!\d)/g,tn,m=>{const s=m.index,e=s+m[0].length,mode=$('o_rrnmode').value;
+   const p2=s+m[0].indexOf(m[2],m[1].length);taken.push([s,e]);if(mode==='all')out.push([s,e,'주민번호']);else if(mode==='sex')out.push([p2+1,e,'주민번호']);else out.push([p2,e,'주민번호']);});
+ if($('o_card').checked)run(/(?<!\d)\d{4}[-\s]\d{4}[-\s]\d{4}[-\s]\d{3,4}(?!\d)/g,tn,m=>add(m.index,m.index+m[0].length,'카드번호'));
+ if($('o_lic').checked){run(/(?<!\d)\d{2}-\d{2}-\d{6}-\d{2}(?!\d)/g,tn,m=>add(m.index,m.index+m[0].length,'운전면허'));run(/\b[MSRODmsrod]\d{8}\b|\b[MS]\d{3}[A-Z]\d{4}\b/g,t,m=>add(m.index,m.index+m[0].length,'여권번호'));}
+ if($('o_tel').checked)run(/(?<!\d)(01[016789]|0[2-6]\d?|070|050\d?)[-.\s)]?\d{3,4}[-.\s]?\d{4}(?!\d)/g,tn,m=>add(m.index,m.index+m[0].length,'전화번호'));
+ if($('o_acc').checked){run(/(?<!\d)\d{2,6}-\d{2,6}-\d{2,8}(?:-\d{1,6})?(?!\d)/g,tn,m=>add(m.index,m.index+m[0].length,'계좌번호'));run(/(?<!\d)\d{10,14}(?!\d)/g,tn,m=>add(m.index,m.index+m[0].length,'계좌번호'));}
+ if($('o_mail').checked)run(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g,t,m=>add(m.index,m.index+m[0].length,'이메일'));
+ return out;
+}
+async function autoFind(){
+ if(!pages.length)return;const btn=$('auto');btn.disabled=true;$('prog').style.display='block';ev('auto');
+ const t0=Date.now();let total=0;const counts={};
+ try{
+  const w=await getWorker();
+  for(let pi=0;pi<pages.length;pi++){
+   const p=pages[pi];if(pages.length>1)$('found').textContent=(pi+1)+'/'+pages.length+'쪽 읽는 중…';
+   const {data}=await w.recognize(p.img,{},{blocks:true});
+   const lines=[];(data.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(pa=>(pa.lines||[]).forEach(l=>lines.push(l))));
+   const nb=[];
+   lines.forEach(l=>{let t='',bx=[];(l.words||[]).forEach((wd,wi)=>{if(wi){t+=' ';bx.push(null);}(wd.symbols||[]).forEach(s=>{const ch=s.text||'';for(let k=0;k<ch.length;k++){t+=ch[k];bx.push(s.bbox);}});});
+    findRanges(t,norm1(t)).forEach(([a,b,label])=>{let x0=1e9,y0=1e9,x1=-1,y1=-1;for(let i=a;i<b;i++){const q=bx[i];if(!q)continue;x0=Math.min(x0,q.x0);y0=Math.min(y0,q.y0);x1=Math.max(x1,q.x1);y1=Math.max(y1,q.y1);}
+     if(x1<0)return;const pad=Math.max(3,(y1-y0)*.18);nb.push({x:x0-pad,y:y0-pad,w:x1-x0+pad*2,h:y1-y0+pad*2,k:'black',auto:1,label});counts[label]=(counts[label]||0)+1;});});
+   if(nb.length){undo.push({i:pi,b:JSON.stringify(p.boxes)});p.boxes.push(...nb);total+=nb.length;}
+  }
+  sel=-1;thumbs();show();
+  $('found').innerHTML=total?('<b>'+total+'곳</b>을 가렸어요: '+Object.entries(counts).map(([k,v])=>k+' '+v).join(' · ')+'<br>노란 점선이 자동으로 가린 곳이에요. 빠진 곳은 직접 끌어서 가려 주세요.'):'찾은 번호가 없어요. 사진이 흐리거나 기울었다면 직접 끌어서 가려 주세요.';
+  ev('auto_'+(total?'found':'none'));
+ }catch(e){console.error(e);$('found').textContent='자동 찾기를 하지 못했어요. 직접 끌어서 가려 주세요. ('+(e.message||e)+')';}
+ btn.disabled=false;setTimeout(()=>$('prog').style.display='none',600);
+}
+$('auto').onclick=autoFind;
+// ── 저장
+const fname=ext=>baseName+'_가림'+(pages.length>1&&ext!=='pdf'?'_'+(cur+1):'')+'.'+ext;
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
+function needCheck(){const n=pages.reduce((s,p)=>s+p.boxes.length,0);if(!n&&!$('wm_on').checked){toast('아직 가린 곳이 없어요');return false;}return true;}
+$('s_png').onclick=()=>{if(!needCheck())return;compose(pages[cur]).toBlob(b=>{download(b,fname('png'));ev('save_png');},'image/png');};
+$('s_jpg').onclick=()=>{if(!needCheck())return;compose(pages[cur]).toBlob(b=>{download(b,fname('jpg'));ev('save_jpg');},'image/jpeg',.92);};
+$('s_pdf').onclick=async()=>{if(!needCheck())return;try{await loadScript(V+'jspdf/jspdf.umd.min.js');const {jsPDF}=window.jspdf;let doc=null;
+ pages.forEach((p,i)=>{const c=compose(p),W=c.width,H=c.height,o=W>H?'l':'p';const pw=o==='l'?297:210,ph=o==='l'?210:297;const r=Math.min(pw/W,ph/H);
+  if(!doc)doc=new jsPDF({orientation:o,unit:'mm',format:'a4'});else doc.addPage('a4',o);doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',(pw-W*r)/2,(ph-H*r)/2,W*r,H*r);});
+ download(doc.output('blob'),fname('pdf'));ev('save_pdf');}catch(e){toast('PDF를 만들지 못했어요');}};
+$('s_copy').onclick=()=>{if(!needCheck())return;compose(pages[cur]).toBlob(async b=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);toast('복사했어요. 카톡·메일 창에 Ctrl+V로 붙여 넣으세요');ev('copy');}catch(e){toast('이 브라우저는 이미지 복사를 지원하지 않아요. PNG로 저장해 주세요');}},'image/png');};
+})();
+</script>
+<script src="aff.js" defer></script>
+<script src="/hit.js" defer></script>
+<script src="/share.js" defer></script>
+<script src="/guidenav.js" defer></script>
+</body>
+</html>

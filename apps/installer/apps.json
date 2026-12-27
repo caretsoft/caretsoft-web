@@ -257,6 +257,20 @@
         "--hidden-import",
         "xlrd"
       ]
+    },
+    {
+      "name": "CaretDup",
+      "name_ko": "칼렛정리",
+      "script": "caretdup.py",
+      "icon": "caretdup.ico",
+      "desc": "중복 사진·큰 파일 정리",
+      "guid": "B3A6A9A4-9D36-494F-A801-BC95F291F12B",
+      "sendto": false,
+      "autostart": false,
+      "pyinstaller": [
+        "--collect-all",
+        "pillow_heif"
+      ]
     }
   ]
 }

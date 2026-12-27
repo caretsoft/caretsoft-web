@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CaretDup(칼렛정리) 사용법 — 무료 중복 사진 삭제 · C드라이브 용량 정리 | caretsoft 칼렛소프트</title>
+<meta name="description" content="중복 사진·중복 파일, 카톡으로 받아 크기만 다른 비슷한 사진, 큰 파일, 다운로드 폴더 찌꺼기를 찾아 한 번에 휴지통으로. 하나만 남기고 자동 선택, 되살리기 가능, 무료 PC 정리 프로그램 칼렛정리.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="caretsoft 칼렛소프트">
+<meta property="og:title" content="중복 사진·큰 파일 정리 — CaretDup 사용법">
+<meta property="og:description" content="같은 사진 3장, 카톡으로 받은 사본까지. 하나만 남기고 휴지통으로.">
+<meta property="og:image" content="https://caretsoft.co.kr/og_dup.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://caretsoft.co.kr/dup">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsoft_180.png">
+<link rel="canonical" href="https://caretsoft.co.kr/dup">
+<link rel="alternate" type="application/rss+xml" title="caretsoft" href="https://caretsoft.co.kr/rss.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "CaretDup", "alternateName": "칼렛정리", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "description": "중복 사진·중복 파일, 크기만 다른 비슷한 사진, 큰 파일, 다운로드 폴더 찌꺼기를 찾아 휴지통으로 보내는 무료 PC 정리 프로그램.", "url": "https://caretsoft.co.kr/dup", "downloadUrl": "https://caretsoft.co.kr/download/caretdup", "publisher": {"@type": "Organization", "name": "caretsoft (㈜칼렛바이오)"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "정말 같은 파일만 지우나요?", "acceptedAnswer": {"@type": "Answer", "text": "'중복 파일'은 크기와 내용(해시)을 끝까지 비교해 한 글자도 다르지 않은 파일만 묶어요. 이름·날짜가 달라도 내용이 같으면 찾고, 이름이 같아도 내용이 다르면 묶지 않아요."}}, {"@type": "Question", "name": "지운 파일을 되살릴 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 칼렛정리는 파일을 바로 지우지 않고 Windows 휴지통으로 보내요. 휴지통에서 [복원]하면 원래 자리로 돌아가요. 휴지통을 비우기 전까지는 언제든 되살릴 수 있어요."}}, {"@type": "Question", "name": "어떤 파일을 남기나요?", "acceptedAnswer": {"@type": "Answer", "text": "중복 파일은 이름에 '(1)'·'복사본'이 없고 경로가 짧은, 먼저 만든 파일을 남겨요. 비슷한 사진은 가장 큰(화질 좋은) 사진을 남겨요. 남길 파일은 초록색, 지울 파일은 빨간색으로 보이고 ☐를 눌러 바꿀 수 있어요."}}, {"@type": "Question", "name": "C드라이브 시스템 파일도 지우나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. Windows·Program Files·AppData 같은 시스템 폴더와 숨김 파일은 찾지 않아요. 기본으로 사진·다운로드·바탕화면·문서 폴더만 찾고, 다른 폴더는 직접 추가할 수 있어요."}}, {"@type": "Question", "name": "OneDrive 사진도 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "PC에 내려받아 둔 파일만 비교해요. 클라우드에만 있는 파일(구름 아이콘)은 비교하려면 내려받아야 해서 건너뛰어요."}}, {"@type": "Question", "name": "파일이 인터넷으로 전송되나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 찾기·비교·지우기 모두 내 PC 안에서만 해요. 누를 때만 일하고, 백그라운드에서 몰래 돌지 않아요."}}, {"@type": "Question", "name": "회사에서 써도 무료인가요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 개인·회사·공공기관 모두 무료예요."}}]}]}
+</script>
+<script src="os.js"></script>
+<script src="aff.js" defer></script>
+<style>
+:root{--ink:#121417;--sub:#3f454e;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#e8590c;--mint-d:#c2410c;--mint-l:#fff0e6;--warn:#fff4d6}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.85}
+a{color:var(--mint-d)}
+header{position:sticky;top:0;z-index:5;background:rgba(246,247,245,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .in{max-width:1200px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
+header nav a{color:var(--sub);text-decoration:none;font-size:15px;margin-left:20px}
+header nav a.cta{background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;font-weight:700}
+.layout{max-width:1200px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:230px 1fr;gap:56px}
+aside{position:sticky;top:88px;align-self:start;padding-top:40px;font-size:14px}
+aside b{display:block;font-size:13px;color:var(--mute);margin-bottom:8px}
+aside a{display:block;color:var(--sub);text-decoration:none;padding:6px 10px;border-radius:8px;line-height:1.4}
+aside a:hover{background:#fff;color:var(--ink)}
+main{max-width:780px;padding:40px 0 100px}
+.hero{display:flex;gap:22px;align-items:center}
+.hero img{width:96px;filter:drop-shadow(0 10px 20px rgba(43,138,62,.3))}
+h1{font-size:40px;line-height:1.25;margin:0;letter-spacing:-1px;font-weight:900}
+.lead{font-size:19px;color:var(--sub);margin:18px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px;color:var(--sub)}
+.dl{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--mint);color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px;font-size:17px}
+.btn:hover{background:var(--mint-d)}
+.dl small{color:var(--mute);font-size:14px;line-height:1.6}
+h2{font-size:30px;letter-spacing:-.6px;margin:80px 0 6px;padding-top:10px;line-height:1.3;font-weight:900}
+h2 .no{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--mint);color:#fff;font-size:19px;margin-right:12px;vertical-align:4px}
+h3{font-size:21px;margin:36px 0 6px}
+.sum{color:var(--mute);margin:0 0 18px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:18px 0}
+.steps li{counter-increment:s;position:relative;padding:14px 18px 14px 62px;background:#fff;border:1px solid var(--line);border-radius:14px;margin:10px 0}
+.steps li::before{content:counter(s);position:absolute;left:18px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--mint-l);color:var(--mint-d);font-weight:900;display:grid;place-items:center;font-size:15px}
+figure{margin:20px 0}
+figure img{width:100%;border-radius:14px;display:block;box-shadow:0 18px 40px rgba(18,20,23,.14);background:#1a1c20}
+figure.narrow img{max-width:430px}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px}
+.tip,.warn,.why{border-radius:14px;padding:16px 20px;margin:18px 0;font-size:16px}
+.tip{background:var(--mint-l)}
+.warn{background:var(--warn)}
+.why{background:#fff;border-left:5px solid var(--mint)}
+.tip b:first-child,.warn b:first-child{display:block;margin-bottom:2px}
+kbd{background:#fff;border:1px solid #cfd2cc;border-bottom-width:3px;border-radius:7px;padding:1px 8px;font-family:inherit;font-size:.9em;white-space:nowrap}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line);font-size:16px;margin:16px 0}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#fafbf9;font-size:14px;color:var(--mute);font-weight:500}
+tr:last-child td{border-bottom:0}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 20px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;padding:12px 0}
+details p{margin:0 0 14px;color:var(--sub)}
+.house{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:60px;color:var(--ink);text-decoration:none}
+.house .tag{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.house .go{margin-left:auto;color:var(--mint-d);font-weight:700;white-space:nowrap}
+footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font-size:13px;color:var(--mute);line-height:1.8}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{display:none}h1{font-size:30px}h2{font-size:25px}header nav a:not(.cta){display:none}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<a href="/"><img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="40"></a>
+<nav><a href="/">프로그램</a><a href="/blog/">블로그</a><a href="box.html">박스 계산기</a><a href="contact">문의</a><a class="cta" href="#download">무료 다운로드</a></nav>
+</div></header>
+
+<div class="layout">
+<aside>
+<b>이 페이지에서</b>
+<a href="#download">0. 다운로드</a>
+<a href="#dup">1. 중복 파일</a>
+<a href="#similar">2. 비슷한 사진</a>
+<a href="#big">3. 큰 파일 · 다운로드 정리</a>
+<a href="#safe">4. 안전하게 지우기</a>
+<a href="#faq">5. 자주 묻는 질문</a>
+</aside>
+
+<main>
+<div class="hero">
+<img src="brand/caretdup.svg" alt="칼렛정리 아이콘">
+<div>
+<h1>CaretDup 사용법 <span style="font-size:.5em;color:var(--mute,#6b7079);font-weight:600">칼렛정리</span></h1>
+<div style="color:var(--mute);font-size:15px">중복 사진 · 큰 파일 · 다운로드 정리</div>
+</div>
+</div>
+<p class="lead">휴대폰에서 옮긴 사진이 두 번 들어가고, 카톡으로 받은 사진이 또 쌓이고, 다운로드 폴더엔 설치 파일이 가득. 칼렛정리(CaretDup)는 <b>같은 파일·비슷한 사진·큰 파일·다운로드 찌꺼기</b>를 찾아 하나만 남기고 골라 주고, 누르면 <b>휴지통으로</b> 보내요.</p>
+<div class="chips"><span>개인·기업·공공기관 무료</span><span>휴지통으로만 지움</span><span>회원가입 없음</span><span>Windows 10·11</span><span>파일은 PC 밖으로 안 나가요</span></div>
+
+<div class="dl" id="download">
+<div><b style="font-size:18px">CaretDup 내려받기 · Windows 10/11</b><br><small>관리자 권한 필요 없음<br>설치하면 바탕화면 · 시작 메뉴에 생겨요</small></div>
+<a class="btn" href="/download/caretdup?from=guide">↓ Windows용 무료 다운로드 (.exe)</a>
+</div>
+<div data-os-note></div>
+
+<h2 id="dup"><span class="no">1</span>중복 파일 찾기</h2>
+<p class="sum">이름이 달라도 내용이 똑같으면 찾아요.</p>
+<figure><img src="img/cd_dup.webp" alt="칼렛정리 중복 파일 화면: 견적서.pdf 3개 묶음에서 원본 하나는 남기고 나머지 2개가 골라진 모습" loading="lazy"><figcaption>묶음마다 원본(초록)은 남기고 나머지(빨강)를 골라 둬요. ☐를 누르면 바꿀 수 있어요.</figcaption></figure>
+<ol class="steps">
+<li>위쪽 <b>[중복 파일]</b>을 고르세요. 기본으로 <b>사진·다운로드·바탕화면·문서</b> 폴더를 찾고, [＋ 폴더]나 끌어다 놓기로 다른 폴더(외장하드 등)를 더할 수 있어요.</li>
+<li>오른쪽 <b>[찾기]</b> → 크기가 같은 파일만 골라 앞뒤 일부, 그다음 전체 내용을 비교해요. 사진 수만 장도 몇 분이면 끝나요.</li>
+<li>결과를 훑어보고 <b>[고른 파일 휴지통으로]</b>를 누르면 끝. 몇 개·몇 GB가 비워지는지 먼저 보여 줘요.</li>
+</ol>
+<div class="tip"><b>남길 파일은 이렇게 골라요</b>이름에 '(1)'·'복사본'이 없고, 경로가 짧고, 먼저 만든 파일. 묶음의 모든 파일을 지울 수는 없게 막아 둬서 원본이 사라지지 않아요.</div>
+
+<h2 id="similar"><span class="no">2</span>비슷한 사진 찾기</h2>
+<p class="sum">카톡으로 받은 사본, 보정 전후, 연속 촬영.</p>
+<figure><img src="img/cd_similar.webp" alt="칼렛정리 비슷한 사진 화면: 원본 사진과 카톡으로 받아 작아진 사진이 한 묶음으로 나온 모습" loading="lazy"><figcaption>크기·화질·형식(JPG·PNG·HEIC)이 달라도 같은 사진이면 묶고, 가장 큰 사진을 남겨요.</figcaption></figure>
+<ul>
+<li><b>거의 같음</b>: 크기만 줄인 사진, 다시 저장한 사진만.</li>
+<li><b>보통</b>(기본): 카톡·메신저로 받아 화질이 떨어진 사진, 살짝 보정한 사진까지.</li>
+<li><b>느슨하게</b>: 연속 촬영처럼 거의 같은 장면까지. 지우기 전에 미리보기로 꼭 확인하세요.</li>
+</ul>
+<div class="why"><b>어떻게 비교하나요?</b> 사진을 아주 작게 줄여 밝기 차이로 만든 '지문'(64칸)을 비교해요. 크기·형식이 달라도 같은 사진은 지문이 거의 같아요. 사진 내용은 PC 밖으로 나가지 않아요.</div>
+
+<h2 id="big"><span class="no">3</span>큰 파일 · 다운로드 정리</h2>
+<table><tr><th style="width:26%">메뉴</th><th>찾는 것</th></tr>
+<tr><td><b>큰 파일</b></td><td>50MB·100MB·500MB·1GB 이상인 파일을 큰 순서로. 다 본 영상, 오래된 백업 파일을 찾을 때. 지울 것은 직접 골라요.</td></tr>
+<tr><td><b>다운로드 정리</b></td><td>30일 지난 설치 파일(.exe·.msi), 이미 푼 압축 파일, 받다 만 파일(.crdownload·.part), '파일 (1).pdf' 같은 중복 다운로드.</td></tr></table>
+<div class="tip"><b>C드라이브가 꽉 찼다면</b>임시 파일·휴지통 비우기는 <a href="/care">CaretCare(칼렛케어)</a>의 용량 정리가, 사진·문서 정리는 칼렛정리가 맡아요. 사진 보기·고르기는 <a href="/view">CaretView(칼렛뷰)</a>로.</div>
+
+<h2 id="safe"><span class="no">4</span>안전하게 지우기</h2>
+<ul>
+<li>지운 파일은 모두 <b>Windows 휴지통</b>으로 가요. 휴지통에서 [복원]하면 그대로 돌아와요.</li>
+<li>Windows·Program Files·AppData 같은 <b>시스템 폴더와 숨김 파일은 찾지 않아요</b>.</li>
+<li>OneDrive 등 <b>클라우드에만 있는 파일</b>은 내려받지 않도록 건너뛰어요.</li>
+<li><b>누를 때만</b> 찾고 지워요. 상주하거나 자동으로 지우지 않아요.</li>
+</ul>
+
+<div class="aff" data-slot="dup"></div>
+<h2 id="faq"><span class="no">5</span>자주 묻는 질문</h2>
+<details><summary>정말 같은 파일만 지우나요?</summary><p>'중복 파일'은 크기와 내용(해시)을 끝까지 비교해 한 글자도 다르지 않은 파일만 묶어요. 이름·날짜가 달라도 내용이 같으면 찾고, 이름이 같아도 내용이 다르면 묶지 않아요.</p></details>
+<details><summary>지운 파일을 되살릴 수 있나요?</summary><p>네. 칼렛정리는 파일을 바로 지우지 않고 Windows 휴지통으로 보내요. 휴지통에서 [복원]하면 원래 자리로 돌아가요. 휴지통을 비우기 전까지는 언제든 되살릴 수 있어요.</p></details>
+<details><summary>어떤 파일을 남기나요?</summary><p>중복 파일은 이름에 '(1)'·'복사본'이 없고 경로가 짧은, 먼저 만든 파일을 남겨요. 비슷한 사진은 가장 큰(화질 좋은) 사진을 남겨요. 남길 파일은 초록색, 지울 파일은 빨간색으로 보이고 ☐를 눌러 바꿀 수 있어요.</p></details>
+<details><summary>C드라이브 시스템 파일도 지우나요?</summary><p>아니요. Windows·Program Files·AppData 같은 시스템 폴더와 숨김 파일은 찾지 않아요. 기본으로 사진·다운로드·바탕화면·문서 폴더만 찾고, 다른 폴더는 직접 추가할 수 있어요.</p></details>
+<details><summary>OneDrive 사진도 되나요?</summary><p>PC에 내려받아 둔 파일만 비교해요. 클라우드에만 있는 파일(구름 아이콘)은 비교하려면 내려받아야 해서 건너뛰어요.</p></details>
+<details><summary>파일이 인터넷으로 전송되나요?</summary><p>아니요. 찾기·비교·지우기 모두 내 PC 안에서만 해요. 누를 때만 일하고, 백그라운드에서 몰래 돌지 않아요.</p></details>
+<details><summary>회사에서 써도 무료인가요?</summary><p>네. 개인·회사·공공기관 모두 무료예요.</p></details>
+<details><summary>지우고 싶어요.</summary><p>Windows 설정 → 앱 → 설치된 앱 → CaretDup(칼렛정리) → [제거].</p></details>
+<details><summary>원하는 기능이 있어요.</summary><p><a href="/contact?type=idea">의견 보내기</a>나 cs@caretbio.com 으로 알려 주세요.</p></details>
+
+<a class="house" href="https://www.caretstore.co.kr/?utm_source=caretsoft&utm_medium=guide_banner&utm_campaign=dup" target="_blank" rel="noopener">
+<span class="tag">광고</span>
+<div><b>국내 1위 친환경 패키지 솔루션, 칼렛스토어</b><br><span style="color:var(--sub);font-size:14px">박스·봉투·테이프·완충재부터 소량 맞춤 제작까지</span></div>
+<span class="go">보러 가기 →</span></a>
+</main>
+</div>
+
+<footer>
+<img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="24"><br>
+㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com<br>
+서울특별시 영등포구 선유서로25길 28, 10층 1001·1002호 (영등포 디스테이트) · © 2026 caretsoft<br>
+<a href="terms">이용약관</a> · <a href="privacy"><b>개인정보처리방침</b></a> · <a href="licenses">오픈소스 라이선스</a>
+</footer>
+<script src="/hit.js" defer></script><script src="/dlnote.js" defer></script>
+<script src="/guidenav.js" defer></script>
+<script src="/share.js" defer></script>
+</body>
+</html>
