@@ -200,6 +200,9 @@ def home(lang):
 {mymyme_banner(L)}
 <h2 id="tools">{L['home_tools']}</h2>
 <div class="grid7">{cards}</div>
+<h2 id="web">{L['web_tools']}</h2>
+<div class="grid7"><article class="card7"><img src="/brand/caretcalm.svg" alt=""><h3>CaretCalm</h3><div class="k">{L['calm_kind']}</div>
+<p>{L['calm_short']}</p><div class="row"><a class="b p" href="/{lang}/calm?from={lang}_home">{L['calm_go']} →</a></div></article></div>
 <p style="margin-top:26px"><a class="b g" href="/{lang}/blog/">{L['blog_cta']}</a></p>
 </main>
 """
@@ -223,4 +226,7 @@ if __name__ == "__main__":
         for k in LEGAL:
             open(os.path.join(ROOT, lang, f"{k}.html"), "w", encoding="utf-8").write(legal(lang, k))
     add_hreflang_ko()
+    import i18n_calm
+    if i18n_calm.main():
+        sys.exit(1)
     print("ok")
