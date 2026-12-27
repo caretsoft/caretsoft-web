@@ -277,6 +277,7 @@ th,td{padding:7px 5px}
 <div class="card">
 <div class="listbar" id="blogTools">
 <input type="search" id="blogSearch" placeholder="제목·주소(slug) 검색" aria-label="블로그 글 검색" autocomplete="off">
+<div id="blogLangTabs" role="group" aria-label="블로그 언어" style="display:flex;gap:6px"></div>
 <select id="blogCatFilter" aria-label="분류 필터"><option value="">분류 전체</option></select>
 <div id="blogStFilter" role="group" aria-label="상태 필터" style="display:flex;gap:6px;flex-wrap:wrap"></div>
 <span class="muted" id="blogCount" style="margin-left:auto"></span>
@@ -297,7 +298,7 @@ th,td{padding:7px 5px}
 <div class="card" style="margin-top:12px">
 <div class="row r2">
 <div><label for="bTitle">제목 <span class="cnt" id="cTitle"></span></label><input type="text" id="bTitle" maxlength="60" placeholder="PDF 합치기 무료로, 인터넷에 안 올리고 하는 법"></div>
-<div class="row r3"><div><label for="bCat">분류</label><select id="bCat"></select></div><div><label for="bSlug">주소 (slug)</label><input type="text" id="bSlug" placeholder="pdf-merge-free"></div><div><label for="bDate">발행일</label><input type="date" id="bDate"></div></div>
+<div class="row r3"><div><label for="bLang">언어 (블로그)</label><select id="bLang"><option value="ko">한국어 · /blog/</option><option value="en">English · /en/blog/</option><option value="ja">日本語 · /ja/blog/</option></select></div><div><label for="bCat">분류</label><select id="bCat"></select></div><div><label for="bSlug">주소 (slug)</label><input type="text" id="bSlug" placeholder="pdf-merge-free"></div><div><label for="bDate">발행일</label><input type="date" id="bDate"></div></div>
 </div>
 <div class="row r2">
 <div><label for="bDesc">요약 · 검색 결과 설명 <span class="cnt" id="cDesc"></span></label><input type="text" id="bDesc" maxlength="160" placeholder="계약서 PDF 여러 개를 한 파일로. 업로드 없이 내 PC에서 30초면 끝나요."></div>
@@ -1108,11 +1109,18 @@ $("#anaUCsv").onclick = () => csv(`caretsoft_users_${ANA_DAYS}d.csv`, ["설치�
 
 // --- 블로그 ---
 let BLOG = { items: [], cats: {} }, BEDIT = null, pvTimer = null;
-let BLOG_Q = "", BLOG_CAT = "", BLOG_ST = "";
+let BLOG_Q = "", BLOG_CAT = "", BLOG_ST = "", BLOG_LANG = "ko";
+const LANG_NAME = { ko: "한국어", en: "English", ja: "日本語" }, LANG_BASE = { ko: "/blog/", en: "/en/blog/", ja: "/ja/blog/" };
+const catsFor = (lang) => (lang && lang !== "ko" ? (BLOG.catsI18n || {})[lang] || {} : BLOG.cats);
+function fillCats(lang, keep) {
+  const C = catsFor(lang);
+  $("#bCat").innerHTML = Object.entries(C).map(([k, v]) => `<option value="${k}">${esc(v)}${lang !== "ko" ? " · " + esc(BLOG.cats[k] || "") : ""}</option>`).join("");
+  if (keep && C[keep]) $("#bCat").value = keep;
+}
 function blogStatusKey(x) { if (x.status !== "published") return "draft"; return x.published > BLOG.today ? "scheduled" : "published"; }
 function applyBlog(d) {
   BLOG = d;
-  $("#bCat").innerHTML = Object.entries(BLOG.cats).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+  fillCats("ko");
   const cf = $("#blogCatFilter");
   if (cf) { cf.innerHTML = `<option value="">분류 전체</option>` + Object.entries(BLOG.cats).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join(""); cf.value = BLOG_CAT; }
 }
@@ -1132,15 +1140,19 @@ function renderBlogList() {
   const STF = [["", "전체"], ["published", "발행"], ["scheduled", "예약"], ["draft", "초안"]];
   $("#blogStFilter").innerHTML = STF.map(([k, v]) => `<button type="button" class="btn ${BLOG_ST === k ? "p" : "g"} sm" data-bst="${k}" aria-pressed="${BLOG_ST === k}">${v}</button>`).join("");
   $$("#blogStFilter button").forEach((b) => b.onclick = () => { BLOG_ST = b.dataset.bst; renderBlogList(); });
+  // 언어 탭: 언어마다 블로그가 따로라 한 번에 한 언어만 보여 준다(섞이지 않게)
+  const cnt = (l) => BLOG.items.filter((x) => (x.lang || "ko") === l).length;
+  $("#blogLangTabs").innerHTML = ["ko", "en", "ja"].map((l) => `<button type="button" class="btn ${BLOG_LANG === l ? "p" : "g"} sm" data-bl="${l}">${LANG_NAME[l]} ${cnt(l)}</button>`).join("");
+  $$("#blogLangTabs button").forEach((b) => b.onclick = () => { BLOG_LANG = b.dataset.bl; BLOG_CAT = ""; renderBlogList(); });
   const q = BLOG_Q.trim().toLowerCase();
-  const list = BLOG.items.filter((x) => (!BLOG_CAT || x.category === BLOG_CAT) && (!BLOG_ST || blogStatusKey(x) === BLOG_ST)
+  const list = BLOG.items.filter((x) => (x.lang || "ko") === BLOG_LANG && (!BLOG_CAT || x.category === BLOG_CAT) && (!BLOG_ST || blogStatusKey(x) === BLOG_ST)
     && (!q || String(x.title || "").toLowerCase().includes(q) || String(x.slug || "").toLowerCase().includes(q)));
   const filtered = BLOG_Q.trim() || BLOG_CAT || BLOG_ST;
   $("#blogCount").textContent = BLOG.items.length ? `${filtered ? fmt(list.length) + " / " : ""}${fmt(BLOG.items.length)}편` : "";
   $("#blogList").innerHTML = list.length ? `<table><tr><th>제목</th><th>분류</th><th>상태</th><th>발행일</th><th style="text-align:right"><span title="누적 열람 수(봇 포함 가능). 분석 탭의 '블로그 조회'는 봇을 걸러 낸 숫자라 다를 수 있어요">조회 ⓘ</span></th><th></th></tr>` +
-    list.map((x) => { const [s, c] = blogState(x); return `<tr><td><b>${esc(x.title)}</b> <span class="pill">${/^https:\/\/(toss\.im\/_m\/|toss\.shopping\/)/.test(x.url) ? "토스" : "쿠팡"}</span><div class="muted">/blog/${esc(x.slug)}/${x.author === "blog" ? " · 피클" : ""}${x.comments ? ` · 댓글 ${fmt(x.comments)}` : ""}</div></td>
-<td>${esc(BLOG.cats[x.category] || x.category)}</td><td><span class="pill ${c}">${s}</span></td><td>${x.published || "-"}${x.updated_day ? `<div class="muted">수정 ${x.updated_day}</div>` : ""}</td>
-<td class="n">${fmt(x.views)}</td><td style="text-align:right;white-space:nowrap">${c === "on" ? `<a class="btn g sm" href="/blog/${esc(x.slug)}/" target="_blank">보기</a> ` : ""}<button class="btn g sm" data-bedit="${x.id}">고치기</button></td></tr>`; }).join("") +
+    list.map((x) => { const [s, c] = blogState(x); return `<tr><td><b>${esc(x.title)}</b> <span class="pill">${/^https:\/\/(toss\.im\/_m\/|toss\.shopping\/)/.test(x.url) ? "토스" : "쿠팡"}</span><div class="muted">${LANG_BASE[x.lang || "ko"]}${esc(x.slug)}/${x.author === "blog" ? " · 피클" : ""}${x.comments ? ` · 댓글 ${fmt(x.comments)}` : ""}</div></td>
+<td>${esc(catsFor(x.lang || "ko")[x.category] || x.category)}</td><td><span class="pill ${c}">${s}</span></td><td>${x.published || "-"}${x.updated_day ? `<div class="muted">수정 ${x.updated_day}</div>` : ""}</td>
+<td class="n">${fmt(x.views)}</td><td style="text-align:right;white-space:nowrap">${c === "on" ? `<a class="btn g sm" href="${LANG_BASE[x.lang || "ko"]}${esc(x.slug)}/" target="_blank">보기</a> ` : ""}<button class="btn g sm" data-bedit="${x.id}">고치기</button></td></tr>`; }).join("") +
     `</table><p class="muted" style="margin:8px 0 0">조회 ⓘ = 이 글을 연 누적 횟수예요(봇 포함 가능). 분석 탭의 '블로그 조회'는 봇을 걸러 낸 방문자 기준이라 숫자가 다를 수 있어요.</p>`
     : (BLOG.items.length ? `<div class="empty">조건에 맞는 글이 없어요. 검색어나 필터를 바꿔 보세요.</div>` : `<div class="empty">아직 글이 없어요. 오른쪽 위 [새 글 쓰기]로 시작하세요.</div>`);
   $$("#blogList [data-bedit]").forEach((b) => b.onclick = () => openBlog(+b.dataset.bedit));
@@ -1223,7 +1235,7 @@ function cnt() {
   $("#cBody").textContent = `${$("#bBody").value.replace(/\s/g, "").length.toLocaleString()}자 (공백 빼고)`;
 }
 // --- 편집기 변경 추적(더티 플래그) ---
-const B_FIELDS = ["bTitle", "bSlug", "bCat", "bDesc", "bKw", "bImg", "bBody", "bDate"];
+const B_FIELDS = ["bLang", "bTitle", "bSlug", "bCat", "bDesc", "bKw", "bImg", "bBody", "bDate"];
 let B_SNAP = "";
 const bSnap = () => B_FIELDS.map((id) => $("#" + id).value).join("\u0001");
 const isBlogEditing = () => CUR_TAB === "blog" && !$("#blogEditView").classList.contains("hide");
@@ -1315,7 +1327,7 @@ function renderPreview() {
 function schedulePv() { clearTimeout(pvTimer); pvTimer = setTimeout(renderPreview, 90); }
 $("#bPvSrv").onclick = async () => {
   const b = $("#bPvSrv"); b.disabled = true; const old = b.textContent; b.textContent = "확인 중…";
-  try { const d = await api("blog/preview", { method: "POST", body: JSON.stringify({ body: $("#bBody").value }) });
+  try { const d = await api("blog/preview", { method: "POST", body: JSON.stringify({ body: $("#bBody").value, lang: $("#bLang").value }) });
     $("#bPv").innerHTML = d.html || '<p class="muted">본문을 쓰면 여기에 보여요.</p>'; toast("서버 결과로 확인했어요."); }
   catch (e) { toast(e.message); }
   b.disabled = false; b.textContent = old;
@@ -1363,12 +1375,14 @@ $("#bRestoreNo").onclick = () => {
   toast("자동 백업본을 버렸어요.");
 };
 async function openBlog(id) {
-  let p = { title: "", slug: "", category: "capture", description: "", keywords: "", image: "", body: "", status: "draft", published: BLOG.today }, link = "";
+  let p = { title: "", slug: "", category: "capture", description: "", keywords: "", image: "", body: "", status: "draft", published: BLOG.today, lang: BLOG_LANG }, link = "";
   if (id) { try { const d = await api("blog/post?id=" + id); p = d.post; link = d.previewUrl; } catch (e) { alert(e.message); return; } }
   BEDIT = id || null;
   $("#blogListView").classList.add("hide"); $("#blogEditView").classList.remove("hide");
   $("#bHead").textContent = id ? "글 고치기" : "새 글";
   const [s, c] = id ? blogState(p) : ["새 글", ""]; $("#bState").textContent = s; $("#bState").className = "pill " + c;
+  $("#bLang").value = p.lang || "ko"; fillCats($("#bLang").value, p.category);
+  $("#bLang").disabled = !!id && p.status === "published" && p.published <= BLOG.today;
   $("#bTitle").value = p.title; $("#bSlug").value = p.slug; $("#bCat").value = p.category; $("#bDesc").value = p.description || "";
   $("#bKw").value = p.keywords || ""; $("#bImg").value = p.image || ""; $("#bBody").value = p.body || ""; $("#bDate").value = p.published || BLOG.today;
   $("#bImgPrev").src = p.image || ""; $("#bImgPrev").style.visibility = p.image ? "visible" : "hidden";
@@ -1407,7 +1421,7 @@ async function saveBlog(status) {
     if (w.length) msg = "발행 전 확인이 필요해요:\n· " + w.join("\n· ") + "\n\n" + msg;
     if (!confirm(msg)) return;
   }
-  const body = { id: BEDIT, title: $("#bTitle").value, slug: $("#bSlug").value, category: $("#bCat").value, description: $("#bDesc").value,
+  const body = { id: BEDIT, lang: $("#bLang").value, title: $("#bTitle").value, slug: $("#bSlug").value, category: $("#bCat").value, description: $("#bDesc").value,
     keywords: $("#bKw").value, image: $("#bImg").value, body: $("#bBody").value, status, published: $("#bDate").value };
   try { const d = await api("blog", { method: "POST", body: JSON.stringify(body) });
     clearDraftLocal(BEDIT); clearDraftLocal(d.id); clearDraftLocal(null);
@@ -1426,6 +1440,7 @@ function insertAt(txt) {
   cnt(); markDirty(); schedulePv();
 }
 $("#bNew").onclick = () => openBlog(0);
+$("#bLang").onchange = () => { fillCats($("#bLang").value, $("#bCat").value); schedulePv(); };
 $("#bBack").onclick = () => { if (confirmLeaveBlogEdit()) loadBlog(); };
 $("#bDraft").onclick = () => saveBlog("draft");
 $("#bPub").onclick = () => saveBlog("published");
