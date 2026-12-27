@@ -29,7 +29,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretZip"
 APP_KO = "칼렛압축"
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 ICON = "banners/caretzip_icon.png"
 HELP_URL = "https://caretsoft.co.kr/zip"
 SPEC = ui.AppSpec(APP, VERSION, "압축 풀기·압축하기", ICON, sendto=True,
@@ -373,7 +373,7 @@ class App:
             tip = tk.Frame(b, bg=C["surf"])
             tip.pack(fill="x", pady=(P(16), 0))
             label(tip, "깨진 한글 이름(윈도우·맥에서 만든 압축)은 자동으로 바로잡고, __MACOSX 같은 찌꺼기 파일은 빼고 풀어요.",
-                  bg=C["surf"], wraplength=P(290), size=8).pack(fill="x", padx=P(10), pady=P(8))
+                  bg=C["surf"], wraplength=P(262), size=8).pack(fill="x", padx=P(10), pady=P(8))
         else:
             self.add_folder_btn.pack(side="left", padx=(P(6), 0), before=self.remove_btn)
             label(b, "어떤 형식으로?", fg=C["text"], size=10, bold=True).pack(fill="x")

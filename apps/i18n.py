@@ -258,9 +258,12 @@ def install():
         orig_fmt = ttk._format_optdict
 
         def _format_optdict(optdict, script=False, ignore=None):
-            if isinstance(optdict, dict) and "text" in optdict:
+            if isinstance(optdict, dict) and ("text" in optdict or "font" in optdict):
                 optdict = dict(optdict)
-                optdict["text"] = tr(optdict["text"])
+                if "text" in optdict:
+                    optdict["text"] = tr(optdict["text"])
+                if "font" in optdict:  # ttk 스타일 글꼴(표·머리글)도 그 언어 글꼴로 (한국어 글꼴은 \ 를 ₩ 로 그린다)
+                    optdict["font"] = _fix_font(optdict["font"])
             return orig_fmt(optdict, script, ignore)
         ttk._format_optdict = _format_optdict
     except Exception:

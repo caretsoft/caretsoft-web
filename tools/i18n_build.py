@@ -193,7 +193,7 @@ def home(lang):
           "url": f"{SITE}/{lang}/{a}", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication",
           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": L["apps"][a]["short"]}} for i, a in enumerate(APPS)]}]}
     cards = "".join(f"""<article class="card7"><img src="/brand/caret{a}.svg" alt=""><h3>{NAME[a]}</h3><div class="k">{L['apps'][a]['kind']} · Windows</div>
-<p>{L['apps'][a]['short']}</p><div class="row"><a class="b p" href="/download/{a}?from={lang}_home">↓ {L['dl']}</a><a class="b g" href="/{lang}/{a}">{L['see_guide']}</a></div></article>""" for a in APPS)
+<p>{L['apps'][a]['short']}</p><div class="row"><a class="b p" href="/{lang}/{a}?from={lang}_home#download">↓ {L['dl']}</a><a class="b g" href="/{lang}/{a}">{L['see_guide']}</a></div></article>""" for a in APPS)
     body = f"""<main class="solo" style="max-width:1100px">
 <section class="hero7"><h1>{L['home_h1']}</h1><p>{L['home_lead']}</p>
 <div class="uinote">{L['ui_note']}</div></section>

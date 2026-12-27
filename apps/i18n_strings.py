@@ -1015,6 +1015,21 @@ S = {
 
 S["가볍고 빠른 화면 캡처"] = ("Fast, lightweight screen capture", "軽くて速い画面キャプチャ")
 
+# 화면에서 잘리던 문구 짧게 (2026-12-27)
+S['창을 닫으면 작업 표시줄로 최소화돼요'] = ('Closing hides it to the taskbar', '閉じるとタスクバーへ')
+S['F:{0}×{1}  ·  {2} 약 {3}{4}'] = ('{0}×{1} · {2} ~{3}{4}', '{0}×{1} · {2} 約{3}{4}')
+S['누르면 아래 값이 맞춰져요'] = ('Fills in the settings', '下の設定に反映')
+S['결과 미리보기'] = ('Preview', '結果')
+S['물건에 맞춰 자르기'] = ('Crop to subject', '被写体で切る')
+S['정사각 가운데'] = ('Square, centered', '正方形の中央')
+S['파일마다 따로 저장 (여러 PDF를 넣었을 때)'] = ('Save each PDF separately', 'ファイルごとに別々に保存（複数のPDFを入れたとき）')
+S['깨진 한글 이름(윈도우·맥에서 만든 압축)은 자동으로 바로잡고, __MACOSX 같은 찌꺼기 파일은 빼고 풀어요.'] = ('Garbled names from Windows or Mac archives are fixed, and __MACOSX leftovers are skipped.', '文字化けしたファイル名（Windows・Mac で作った圧縮）は自動で直し、__MACOSX などの不要ファイルは除いて解凍します。')
+S['  ·  노란색은 깨진 한글을 바로잡은 이름'] = ('  ·  yellow = fixed names', '  ·  黄色＝直した名前')
+S['  ·  골라서 일부만 풀 수 있어요 (Ctrl·Shift로 여러 개, 두 번 누르면 열기)'] = ('  ·  select to extract only some', '  ·  選んで一部だけ解凍')
+S['🔒 암호 필요 (풀 때 물어봐요)'] = ('🔒 Password needed', '🔒 パスワードが必要')
+
+S['F:{0}개 파일 · {1}쪽'] = ('Files: {0} · Pages: {1}', '{0}個のファイル · {1}ページ')
+
 # 좁은 자리(CaretCapture 홈 타일 등)용 짧은 번역: cc.trs()
 SHORT = {
     "영역 · 창 캡처": ("Region · window", "範囲・ウィンドウ"),

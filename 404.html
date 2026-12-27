@@ -1,4 +1,13 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>페이지를 찾을 수 없어요 | caretsoft 칼렛소프트</title>
-<style>body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;background:#f6f7f5;color:#121417;display:grid;place-items:center;min-height:100vh;text-align:center}a{display:inline-block;margin-top:20px;background:#12b886;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700}p{color:#4a5059}</style></head>
-<body><div><h1>페이지를 찾을 수 없어요</h1><p>주소가 바뀌었거나 아직 준비 중인 페이지예요.</p><a href="/">caretsoft 홈으로</a></div><script src="/hit.js" defer></script>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>페이지를 찾을 수 없어요 | caretsoft 칼렛소프트</title>
+<style>body{margin:0;font-family:'Noto Sans KR','Noto Sans JP',system-ui,sans-serif;background:#f6f7f5;color:#121417;display:grid;place-items:center;min-height:100vh;text-align:center;padding:0 20px}a.h{display:inline-block;margin-top:20px;background:#12b886;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700}p{color:#4a5059}.alt{margin-top:18px;font-size:14px}.alt a{color:#4a5059;margin:0 6px}</style>
+<script>
+/* /en/·/ja/ 주소(또는 그 언어 브라우저)에서는 그 나라 말로 */
+(function(){var p=location.pathname,l=/^\/en(\/|$)/.test(p)?"en":/^\/ja(\/|$)/.test(p)?"ja":null;
+if(!l)return;var T={en:["Page not found","The address may have changed, or the page isn't ready yet.","Go to caretsoft home","Page not found | caretsoft"],
+ja:["ページが見つかりません","アドレスが変わったか、まだ準備中のページです。","caretsoft ホームへ","ページが見つかりません | caretsoft"]}[l];
+document.documentElement.lang=l;document.title=T[3];
+document.addEventListener("DOMContentLoaded",function(){document.querySelector("h1").textContent=T[0];document.querySelector("p").textContent=T[1];var a=document.querySelector("a.h");a.textContent=T[2];a.href="/"+l+"/";var x=document.querySelector(".alt");if(x)x.remove();});})();
+</script></head>
+<body><div><h1>페이지를 찾을 수 없어요</h1><p>주소가 바뀌었거나 아직 준비 중인 페이지예요.</p><a class="h" href="/">caretsoft 홈으로</a>
+<div class="alt"><a href="/en/" lang="en">English</a>·<a href="/ja/" lang="ja">日本語</a></div></div><script src="/hit.js" defer></script>
 </body></html>

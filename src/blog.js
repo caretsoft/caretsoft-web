@@ -40,14 +40,14 @@ const T = {
     related: "Related posts", by: "caretsoft", views: "views", coll: (c) => `${c} posts`, collLead: (c) => `Posts about ${c.toLowerCase()}.`,
     title: "caretsoft Blog — Free Windows tools and PC tips", lead: "Screen capture, photos, PDF and more. Short guides to get PC work done faster with free tools.",
     desc: "How-to guides for caretsoft's free Windows tools: screen capture, bulk photo resizing, PDF merging, zip files and more.",
-    empty: 'The first posts are on their way. Meanwhile, see the <a href="/en/capture">capture</a> · <a href="/en/image">image</a> · <a href="/en/pdf">PDF</a> guides.',
+    empty: 'The first posts are on their way. Meanwhile, see the program guides: <a href="/en/capture">CaretCapture</a> · <a href="/en/image">CaretImage</a> · <a href="/en/pdf">CaretPDF</a> · <a href="/en/zip">CaretZip</a> · <a href="/en/view">CaretView</a> · <a href="/en/record">CaretRecord</a> · <a href="/en/dup">CaretDup</a>',
     dlSmall: "Windows 10/11 · Free for personal and business use · No sign-up", guide: (n) => `Read the full ${n} guide →`,
     preview: "<b>Preview</b> · This post is not published yet. Please don't share this link.", date: (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }) },
   ja: { html: "ja", site: "caretsoft", blog: "ブログ", blogName: "caretsoft ブログ", home: "ホーム", programs: "ソフト", dl: "無料ダウンロード", all: "すべて",
     related: "あわせて読みたい", by: "caretsoft", views: "閲覧", coll: (c) => `${c}の記事`, collLead: (c) => `${c}に関する記事をまとめました。`,
     title: "caretsoft ブログ — 無料Windowsソフトの使い方とPC作業のコツ", lead: "画面キャプチャ、写真、PDFなど。無料ソフトでPC作業を早く終わらせる方法を紹介します。",
     desc: "caretsoftの無料Windowsソフトの使い方。画面キャプチャ、写真の一括リサイズ、PDF結合、圧縮・解凍など。",
-    empty: '最初の記事を準備しています。その間に<a href="/ja/capture">キャプチャ</a>・<a href="/ja/image">画像</a>・<a href="/ja/pdf">PDF</a>の使い方をご覧ください。',
+    empty: '最初の記事を準備しています。その間にソフトの使い方をご覧ください：<a href="/ja/capture">CaretCapture</a>・<a href="/ja/image">CaretImage</a>・<a href="/ja/pdf">CaretPDF</a>・<a href="/ja/zip">CaretZip</a>・<a href="/ja/view">CaretView</a>・<a href="/ja/record">CaretRecord</a>・<a href="/ja/dup">CaretDup</a>',
     dlSmall: "Windows 10/11 · 個人・法人とも無料 · 登録不要", guide: (n) => `${n}の詳しい使い方 →`,
     preview: "<b>プレビュー</b> · まだ公開されていない記事です。このURLは共有しないでください。", date: (d) => { const [y, m, dd] = String(d).split("-"); return `${y}年${+m}月${+dd}日`; } },
 };
@@ -84,7 +84,7 @@ function shortcode(name, arg, lang = "ko") {
   if (lang !== "ko") {
     // 영어·일본어 글: 다운로드·사용법 상자만 그 나라 말로. 한국 전용 상자(박스·마진·가림 등)와 제휴 상품 자리는 넣지 않는다
     const t = T[lang];
-    if (name === "download" && APPS[arg]) return `<div class="dl"><div><b>${APPS[arg][0]}</b> · ${APPS_I18N[lang][arg]}<br><small>${t.dlSmall}</small></div><a class="btn" href="/download/${arg}?from=blog_${lang}">${t.dl}</a></div>`;
+    if (name === "download" && APPS[arg]) return `<div class="dl"><div><b>${APPS[arg][0]}</b> · ${APPS_I18N[lang][arg]}<br><small>${t.dlSmall}</small></div><a class="btn" href="${["care", "sheet"].includes(arg) ? `/download/${arg}?from=blog_${lang}` : `/${lang}/${arg}?from=blog_${lang}#download`}">${t.dl}</a></div>`;
     // 영어·일본어 사용법 페이지가 있는 7종만 (care·sheet는 아직 한국어뿐이라 링크하지 않는다)
     if (name === "guide" && ["capture", "image", "pdf", "zip", "view", "record", "dup"].includes(arg)) return `<p class="more"><a href="${LB(lang)}/${arg}">${t.guide(APPS[arg][0])}</a></p>`;
     if (name === "tip" || name === "warn") return `<div class="${name}"><p>${inline(arg)}</p></div>`;

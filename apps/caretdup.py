@@ -28,7 +28,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretDup"
 APP_KO = "칼렛정리"
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 ICON = "banners/caretdup_icon.png"
 HELP_URL = "https://caretsoft.co.kr/dup"
 SPEC = ui.AppSpec(APP, VERSION, "중복 사진·큰 파일 정리", ICON, sendto=False,
@@ -515,7 +515,7 @@ class App:
                     im.draft("RGB", (800, 800))
                     im = ImageOps.exif_transpose(im).convert("RGB")
                     w = max(100, self.pv.winfo_width() - 8)
-                    h = max(100, self.pv.winfo_height() - 8)
+                    h = max(100, min(self.pv.winfo_height() - 8, self.P(170)))  # 아래 단추가 밀려나지 않게
                     im.thumbnail((w, h))
                     self._thumb = ImageTk.PhotoImage(im)
                 self.pv.config(image=self._thumb, text="")
