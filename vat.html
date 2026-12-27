@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>부가세 계산기 — 공급가액·합계 금액 역산, 세금계산서 여러 품목, 간이과세자 | CaretVAT(칼렛부가세) · caretsoft 칼렛소프트</title>
+<meta name="description" content="공급가액으로 부가세·합계를, 부가세 포함 금액으로 공급가액을 거꾸로 계산합니다. 세금계산서 여러 품목 계산과 엑셀 복사, 한글 금액 표기(금 일백일십만원정), 간이과세자 업종별 부가가치율 납부세액까지. 무료, 설치 없음.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="caretsoft 칼렛소프트">
+<meta property="og:title" content="부가세 계산기 — 공급가액·합계 역산, 한글 금액까지 | CaretVAT">
+<meta property="og:description" content="부가세 포함 금액에서 공급가액 거꾸로 계산, 세금계산서 여러 품목, 간이과세자 납부세액. 무료, 입력값 저장 안 함.">
+<meta property="og:image" content="https://caretsoft.co.kr/og_vat.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://caretsoft.co.kr/vat">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsoft_180.png">
+<link rel="canonical" href="https://caretsoft.co.kr/vat">
+<link rel="alternate" type="application/rss+xml" title="caretsoft" href="https://caretsoft.co.kr/rss.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#121417;--sub:#4a5059;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#12a383;--mint-d:#0b8a6b;--mint-l:#e3f7f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--mint-d);text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:900;font-size:19px}
+.eyebrow{margin-top:28px;font-size:15px;font-weight:800;color:var(--sub);display:flex;align-items:center;gap:8px}
+.eyebrow img{width:26px;height:26px}
+h1{font-size:38px;font-weight:900;letter-spacing:-1px;margin:6px 0 8px}
+.lead{color:var(--sub);font-size:17px;margin:0 0 22px;line-height:1.6}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}
+label,.lab{display:block;font-size:14px;font-weight:700;margin:0 0 8px}
+.f{position:relative}
+.f input,.f select{width:100%;font:inherit;font-size:17px;font-weight:700;padding:11px 40px 11px 12px;border:1.5px solid #d6d9d2;border-radius:10px;outline:none;background:#fff}
+.f select{padding-right:12px;font-size:15px}
+.f input:focus,.f select:focus{border-color:var(--mint)}
+.f em{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mute);font-size:13px;pointer-events:none}
+.row{margin-top:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{flex:1;border:0;background:none;font:inherit;font-size:14px;padding:9px 6px;border-radius:8px;cursor:pointer;color:var(--sub);white-space:nowrap}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.hint{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:var(--mint);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:12px 18px;border-radius:10px;cursor:pointer}
+.btn:hover{background:var(--mint-d)}.btn.g{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.g:hover{border-color:var(--mint)}
+.btn[disabled]{opacity:.45;cursor:default}
+.cta{margin-top:20px;background:linear-gradient(135deg,#0f3d30,#12b886);color:#fff;border-radius:16px;padding:22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.cta b{font-size:18px}.cta p{margin:4px 0 0;color:#d6f5ea;font-size:14px}
+.cta a{background:#fff;color:#0f3d30;font-weight:700;padding:12px 18px;border-radius:10px;white-space:nowrap}
+.faq{margin:48px 0}.faq h2{font-size:26px}
+.faq details{border-bottom:1px solid var(--line);padding:16px 2px}
+.faq summary{font-weight:700;cursor:pointer}.faq p{color:var(--sub);line-height:1.7;margin:10px 0 0}
+.howto{margin:40px 0 0}.howto h2{font-size:24px}.howto ol{color:var(--sub);line-height:1.9;padding-left:22px}
+.safe{display:inline-flex;align-items:center;gap:6px;background:var(--mint-l);color:var(--mint-d);font-weight:700;font-size:13px;border-radius:999px;padding:6px 12px}
+@media(max-width:860px){h1{font-size:30px}}
+
+.tabs{display:flex;gap:6px;margin:6px 0 18px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:#fff;font:inherit;font-weight:700;font-size:15px;padding:11px 18px;border-radius:12px;cursor:pointer;color:var(--sub)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pane{display:none}.pane.on{display:grid;grid-template-columns:420px 1fr;gap:22px;align-items:start}
+.big input{font-size:26px!important;padding:14px 44px 14px 14px!important}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.quick button{border:1px solid var(--line);background:#fff;font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;cursor:pointer}
+.res{display:grid;gap:10px}
+.res .r{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border-radius:12px;padding:14px 16px;gap:10px}
+.res .r span{color:var(--sub);font-size:14px}.res .r b{font-size:24px;font-variant-numeric:tabular-nums}
+.res .r.tot{background:var(--mint-l)}.res .r.tot b{color:var(--mint-d);font-size:28px}
+.res .r button{border:0;background:#fff;border-radius:8px;font:inherit;font-size:12px;padding:5px 9px;cursor:pointer;color:var(--sub);margin-left:6px}
+.han{margin-top:14px;background:#fff;border:1px dashed #c9d2cc;border-radius:12px;padding:14px 16px;font-size:16px;line-height:1.6;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.han small{display:block;color:var(--mute);font-size:12px}
+table.items{width:100%;border-collapse:collapse;font-size:14px}
+table.items th{font-size:12px;color:var(--mute);text-align:left;padding:6px 4px;font-weight:600}
+table.items td{padding:4px}
+table.items input{width:100%;font:inherit;font-size:14px;padding:8px;border:1.5px solid #d6d9d2;border-radius:8px;outline:none}
+table.items input:focus{border-color:var(--mint)}
+table.items td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding:4px 8px}
+table.items .x{border:0;background:none;color:#adb5bd;font-size:18px;cursor:pointer}
+table.items tfoot td{font-weight:800;border-top:2px solid var(--ink);padding-top:10px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#121417;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}.toast.on{opacity:1}
+@media(max-width:900px){.pane.on{grid-template-columns:1fr}.res .r b{font-size:21px}}
+
+</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebApplication", "name": "CaretVAT", "alternateName": "칼렛부가세", "url": "https://caretsoft.co.kr/vat", "description": "부가세 계산기: 공급가액·합계 역산, 여러 품목, 간이과세자 (웹)", "applicationCategory": "FinanceApplication", "browserRequirements": "모든 최신 브라우저", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "publisher": {"@type": "Organization", "name": "caretsoft (㈜칼렛바이오)"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "부가세는 어떻게 계산하나요?", "acceptedAnswer": {"@type": "Answer", "text": "공급가액(부가세를 뺀 금액)의 10%가 부가세예요. 공급가액 100,000원이면 부가세 10,000원, 합계 110,000원이에요. 합계 금액만 알 때는 합계 ÷ 1.1이 공급가액이고, 합계 − 공급가액이 부가세예요."}}, {"@type": "Question", "name": "부가세 포함 금액에서 공급가액을 거꾸로 구하면 1원이 안 맞아요.", "acceptedAnswer": {"@type": "Answer", "text": "합계 ÷ 1.1이 딱 나누어떨어지지 않으면 원 단위 끝수가 생겨요. 이 계산기는 공급가액의 원 미만을 버리고(기본), 부가세는 합계에서 공급가액을 뺀 값으로 맞춰 합계가 늘 입력한 금액과 같게 해요. 끝수 처리는 '버림·반올림·올림'에서 바꿀 수 있어요."}}, {"@type": "Question", "name": "세금계산서 품목이 여러 개일 때는요?", "acceptedAnswer": {"@type": "Answer", "text": "'여러 품목' 탭에서 품목·수량·단가를 넣으면 줄마다 공급가액·세액을 계산하고 합계를 내요. 줄마다 끝수를 처리하므로 실제 세금계산서와 같은 방식이에요. 결과는 엑셀에 붙여 넣을 수 있게 복사돼요."}}, {"@type": "Question", "name": "간이과세자 부가세는 어떻게 계산하나요?", "acceptedAnswer": {"@type": "Answer", "text": "매출(부가세 포함 공급대가) × 업종별 부가가치율 × 10%에서, 세금계산서 등으로 받은 매입(공급대가)의 0.5%를 빼서 대략의 납부세액을 구해요. 부가가치율은 소매·음식점업 15%, 제조업 20%, 숙박업 25%, 건설·운수·정보통신·그 밖의 서비스업 30%, 금융·전문서비스·부동산임대업 등 40%예요. 신용카드 매출 공제 등은 빠져 있으니 실제 신고 전에는 홈택스나 세무 대리인과 확인하세요."}}, {"@type": "Question", "name": "한글 금액 표기는 어디에 쓰나요?", "acceptedAnswer": {"@type": "Answer", "text": "세금계산서·견적서·계약서·영수증에 '금 일백일십만원정(₩1,100,000)'처럼 숫자를 고칠 수 없게 한글로 함께 적을 때 써요. 버튼을 누르면 복사돼요."}}, {"@type": "Question", "name": "입력한 금액이 저장되나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 계산은 모두 이 브라우저 안에서 하고 어디에도 보내지 않아요."}}]}
+</script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="/"><img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="40"></a>
+<a href="/" style="color:var(--sub);font-size:15px">← 프로그램 모음</a>
+</div></header>
+<main class="wrap">
+<div class="eyebrow"><img src="brand/caretvat.svg" alt="">CaretVAT · 칼렛부가세</div>
+<h1>부가세 계산기 (공급가액·합계 금액 역산)</h1>
+<p class="lead">공급가액을 넣으면 부가세와 합계를, <b>부가세 포함 금액</b>을 넣으면 공급가액과 부가세를 거꾸로 계산해요. 세금계산서용 <b>여러 품목 계산</b>, <b>한글 금액 표기</b>, <b>간이과세자 납부세액</b>까지 한 곳에서.</p>
+<span class="safe">🔒 입력값은 어디에도 보내지 않아요 · 무료 · 설치 없음</span>
+<div class="tabs" id="tabs" style="margin-top:22px"><button data-t="one" class="on">금액 하나</button><button data-t="items">여러 품목 (세금계산서)</button><button data-t="simple">간이과세자</button></div>
+
+<div class="pane on" id="p_one">
+<div class="card">
+<label>무엇을 알고 있나요?</label>
+<div class="seg" id="mode"><button data-v="supply" class="on">공급가액 (부가세 별도)</button><button data-v="total">합계 금액 (부가세 포함)</button></div>
+<div class="row big"><label id="amtLab">공급가액</label><div class="f"><input id="amt" type="text" inputmode="numeric" value="1,000,000" autocomplete="off"><em>원</em></div>
+<div class="quick"><button data-a="10000">+1만</button><button data-a="100000">+10만</button><button data-a="1000000">+100만</button><button data-a="10000000">+1000만</button><button data-a="0">지우기</button></div></div>
+<div class="two row"><div><label>세율</label><div class="f"><select id="rate"><option value="10">10% (일반)</option><option value="0">0% (영세율)</option></select></div></div>
+<div><label>원 단위 끝수</label><div class="f"><select id="rnd"><option value="floor">버림 (기본)</option><option value="round">반올림</option><option value="ceil">올림</option></select></div></div></div>
+<div class="hint">합계 금액으로 계산하면 공급가액의 끝수를 처리하고, 부가세는 합계 − 공급가액으로 맞춰요. 그래서 합계는 늘 넣은 금액 그대로예요.</div>
+</div>
+<div>
+<div class="card"><div class="res" id="res"></div>
+<div class="han"><div><small>한글 금액 (합계)</small><span id="han"></span></div><button class="btn g" id="hanCopy" style="padding:9px 12px;font-size:13px">복사</button></div>
+<div class="acts" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn" id="copyAll">결과 복사</button><button class="btn g" id="toItems">여러 품목으로 →</button></div></div>
+</div>
+</div>
+
+<div class="pane" id="p_items">
+<div class="card" style="grid-column:1/-1">
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><div class="seg" id="imode" style="flex:1;min-width:260px"><button data-v="supply" class="on">단가가 공급가액</button><button data-v="total">단가가 부가세 포함</button></div>
+<button class="btn g" id="addRow">＋ 품목 추가</button></div>
+<div style="overflow-x:auto"><table class="items"><thead><tr><th style="width:30%">품목</th><th style="width:10%">수량</th><th style="width:16%">단가</th><th style="text-align:right">공급가액</th><th style="text-align:right">세액</th><th style="text-align:right">합계</th><th></th></tr></thead>
+<tbody id="rows"></tbody><tfoot><tr><td colspan="3">합계</td><td class="n" id="tS"></td><td class="n" id="tV"></td><td class="n" id="tT"></td><td></td></tr></tfoot></table></div>
+<div class="han"><div><small>한글 금액 (합계)</small><span id="ihan"></span></div><button class="btn g" id="ihanCopy" style="padding:9px 12px;font-size:13px">복사</button></div>
+<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn" id="copyTsv">엑셀로 복사</button><button class="btn g" id="clearRows">모두 지우기</button></div>
+<div class="hint">줄마다 공급가액·세액의 원 미만을 버려서 계산해요(세금계산서 방식). 엑셀로 복사하면 표 그대로 붙여 넣을 수 있어요.</div>
+</div>
+</div>
+
+<div class="pane" id="p_simple">
+<div class="card">
+<label>업종 (부가가치율)</label>
+<div class="f"><select id="sInd"><option value="15">소매업·음식점업·재생용 재료 수집 판매 · 15%</option><option value="20">제조업·농업·임업·어업·소화물 전문 운송 · 20%</option><option value="25">숙박업 · 25%</option><option value="30" selected>건설·운수·창고·정보통신·그 밖의 서비스업 · 30%</option><option value="40">금융·보험 관련, 전문·과학·기술 서비스, 사업시설관리·임대, 부동산 관련·임대 · 40%</option></select></div>
+<div class="row"><label>매출 (부가세 포함 공급대가, 신고 기간 합계)</label><div class="f"><input id="sSales" type="text" inputmode="numeric" value="30,000,000"><em>원</em></div></div>
+<div class="row"><label>세금계산서·카드 등으로 받은 매입 (부가세 포함)</label><div class="f"><input id="sBuy" type="text" inputmode="numeric" value="10,000,000"><em>원</em></div></div>
+<div class="hint">신용카드 매출 발행 공제, 전자신고 공제, 의제매입 등은 넣지 않은 대략의 계산이에요. 해당 과세기간 공급대가가 4,800만 원 미만이면 납부 의무가 면제돼요.</div>
+</div>
+<div><div class="card"><div class="res" id="sres"></div>
+<div class="hint" style="margin-top:12px">계산: 매출 × 부가가치율 × 10% − 매입 × 0.5%. 실제 신고 전에는 홈택스 신고 화면이나 세무 대리인과 확인하세요.</div></div></div>
+</div>
+<div class="aff" data-slot="vat" data-title="사장님들이 많이 쓰는 도구"></div>
+<div class="cta"><div><b>부가세 아끼는 법, 포장비부터</b><p>칼렛스토어는 세금계산서 발행되는 친환경 포장재를 소량부터 공장 직거래 가격으로 받아 보세요.</p></div>
+<a href="https://www.caretstore.co.kr/?utm_source=caretsoft&utm_medium=tool&utm_campaign=caretvat" target="_blank" rel="noopener">칼렛스토어 보기 →</a></div>
+
+<section class="howto"><h2>이렇게 써 보세요</h2><ol>
+<li><b>금액 하나</b>: 견적서 공급가액을 넣으면 부가세와 합계가, 카드로 받은 합계 금액을 넣으면 공급가액과 부가세가 바로 나와요.</li>
+<li><b>여러 품목</b>: 세금계산서·견적서처럼 품목·수량·단가를 넣고 '엑셀로 복사'로 붙여 넣으세요.</li>
+<li><b>간이과세자</b>: 업종을 고르고 매출·매입을 넣으면 대략의 납부세액이 나와요.</li>
+<li>한글 금액 표기(금 일백일십만원정)는 계약서·영수증에 그대로 복사해 쓰세요.</li>
+</ol></section>
+<p style="margin-top:30px;font-size:14px;color:var(--sub)">함께 쓰면 좋은 도구: <a href="/margin">스마트스토어·쿠팡 마진 계산기</a> · <a href="/mask">신분증·통장사본 개인정보 가리기</a> · <a href="/box">택배박스 계산기</a></p>
+<section class="faq">
+<h2>자주 묻는 질문</h2>
+<details><summary>부가세는 어떻게 계산하나요?</summary><p>공급가액(부가세를 뺀 금액)의 10%가 부가세예요. 공급가액 100,000원이면 부가세 10,000원, 합계 110,000원이에요. 합계 금액만 알 때는 합계 ÷ 1.1이 공급가액이고, 합계 − 공급가액이 부가세예요.</p></details>
+<details><summary>부가세 포함 금액에서 공급가액을 거꾸로 구하면 1원이 안 맞아요.</summary><p>합계 ÷ 1.1이 딱 나누어떨어지지 않으면 원 단위 끝수가 생겨요. 이 계산기는 공급가액의 원 미만을 버리고(기본), 부가세는 합계에서 공급가액을 뺀 값으로 맞춰 합계가 늘 입력한 금액과 같게 해요. 끝수 처리는 '버림·반올림·올림'에서 바꿀 수 있어요.</p></details>
+<details><summary>세금계산서 품목이 여러 개일 때는요?</summary><p>'여러 품목' 탭에서 품목·수량·단가를 넣으면 줄마다 공급가액·세액을 계산하고 합계를 내요. 줄마다 끝수를 처리하므로 실제 세금계산서와 같은 방식이에요. 결과는 엑셀에 붙여 넣을 수 있게 복사돼요.</p></details>
+<details><summary>간이과세자 부가세는 어떻게 계산하나요?</summary><p>매출(부가세 포함 공급대가) × 업종별 부가가치율 × 10%에서, 세금계산서 등으로 받은 매입(공급대가)의 0.5%를 빼서 대략의 납부세액을 구해요. 부가가치율은 소매·음식점업 15%, 제조업 20%, 숙박업 25%, 건설·운수·정보통신·그 밖의 서비스업 30%, 금융·전문서비스·부동산임대업 등 40%예요. 신용카드 매출 공제 등은 빠져 있으니 실제 신고 전에는 홈택스나 세무 대리인과 확인하세요.</p></details>
+<details><summary>한글 금액 표기는 어디에 쓰나요?</summary><p>세금계산서·견적서·계약서·영수증에 '금 일백일십만원정(₩1,100,000)'처럼 숫자를 고칠 수 없게 한글로 함께 적을 때 써요. 버튼을 누르면 복사돼요.</p></details>
+<details><summary>입력한 금액이 저장되나요?</summary><p>아니요. 계산은 모두 이 브라우저 안에서 하고 어디에도 보내지 않아요.</p></details>
+</section>
+</main>
+<footer style="border-top:1px solid #e3e5e0;color:#6b7079;font-size:13px;line-height:1.8;padding:26px 20px;text-align:center;margin-top:40px">
+㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com · © 2026 caretsoft<br>
+<a href="terms" style="color:#3f454e">이용약관</a> · <a href="privacy" style="color:#3f454e"><b>개인정보처리방침</b></a> · <a href="licenses" style="color:#3f454e">오픈소스 라이선스</a>
+</footer>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const won=x=>Math.round(x).toLocaleString('ko-KR');
+const num=v=>{const n=parseFloat(String(v).replace(/[^\d.-]/g,''));return isFinite(n)?n:0;};
+function ev(e){try{navigator.sendBeacon&&navigator.sendBeacon('/api/hit',JSON.stringify({p:'/vat/'+e,q:'',r:''}));}catch(x){}}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1800);}
+function copy(t,m){(navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(e){}a.remove();}).finally(()=>toast(m||'복사했어요'));}
+function seg(id,cb){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v);});}
+const segv=id=>$(id).querySelector('.on').dataset.v;
+const R={floor:Math.floor,round:Math.round,ceil:Math.ceil};
+// 한글 금액: 1,100,000 → 일백일십만
+function hangul(n){n=Math.floor(Math.abs(n));if(!n)return '영';const d=['','일','이','삼','사','오','육','칠','팔','구'],u=['','십','백','천'],big=['','만','억','조','경'];
+ let s='',g=0;while(n>0){const part=n%10000;if(part){let p='';const ds=String(part).padStart(4,'0');for(let i=0;i<4;i++){const k=+ds[i];if(k)p+=d[k]+u[3-i];}s=p+big[g]+s;}n=Math.floor(n/10000);g++;}return s;}
+const hanText=t=>'금 '+hangul(t)+'원정 (₩'+won(t)+')';
+// 숫자 칸: 쉼표 자동
+function money(el,cb){el.addEventListener('input',()=>{const pos=el.value.length-el.selectionStart;const v=String(el.value).replace(/[^\d]/g,'');el.value=v?Number(v).toLocaleString('ko-KR'):'';try{const p=Math.max(0,el.value.length-pos);el.setSelectionRange(p,p);}catch(e){}cb();});}
+// ── 탭
+let used={};
+function setTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['one','items','simple'].forEach(k=>$('p_'+k).classList.toggle('on',k===t));history.replaceState(null,'',t==='one'?location.pathname+location.search:'#'+t);if(!used['tab_'+t]){used['tab_'+t]=1;ev('tab_'+t);}}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+// ── 금액 하나
+let mode='supply',last={};
+function calcOne(a,m,rate,rnd){const r=rate/100,f=R[rnd];if(m==='supply'){const s=f(a),v=f(s*r);return {s,v,t:s+v};}const s=f(a/(1+r)),t=Math.round(a);return {s,v:t-s,t};}
+function one(){const a=num($('amt').value),rate=+$('rate').value;const x=last=calcOne(a,mode,rate,$('rnd').value);
+ $('res').innerHTML=[['공급가액',x.s,'s'],['부가세 ('+rate+'%)',x.v,'v'],['합계 (부가세 포함)',x.t,'t']].map(([l,v,k])=>`<div class="r${k==='t'?' tot':''}"><span>${l}</span><div><b>${won(v)}</b>원<button data-c="${v}">복사</button></div></div>`).join('');
+ $('res').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{copy(won(+b.dataset.c),won(+b.dataset.c)+'원을 복사했어요');ev('copy_num');});
+ $('han').textContent=hanText(x.t);if(!used.calc&&a){used.calc=1;ev('calc');}}
+seg('mode',v=>{mode=v;$('amtLab').textContent=v==='supply'?'공급가액':'합계 금액 (부가세 포함)';one();ev('mode_'+v);});
+money($('amt'),one);['rate','rnd'].forEach(k=>$(k).onchange=one);
+document.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>{const a=+b.dataset.a;$('amt').value=a?(num($('amt').value)+a).toLocaleString('ko-KR'):'';one();});
+$('hanCopy').onclick=()=>{copy($('han').textContent,'한글 금액을 복사했어요');ev('copy_han');};
+$('copyAll').onclick=()=>{copy(`공급가액 ${won(last.s)}원\n부가세 ${won(last.v)}원\n합계 ${won(last.t)}원\n${hanText(last.t)}`,'결과를 복사했어요');ev('copy_all');};
+$('toItems').onclick=()=>{rows=[{n:'품목 1',q:1,p:mode==='supply'?num($('amt').value):Math.round(num($('amt').value))}];$('imode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===mode));drawRows();setTab('items');};
+// ── 여러 품목
+let rows=[{n:'',q:1,p:0},{n:'',q:1,p:0},{n:'',q:1,p:0}];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function line(r){const amt=num(r.q)*num(r.p);if(segv('imode')==='supply'){const s=Math.floor(amt),v=Math.floor(s*0.1);return {s,v,t:s+v};}const t=Math.round(amt),s=Math.floor(t/1.1);return {s,v:t-s,t};}
+function drawRows(){const tb=$('rows');tb.innerHTML=rows.map((r,i)=>`<tr data-i="${i}"><td><input data-k="n" value="${esc(r.n)}" placeholder="품목 ${i+1}"></td><td><input data-k="q" inputmode="decimal" value="${r.q}"></td><td><input data-k="p" inputmode="numeric" value="${r.p?Number(r.p).toLocaleString('ko-KR'):''}" placeholder="0"></td><td class="n"></td><td class="n"></td><td class="n"></td><td><button class="x" title="지우기">×</button></td></tr>`).join('');
+ tb.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{const i=+inp.closest('tr').dataset.i,k=inp.dataset.k;if(k==='p'){const v=inp.value.replace(/[^\d]/g,'');inp.value=v?Number(v).toLocaleString('ko-KR'):'';rows[i].p=num(v);}else rows[i][k]=inp.value;sumRows();if(!used.items){used.items=1;ev('items');}}));
+ tb.querySelectorAll('.x').forEach(b=>b.onclick=()=>{rows.splice(+b.closest('tr').dataset.i,1);if(!rows.length)rows.push({n:'',q:1,p:0});drawRows();});sumRows();}
+function sumRows(){let S=0,V=0,T=0;[...$('rows').children].forEach((tr,i)=>{const x=line(rows[i]);S+=x.s;V+=x.v;T+=x.t;const c=tr.querySelectorAll('td.n');c[0].textContent=won(x.s);c[1].textContent=won(x.v);c[2].textContent=won(x.t);});
+ $('tS').textContent=won(S);$('tV').textContent=won(V);$('tT').textContent=won(T);$('ihan').textContent=hanText(T);return {S,V,T};}
+seg('imode',()=>sumRows());
+$('addRow').onclick=()=>{rows.push({n:'',q:1,p:0});drawRows();const ins=$('rows').querySelectorAll('tr:last-child input');ins[0]&&ins[0].focus();};
+$('clearRows').onclick=()=>{rows=[{n:'',q:1,p:0}];drawRows();};
+$('ihanCopy').onclick=()=>{copy($('ihan').textContent,'한글 금액을 복사했어요');ev('copy_han');};
+$('copyTsv').onclick=()=>{const t=sumRows();const lines=[['품목','수량','단가','공급가액','세액','합계'].join('\t')];rows.forEach((r,i)=>{const x=line(r);if(!num(r.p))return;lines.push([r.n||'품목 '+(i+1),r.q,num(r.p),x.s,x.v,x.t].join('\t'));});lines.push(['합계','','',t.S,t.V,t.T].join('\t'));copy(lines.join('\n'),'표를 복사했어요. 엑셀에 붙여 넣으세요');ev('copy_tsv');};
+// ── 간이과세자
+function simple(){const sales=num($('sSales').value),buy=num($('sBuy').value),rate=+$('sInd').value/100;const tax=Math.floor(sales*rate*0.1),cr=Math.floor(buy*0.005),pay=Math.max(0,tax-cr);
+ $('sres').innerHTML=[['매출세액 (매출 × '+(rate*100)+'% × 10%)',tax],['매입 공제 (매입 × 0.5%)',-cr],['대략의 납부세액',pay]].map(([l,v],i)=>`<div class="r${i===2?' tot':''}"><span>${l}</span><div><b>${won(v)}</b>원</div></div>`).join('')+
+ (sales<48000000?'<div class="hint">입력한 매출이 4,800만 원 미만이에요. 해당 과세기간 공급대가가 4,800만 원 미만이면 납부 의무가 면제돼요(신고는 해야 해요).</div>':'');if(!used.simple&&sales){used.simple=1;ev('simple');}}
+money($('sSales'),simple);money($('sBuy'),simple);$('sInd').onchange=simple;
+// 시작
+drawRows();one();simple();
+const h=location.hash.slice(1);if(h==='items'||h==='simple')setTab(h);
+})();
+</script>
+<script src="aff.js" defer></script>
+<script src="/hit.js" defer></script>
+<script src="/share.js" defer></script>
+<script src="/guidenav.js" defer></script>
+</body>
+</html>

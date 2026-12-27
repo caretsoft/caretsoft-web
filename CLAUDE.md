@@ -1,6 +1,6 @@
 # caretsoft-web 작업 규칙
 
-- 대표 이름은 영문(CaretCapture·CaretImage·CaretPDF·CaretZip·CaretCare·CaretView·CaretRecord·CaretSheet·CaretDup·CaretBox·CaretCalm·CaretMargin·CaretMask·CaretQR)으로 쓰고, 국문 이름(칼렛캡처·칼렛이미지·칼렛PDF·칼렛압축·칼렛케어·칼렛뷰·칼렛녹화·칼렛시트·칼렛정리·칼렛박스·칼렛멍·칼렛마진·칼렛가림·칼렛QR)은 부연 설명 줄에 붙인다(홈 카드 '칼렛캡처 · 화면 캡처 · Windows', 프로그램 머리글 아랫줄, 다운로드 메뉴 설명). 해외 언어판도 같은 방식(대표 영문 + 그 나라 말 설명). 프로그램 안에서는 `APP`·`APP_KO`. 설치 이름·다운로드 주소·집계 키·데이터는 영문 그대로 유지한다.
+- 대표 이름은 영문(CaretCapture·CaretImage·CaretPDF·CaretZip·CaretCare·CaretView·CaretRecord·CaretSheet·CaretDup·CaretBox·CaretCalm·CaretMargin·CaretVAT·CaretMask·CaretQR)으로 쓰고, 국문 이름(칼렛캡처·칼렛이미지·칼렛PDF·칼렛압축·칼렛케어·칼렛뷰·칼렛녹화·칼렛시트·칼렛정리·칼렛박스·칼렛멍·칼렛마진·칼렛부가세·칼렛가림·칼렛QR)은 부연 설명 줄에 붙인다(홈 카드 '칼렛캡처 · 화면 캡처 · Windows', 프로그램 머리글 아랫줄, 다운로드 메뉴 설명). 해외 언어판도 같은 방식(대표 영문 + 그 나라 말 설명). 프로그램 안에서는 `APP`·`APP_KO`. 설치 이름·다운로드 주소·집계 키·데이터는 영문 그대로 유지한다.
 - 사용자에게 보이는 기능을 새로 내거나 고치면 `updates.html`(caretsoft.co.kr/updates) 맨 위에 항목을 추가하고(날짜·프로그램·제목·바뀐 점, id는 앵커), 큰 것은 홈 '업데이트 · 공지' 최신 목록도 바꾼다. 피클 지시서의 '업데이트 소식 글' 목록에도 넣는다.
 - 사이트 반영은 main에 바로 올리지 않는다. `claude/...` 브랜치로 PR만 만든다.
 - 합치기(merge)는 샘이 '합쳐'라고 할 때만 한다. main에 합쳐지면 Cloudflare Workers가 자동 배포한다.
@@ -20,9 +20,12 @@
 - CaretImage 배경 지우기(누끼, `apps/cutengine.py`)는 onnxruntime + IS-Net(Apache-2.0)을 8비트로 줄인 `isnet-general-q8.onnx`. 모델은 설치 파일에 넣지 않고 처음 쓸 때 묻고 받는다(`LOCALAPPDATA\caretsoft\models`). 받는 곳은 저장소 릴리스 `models`(latest 아님, `.github/workflows/models.yml`이 main에 합쳐질 때 없으면 만들어 올림). 예비로 rembg 원본 주소.
 - CaretSheet(한글 이름 칼렛시트, `apps/caretsheet.py`, 엔진 `apps/sheetengine.py`)는 엑셀·CSV 합치기·나누기. openpyxl(write_only)·xlrd. 값만 옮기고 서식은 기본(제목 굵게·틀 고정·필터·열 너비). 집계 이벤트는 `sheet_merge`·`sheet_split`(PDF의 `split`과 겹치지 않게).
 - 새 서비스·새 페이지를 낼 때마다 `sitemap.xml`에 주소를 넣고(`<lastmod>`는 그날 날짜), 내용이 크게 바뀐 페이지는 `lastmod`만 그날로 고친다. 홈·updates의 `lastmod`도 같이 올린다. `llms.txt` 서비스 목록도 함께 고친다. 합친 뒤에는 Worker의 IndexNow(3시간마다)가 빙·네이버에 알리고, 구글 서치 콘솔·빙 웹마스터에서 새 주소 색인 요청을 한다.
+- 새로 만드는 모든 페이지에는 공유하기를 넣는다(`<script src="/share.js" defer></script>`, 제목 아래 자동 버튼, `og:image`·canonical 필수). 홈의 웹에서 바로 쓰는 서비스 카드에는 [바로 쓰기] 옆에 `<button class="btn g shcard" data-share-url="/주소" data-share-title data-share-text>↗ 공유</button>`를 단다.
+- 휴대폰·태블릿에서 `/download/<앱>`을 열면 Worker가 설치 파일 대신 `/<앱>?from=mobile_dl#download`로 보내고(다운로드로 안 셈, 이벤트 `/<앱>/dl_mobile`), dlnote.js가 'PC로 링크 보내기' 안내를 띄운다. 다운로드 집계는 `DL_CLEAN`(apps.json을 따라온 점검기·하루 3개 이상 받은 방문자 제외) 기준.
+- 관리자 대시보드 위쪽은 사이트 방문자(지금 30분·오늘·어제·7일·30일, 일별 그래프, 오늘 많이 본 페이지), 분석 탭에는 고객 동선(첫 페이지·나간 페이지·이동 흐름·페이지별 다운로드 전환·기기별 이탈)과 웹 도구 사용(이벤트 경로)이 있다. 웹 도구 이벤트(`/<쪽>/<동작>`)는 페이지뷰에서 빼고 센다(`EV_SQL`).
 - 새 프로그램을 넣을 때 고칠 곳: `apps/installer/apps.json`(새 GUID), `build-apps.yml`(자체 점검·릴리스 목록), `src/worker.js` APPS·SLUG, `src/analytics.js`·`src/digest.js` APPS, `admin.html`(APPS·색·EVNAME·블로그 버튼), `dlnote.js`·`dlmenu.js`·`guidenav.js`, `api/apps.json`(필드 추가만), `src/blog.js` APPS·CATS, 홈 카드·JSON-LD, sitemap·llms.txt, updates.
 - CaretDup(한글 이름 칼렛정리, `apps/caretdup.py`, 엔진 `apps/dupengine.py`)은 중복 파일(크기→앞뒤 64KB→전체 BLAKE2b)·비슷한 사진(dHash, 8조각 버킷)·큰 파일·다운로드 정리. 누를 때만 찾고, 지우기는 휴지통으로만(SHFileOperation), 묶음 전부는 못 지우게 막는다. 시스템 폴더·숨김·클라우드 전용 파일(속성 0x400000 등)은 건너뛴다. 집계 이벤트 `dup_scan_*`·`dup_clean_*`.
-- 웹 도구 CaretMargin(`margin.html`)·CaretMask(`mask.html`)·CaretQR(`qr.html`)은 `tools/` 밖 생성기 없이 HTML 그대로 고친다. 공통: 입력값·파일은 브라우저 안에서만(서버 전송 없음), 제휴 자리 `margin`·`mask`·`qr`, 칼렛스토어 하우스 배너, `guidenav.js`·`share.js`·`hit.js`. 이벤트는 `/margin/…`·`/mask/…`·`/qr/…` 경로로 `/api/hit`.
+- 웹 도구 CaretMargin(`margin.html`)·CaretVAT(`vat.html`, 공급가액↔합계 역산·여러 품목·간이과세자 부가가치율 15~40%·매입 0.5% 공제)·CaretMask(`mask.html`)·CaretQR(`qr.html`)은 `tools/` 밖 생성기 없이 HTML 그대로 고친다. 공통: 입력값·파일은 브라우저 안에서만(서버 전송 없음), 제휴 자리 `margin`·`mask`·`qr`, 칼렛스토어 하우스 배너, `guidenav.js`·`share.js`·`hit.js`. 이벤트는 `/margin/…`·`/mask/…`·`/qr/…` 경로로 `/api/hit`.
 - CaretMargin 수수료 기본값(스마트스토어 판매 2.73%/0.91%, 브랜드 3.64%/1.82%, 결제 1.77~3.30%, 쿠팡 카테고리 요율·배송비 3%)은 공개 요율 기준이라 바뀌면 고치고 페이지 '기준' 문구도 같이 고친다.
 - CaretMask는 `vendor/`의 Tesseract.js(코어·kor·eng 학습 데이터)·PDF.js·jsPDF를 자체 호스팅한다(외부 CDN 쓰지 않음, robots에서 `/vendor/` 제외). 모자이크보다 검은 박스를 기본으로, 저장은 그림으로 다시 만들어 원본 글자·EXIF가 남지 않게.
 - CaretQR은 `vendor/barcode`(qrcode-generator·JsBarcode). 라벨은 캔버스로 그려 mm 크기 그림으로 인쇄한다(A4 라벨지 규격은 `SIZES`).

@@ -183,6 +183,13 @@ th,td{padding:7px 5px}
 <h2>대시보드</h2>
 <p class="sub">프로그램이 하루 한 번 보내는 익명 신호로 셉니다. 개인정보는 모으지 않아요. <span id="asof"></span></p>
 <div class="note hide" id="inqNote" style="cursor:pointer"></div>
+<h3 style="margin:6px 0 8px;font-size:15px">사이트 방문자 <span class="muted" style="font-weight:400">caretsoft.co.kr · 하루마다 바뀌는 익명 값 기준, 내 브라우저는 빼고 셈</span></h3>
+<div class="grid k5" id="vkpis"></div>
+<div class="grid k2" style="margin-top:14px">
+<div class="card"><h3>하루 방문자 (최근 30일)</h3><div class="legend"><span><i style="background:#4263eb"></i>방문자</span><span><i style="background:#adb5bd"></i>페이지뷰</span></div><div id="vchart"></div></div>
+<div class="card"><h3>오늘 많이 본 페이지</h3><div id="vtop"></div></div>
+</div>
+<h3 style="margin:22px 0 8px;font-size:15px">프로그램</h3>
 <div class="grid k5" id="kpis"></div>
 <div class="grid k2" style="margin-top:14px">
 <div class="card"><h3>하루 사용자 (최근 30일)</h3><div class="legend" id="legend"></div><div id="chart"></div></div>
@@ -222,6 +229,14 @@ th,td{padding:7px 5px}
 <div class="grid k2" style="margin-top:14px">
 <div class="card"><h3>다운로드 유입 (어디서 눌렀나)</h3><div id="anaDlSrc"></div></div>
 <div class="card"><h3>다운로드 기기·OS</h3><div id="anaDlDev"></div><h3 style="margin-top:16px">다운로드 국가</h3><div id="anaDlCountry"></div></div>
+</div>
+<div class="card" style="margin-top:14px"><h3>고객 동선 <span class="muted">방문 = 같은 방문자의 하루 · 웹 도구를 쓰거나 2쪽 이상 보면 이탈 아님</span></h3><div class="grid k5" id="jKpi" style="margin:4px 0 12px"></div>
+<div class="grid k2"><div><h3 style="font-size:14px">첫 페이지 (들어온 곳)</h3><div class="scroll" id="jEntry"></div></div><div><h3 style="font-size:14px">나간 페이지 (다운로드 없이)</h3><div class="scroll" id="jExit"></div></div></div>
+<div class="grid k2" style="margin-top:14px"><div><h3 style="font-size:14px">이동 흐름 (많은 순)</h3><div class="scroll" id="jTrans"></div></div><div><h3 style="font-size:14px">페이지별 다운로드 전환</h3><div class="scroll" id="jSeen"></div><h3 style="font-size:14px;margin-top:14px">기기별</h3><div id="jDev"></div></div></div>
+</div>
+<div class="grid k2" style="margin-top:14px">
+<div class="card"><h3>웹 도구 사용 <span class="muted">칼렛멍·마진·가림·QR·공유 등 누른 기능</span></h3><div class="scroll" id="anaEv"></div></div>
+<div class="card"><h3>걸러 낸 다운로드</h3><div id="anaBot"></div></div>
 </div>
 <div class="grid k2" style="margin-top:14px">
 <div class="card"><h3>많이 본 페이지</h3><div class="scroll" id="anaPaths"></div></div>
@@ -485,6 +500,18 @@ function renderStats(s) {
     ["누적 설치 (처음 실행)", total, `최근 7일 새로 ${fmt(new7)}`],
     ["배너 클릭 (7일)", clicks7, `제휴 상품 클릭 ${fmt(s.aff7 || 0)}` + (wau ? ` · 사용자 100명당 배너 ${(clicks7 / wau * 100).toFixed(1)}회` : "")],
   ].map(([l, v, sub]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${fmt(v)}</div><div class="s">${esc(sub)}</div></div>`).join("");
+  const V = s.visitDay || [], vOf = (d, k = "uv") => (V.find((r) => r.day === d) || {})[k] || 0;
+  const vSum = (ds, k = "uv") => ds.reduce((a, d) => a + vOf(d, k), 0);
+  const yday = s.days[s.days.length - 2], last30 = s.days.slice(-30);
+  $("#vkpis").innerHTML = [
+    ["지금 (최근 30분)", s.live || 0, "방금 사이트를 본 방문자"],
+    ["오늘 방문자", vOf(s.today), `페이지뷰 ${fmt(vOf(s.today, "pv"))} · 어제 같은 시각 비교는 분석 탭`],
+    ["어제 방문자", vOf(yday), `페이지뷰 ${fmt(vOf(yday, "pv"))}`],
+    ["최근 7일 방문자", vSum(last7), `하루 평균 ${(vSum(last7) / 7).toFixed(1)}명 · 목표 100명`],
+    ["최근 30일 방문자", vSum(last30), `페이지뷰 ${fmt(vSum(last30, "pv"))}`],
+  ].map(([l, v, sub]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${fmt(v)}</div><div class="s">${esc(sub)}</div></div>`).join("");
+  $("#vchart").innerHTML = lineChart(s.days, [{ name: "방문자", color: "#4263eb", values: s.days.map((d) => vOf(d)) }, { name: "페이지뷰", color: "#adb5bd", values: s.days.map((d) => vOf(d, "pv")) }]);
+  $("#vtop").innerHTML = (s.topToday || []).length ? table(["페이지", "방문자"], s.topToday.map((r) => [r.path, fmt(r.uv)])) : `<div class="empty">오늘은 아직 방문이 없어요.</div>`;
   $("#legend").innerHTML = APPS.map((a) => `<span><i style="background:${COLORS[a]}"></i>${a}</span>`).join("");
   $("#chart").innerHTML = lineChart(s.days, APPS.map((a) => ({ name: a, color: HEX[a], values: s.days.map((d) => (s.dau.find((r) => r.day === d && r.app === a) || {}).n || 0) })));
   $("#clicks").innerHTML = s.clicks.length ? table(["배너", "프로그램", "클릭"], s.clicks.map((r) => [r.banner, (r.app || "-").replace("Caret", ""), fmt(r.n)])) : `<div class="empty">아직 클릭이 없어요.</div>`;
@@ -1044,6 +1071,21 @@ async function loadAna() {
     + `<h3 style="margin-top:16px">바로 앞 페이지·사이트</h3>` + bars(group(A.dlBy.filter((r) => r.ref), (r) => r.ref).slice(0, 12), (r) => r.k, (r) => r.n);
   $("#anaDlDev").innerHTML = bars(group(A.dlBy, (r) => (r.os ? `${r.os} · ${r.device}` : "기록 전")).slice(0, 10), (r) => r.k, (r) => r.n, dl);
   $("#anaDlCountry").innerHTML = bars(group(A.dlBy, (r) => r.country || "?").slice(0, 8), (r) => r.k, (r) => r.n, dl);
+  const J = A.journey || { total: 0, entry: [], exit: [], trans: [], seen: [], dev: [] };
+  $("#jKpi").innerHTML = [
+    ["방문", J.total, "방문자 × 날짜"],
+    ["바로 이탈", J.bounce, `${pct(J.bounce, J.total)} · 1쪽만 보고 아무것도 안 함`],
+    ["웹 도구 사용", J.engaged, pct(J.engaged, J.total)],
+    ["다운로드한 방문", J.conv, pct(J.conv, J.total)],
+    ["평균 이동", J.total ? (J.seen.reduce((a, r) => a + r.n, 0) / J.total).toFixed(1) : 0, "방문당 본 페이지 수(대략)"],
+  ].map(([l, v, s2]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${typeof v === "number" ? fmt(v) : v}</div><div class="s">${esc(s2)}</div></div>`).join("");
+  $("#jEntry").innerHTML = J.entry.length ? table(["첫 페이지", "방문", "바로 이탈", "도구 사용", "다운로드"], J.entry.map((r) => [r.page, fmt(r.n), pct(r.bounce, r.n), pct(r.ev, r.n), pct(r.dl, r.n)])) : `<div class="empty">아직 데이터가 없어요.</div>`;
+  $("#jExit").innerHTML = J.exit.length ? table(["페이지", "여기서 나감", "이 페이지를 본 방문 중"], J.exit.map((r) => [r.page, fmt(r.n), pct(r.n, r.of)])) : `<div class="empty">-</div>`;
+  $("#jTrans").innerHTML = J.trans.length ? table(["흐름", "횟수"], J.trans.map((r) => [r.path, fmt(r.n)])) : `<div class="empty">-</div>`;
+  $("#jSeen").innerHTML = J.seen.length ? table(["페이지", "본 방문", "다운로드로 이어짐"], J.seen.map((r) => [r.page, fmt(r.n), pct(r.dl, r.n)])) : `<div class="empty">-</div>`;
+  $("#jDev").innerHTML = J.dev.length ? table(["기기", "방문", "바로 이탈", "다운로드"], J.dev.map((r) => [r.device, fmt(r.n), pct(r.bounce, r.n), pct(r.dl, r.n)])) : `<div class="empty">-</div>`;
+  $("#anaEv").innerHTML = (A.evPaths || []).length ? table(["기능 (페이지/동작)", "횟수", "방문"], A.evPaths.map((r) => [r.path, fmt(r.n), fmt(r.u)])) : `<div class="empty">아직 데이터가 없어요.</div>`;
+  $("#anaBot").innerHTML = `<p style="margin:0;line-height:1.7">기간 안 <b>${fmt(A.dlBot || 0)}건</b>을 다운로드 수에서 뺐어요.<br><span class="muted">원격 설정(/api/apps.json)을 읽고 주소를 따라온 해외 점검기, 하루에 프로그램 3개 이상을 한꺼번에 받아 간 방문자예요. 휴대폰에서 누른 다운로드는 이제 설치 파일 대신 사용법 페이지로 보내고 다운로드로 세지 않아요(웹 도구 사용 표의 ‘…/dl_mobile’).</span></p>`;
   $("#anaPaths").innerHTML = A.pvPaths.length ? table(["페이지", "페이지뷰", "방문자"], A.pvPaths.map((r) => [r.path, fmt(r.pv), fmt(r.uv)])) : `<div class="empty">방문 기록은 이번 업데이트부터 쌓여요.</div>`;
   $("#anaRefs").innerHTML = bars(A.pvRefs, (r) => r.ref, (r) => r.uv);
   $("#anaSrc").innerHTML = A.pvSrc.length ? table(["source", "medium", "campaign", "방문자"], A.pvSrc.map((r) => [r.src, r.medium || "-", r.campaign || "-", fmt(r.uv)])) : `<div class="empty">utm이 붙은 방문이 아직 없어요.</div>`;
