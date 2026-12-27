@@ -226,7 +226,7 @@ class App:
                 w.bind("<Button-1>", lambda e, u=upd: ui.start_update(self.root, SPEC, u, lambda t: self.upd_label.config(text=t)))
         note = self.remote.notice()
         if note:
-            nl = tk.Label(self.topbar, text="공지  " + note["text"], bg=C["bg"], fg=C["sub"], font=(FONT, 8), anchor="w")
+            nl = tk.Label(self.topbar, text=cc.tr("공지  ") + note["text"], bg=C["bg"], fg=C["sub"], font=(FONT, 8), anchor="w")
             nl.pack(fill="x", pady=(0, self.P(6)))
             if note.get("url") and cc.host_allowed(note["url"]):
                 nl.config(cursor="hand2")

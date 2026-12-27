@@ -430,6 +430,11 @@ def make_name(path, idx, opts, size):
     n = int(rn.get("start", 1)) + idx
     num = str(n).zfill(max(1, int(rn.get("digits", 2))))
     name = (rn.get("pattern") or "{이름}")
+    try:
+        from i18n import untok
+        name = untok(name)
+    except Exception:
+        pass
     for k, v in (("{이름}", stem), ("{번호}", num), ("{날짜}", datetime.date.today().strftime("%Y%m%d")),
                  ("{가로}", str(size[0])), ("{세로}", str(size[1]))):
         name = name.replace(k, v)

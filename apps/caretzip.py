@@ -29,7 +29,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretZip"
 APP_KO = "칼렛압축"
-VERSION = "1.0.5"
+VERSION = "1.1.0"
 ICON = "banners/caretzip_icon.png"
 HELP_URL = "https://caretsoft.co.kr/zip"
 SPEC = ui.AppSpec(APP, VERSION, "압축 풀기·압축하기", ICON, sendto=True,
@@ -233,7 +233,7 @@ class App:
         if upd:
             ub = tk.Frame(self.topbar, bg="#1d3a31", cursor="hand2")
             ub.pack(fill="x", pady=(0, self.P(8)))
-            self.upd_label = tk.Label(ub, text=f"새 버전 {upd['latest']}이 나왔어요" +
+            self.upd_label = tk.Label(ub, text=cc.tr(f"새 버전 {upd['latest']}이 나왔어요") +
                                       (f"  ·  {upd['notes']}" if upd.get("notes") else ""), bg="#1d3a31",
                                       fg="#bdf5df", font=(FONT, 9), anchor="w", padx=12, pady=7)
             self.upd_label.pack(side="left", fill="x", expand=True)
@@ -244,7 +244,7 @@ class App:
                     self.root, SPEC, u, lambda t: self.upd_label.config(text=t)))
         note = self.remote.notice()
         if note:
-            nl = tk.Label(self.topbar, text="공지  " + note["text"], bg=C["bg"], fg=C["sub"], font=(FONT, 8), anchor="w")
+            nl = tk.Label(self.topbar, text=cc.tr("공지  ") + note["text"], bg=C["bg"], fg=C["sub"], font=(FONT, 8), anchor="w")
             nl.pack(fill="x", pady=(0, self.P(6)))
             if note.get("url") and cc.host_allowed(note["url"]):
                 nl.config(cursor="hand2")
@@ -576,9 +576,9 @@ class App:
             return
         ents = info["entries"]
         self.pv_arch = p
-        self.pv_title.config(text=f"{os.path.basename(p)} 안의 파일  ·  {len([e for e in ents if not e['dir']]):,}개"
-                                  + ("  ·  노란색은 깨진 한글을 바로잡은 이름" if info["fixed"] else "")
-                                  + "  ·  골라서 일부만 풀 수 있어요 (Ctrl·Shift로 여러 개, 두 번 누르면 열기)")
+        self.pv_title.config(text=cc.trf(f"{os.path.basename(p)} 안의 파일  ·  {len([e for e in ents if not e['dir']]):,}개")
+                                  + (cc.tr("  ·  노란색은 깨진 한글을 바로잡은 이름") if info["fixed"] else "")
+                                  + cc.tr("  ·  골라서 일부만 풀 수 있어요 (Ctrl·Shift로 여러 개, 두 번 누르면 열기)"))
         nodes = {"": ""}
         for e in sorted(ents, key=lambda x: x["name"].lower())[:3000]:
             parts = e["name"].split("/")
@@ -609,13 +609,13 @@ class App:
                 FlatButton(self.after_row, text="결과 폴더 열기", font=(FONT, 9),
                            command=lambda: ui.open_path(self.last_out if os.path.isdir(self.last_out) else os.path.dirname(self.last_out))).pack(side="left")
         elif not lst:
-            self.summary.config(text="왼쪽에 " + ("압축파일을" if ext else "파일·폴더를") + " 끌어다 놓으세요.", fg=C["sub"])
+            self.summary.config(text=cc.tr("왼쪽에 압축파일을 끌어다 놓으세요." if ext else "왼쪽에 파일·폴더를 끌어다 놓으세요."), fg=C["sub"])
         elif ext and self.picked_inner():
             k = len(self.picked_inner())
-            self.summary.config(text=f"{os.path.basename(self.pv_arch)} 안에서 고른 {k}개만 " + ("옆에" if self.v["x_where"].get() == "beside" else "고른 폴더에") + " 풀어요.", fg=C["sub"])
+            self.summary.config(text=cc.trf(f"{os.path.basename(self.pv_arch)} 안에서 고른 {k}개만 " + ("옆에" if self.v["x_where"].get() == "beside" else "고른 폴더에") + " 풀어요."), fg=C["sub"])
         elif ext:
             n = len(lst)
-            self.summary.config(text=f"압축파일 {n}개를 " + ("각각 옆에" if self.v["x_where"].get() == "beside" else "고른 폴더에") + " 풀어요.", fg=C["sub"])
+            self.summary.config(text=cc.tr(f"압축파일 {n}개를 " + ("각각 옆에" if self.v["x_where"].get() == "beside" else "고른 폴더에") + " 풀어요."), fg=C["sub"])
         else:
             tot = 0
             for p in lst:
@@ -743,8 +743,9 @@ class App:
                  font=(FONT, 9)).pack(anchor="w", pady=(2, 14))
         tel = tk.BooleanVar(value=self.settings.get("telemetry", True))
         check(f, "익명 사용 통계 보내기 (버전·실행 횟수만, 파일 정보는 보내지 않아요)", tel, bg=C["bg"]).pack(anchor="w")
+        cc.i18n.lang_row(f, bg=C["bg"], fg=C["text"], sub=C["sub"], font=(FONT, 10)).pack(anchor="w", pady=(8, 0))
         eng = Z.seven_zip()
-        tk.Label(f, text="압축 엔진: 7-Zip" + ("" if eng else " (찾지 못함 · ZIP만 가능)"), bg=C["bg"], fg=C["mute"],
+        tk.Label(f, text=cc.tr("압축 엔진: 7-Zip") + ("" if eng else cc.tr(" (찾지 못함 · ZIP만 가능)")), bg=C["bg"], fg=C["mute"],
                  font=(FONT, 8)).pack(anchor="w", pady=(14, 0))
         tk.Label(f, text="오른쪽 클릭 메뉴는 설치할 때 켜고 끌 수 있어요. Windows 11은 '더 많은 옵션 표시' 안에 있어요.",
                  bg=C["bg"], fg=C["mute"], font=(FONT, 8)).pack(anchor="w")

@@ -273,6 +273,17 @@ class BannerRow(tk.Frame):
         super().__init__(master, bg=kw.pop("bg", master["bg"]), **kw)
         self.ref, self.height, self.gap = master, height, gap
         self.boxes = []
+        if cc.LANG != "ko":  # 해외 언어: 한국 광고 대신 칼렛소프트 해당 언어 홈 한 줄
+            url = f"{HOME_URL}/{cc.LANG}/?from=app"
+            txt = {"en": "caretsoft · More free Windows tools for everyday PC work  →",
+                   "ja": "caretsoft · 毎日のPC作業に使える無料Windowsソフト  →"}[cc.LANG]
+            lb = tk.Label(self, text=txt, bg=self["bg"], fg=C["sub"], cursor="hand2",
+                          font=(FONT, 10))
+            lb.grid(row=0, column=0, pady=(4, 2))
+            lb.bind("<Button-1>", lambda e: webbrowser.open(url))
+            lb.bind("<Enter>", lambda e: lb.config(fg=C["acc"]))
+            lb.bind("<Leave>", lambda e: lb.config(fg=C["sub"]))
+            return
         for i, s in enumerate(slots):
             bx = BannerBox(self, remote, height=height, slot=s, ref=master, row=self, idx=i, bg=self["bg"])
             bx.grid(row=0, column=i, padx=(gap if i else 0, 0))
@@ -283,6 +294,8 @@ class BannerRow(tk.Frame):
         W = max(240, (self.ref.winfo_width() or 0) - 2 * self.gap)
         cell = round(self.height * 5)  # 배너 원본 720×144 = 5:1
         n = len(self.boxes)
+        if not n:
+            return 0, 160
         while n > 1 and (W - (n - 1) * self.gap) / n < cell * 0.62:
             n -= 1
         w = min(cell, int((W - (n - 1) * self.gap) / n))
@@ -539,7 +552,7 @@ class InstallerWindow:
         tk.Label(head, image=self._mark, bg=C["bg"]).pack(side="left")
         ht = tk.Frame(head, bg=C["bg"])
         ht.pack(side="left", padx=14)
-        tk.Label(ht, text=f"{spec.app} {spec.version}" + ("로 업데이트" if old else " 설치"), bg=C["bg"], fg=C["text"],
+        tk.Label(ht, text=cc.tr(f"{spec.app} {spec.version}로 업데이트" if old else f"{spec.app} {spec.version} 설치", sub=False), bg=C["bg"], fg=C["text"],
                  font=(FONT, 15, "bold")).pack(anchor="w")
         sub = f"현재 버전 {old} · 설정은 그대로 유지돼요" if old else f"{spec.desc} · 개인 · 기업 모두 무료"
         tk.Label(ht, text=sub, bg=C["bg"], fg=C["sub"], font=(FONT, 9)).pack(anchor="w", pady=(2, 0))

@@ -33,7 +33,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretView"
 APP_KO = "칼렛뷰"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 ICON = "banners/caretview_icon.png"
 HELP_URL = "https://caretsoft.co.kr/view"
 SPEC = ui.AppSpec(APP, VERSION, "사진 보기·간단 편집·인쇄", ICON, sendto=True,
@@ -356,7 +356,7 @@ class App:
         if upd:
             ub = tk.Frame(self.topbar, bg="#1d3a31", cursor="hand2")
             ub.pack(fill="x", pady=(0, self.P(4)))
-            self.upd_label = tk.Label(ub, text=f"새 버전 {upd['latest']}이 나왔어요" +
+            self.upd_label = tk.Label(ub, text=cc.tr(f"새 버전 {upd['latest']}이 나왔어요") +
                                       (f"  ·  {upd['notes']}" if upd.get("notes") else ""), bg="#1d3a31",
                                       fg="#bdf5df", font=(FONT, 9), anchor="w", padx=12, pady=5)
             self.upd_label.pack(side="left", fill="x", expand=True)
@@ -367,7 +367,7 @@ class App:
                     self.root, SPEC, u, lambda t: self.upd_label.config(text=t)))
         note = self.remote.notice()
         if note:
-            nl = tk.Label(self.topbar, text="공지  " + note["text"], bg=C["bg"], fg=C["sub"], font=(FONT, 8), anchor="w")
+            nl = tk.Label(self.topbar, text=cc.tr("공지  ") + note["text"], bg=C["bg"], fg=C["sub"], font=(FONT, 8), anchor="w")
             nl.pack(fill="x")
             if note.get("url") and cc.host_allowed(note["url"]):
                 nl.config(cursor="hand2")
@@ -1382,7 +1382,7 @@ class App:
         if e.lower() not in V.SAVE_BY_EXT:
             e = ".png" if im.mode == "RGBA" else ".jpg"
         p = filedialog.asksaveasfilename(parent=self.root, title="다른 이름으로 저장", initialdir=os.path.dirname(base),
-                                         initialfile=os.path.basename(V.unique_path(base + "_고침" + e)),
+                                         initialfile=os.path.basename(V.unique_path(base + cc.tr("_고침") + e)),
                                          defaultextension=e, filetypes=types)
         if not p:
             return False
@@ -1501,7 +1501,7 @@ class App:
     def trash(self, paths):
         if not paths:
             return
-        msg = (f"'{os.path.basename(paths[0])}'" if len(paths) == 1 else f"{len(paths)}장을") + " 휴지통으로 보낼까요?\n(휴지통에서 되살릴 수 있어요)"
+        msg = cc.trf(f"'{os.path.basename(paths[0])}'" + " 휴지통으로 보낼까요?\n(휴지통에서 되살릴 수 있어요)" if len(paths) == 1 else f"{len(paths)}장을 휴지통으로 보낼까요?\n(휴지통에서 되살릴 수 있어요)")
         if not messagebox.askyesno(APP, msg, parent=self.root):
             return
         try:
@@ -1767,7 +1767,7 @@ class App:
         val = tk.StringVar(value="1600")
         q = tk.IntVar(value=self.settings.get("quality", 92))
         rn = tk.BooleanVar(value=False)
-        pat = tk.StringVar(value="사진_{번호}")
+        pat = tk.StringVar(value=cc.tok(cc.tr("사진_{번호}")))
         strip = tk.BooleanVar(value=False)
         row = tk.Frame(f, bg=C["bg"])
         row.pack(anchor="w", pady=(10, 0))
@@ -1788,7 +1788,7 @@ class App:
         row.pack(anchor="w", pady=(6, 0))
         check(row, "이름 바꾸기", rn).pack(side="left")
         entry(row, pat, 16).pack(side="left", padx=6)
-        label(row, "{이름} {번호} {날짜}", fg=C["mute"], size=8).pack(side="left")
+        label(row, cc.tok("{이름} {번호} {날짜}"), fg=C["mute"], size=8).pack(side="left")
         check(f, "위치·촬영 정보 지우기 (SNS·메일로 보낼 때)", strip).pack(anchor="w", pady=(6, 0))
         prog = label(f, "", fg=C["acc"])
         prog.pack(anchor="w", pady=(10, 0))
@@ -1819,7 +1819,7 @@ class App:
                             ("." + opts["fmt"] if opts["fmt"] != "keep" else ".jpg")
                         stem = os.path.splitext(os.path.basename(p))[0]
                         if opts["rn"]:
-                            stem = opts["pat"].replace("{이름}", stem).replace("{번호}", f"{i + 1:0{max(2, len(str(len(paths))))}d}") \
+                            stem = cc.untok(opts["pat"]).replace("{이름}", stem).replace("{번호}", f"{i + 1:0{max(2, len(str(len(paths))))}d}") \
                                 .replace("{날짜}", time.strftime("%Y%m%d"))
                         dst = V.unique_path(os.path.join(out_dir, stem + e))
                         V.save(im, dst, None if opts["strip"] else pic.info, opts["q"], keep_exif=not opts["strip"])
@@ -1832,7 +1832,7 @@ class App:
 
         def done(ok, errs, out_dir):
             if prog.winfo_exists():
-                prog.config(text=f"다 됐어요 ✓ {ok}장" + (f" · 못 바꾼 {len(errs)}장" if errs else ""))
+                prog.config(text=cc.tr(f"다 됐어요 ✓ {ok}장") + (cc.tr(f" · 못 바꾼 {len(errs)}장") if errs else ""))
                 btn.set_enabled(True)
             cc.ping(APP, VERSION, self.settings.get("telemetry", True), event="view_batch")
             ui.open_path(out_dir)
@@ -1978,8 +1978,8 @@ class App:
         B(bar, "⋯ 더보기", self.br_more)
         B(bar, "설정", self.open_settings, side="right")
         B(bar, "사용법", lambda: webbrowser.open(HELP_URL), side="right")
-        sv = tk.StringVar(value={"name": "이름", "date": "날짜", "size": "크기", "type": "종류"}[self.settings["sort"]])
-        om = tk.OptionMenu(bar, sv, "이름", "날짜", "크기", "종류", command=lambda v: self.set_sort(v))
+        sv = tk.StringVar(value=cc.tr({"name": "이름", "date": "날짜", "size": "크기", "type": "종류"}[self.settings["sort"]]))
+        om = tk.OptionMenu(bar, sv, *[cc.tr(x) for x in ("이름", "날짜", "크기", "종류")], command=lambda v: self.set_sort(v))
         om.config(bg=C["surf"], fg=C["text"], activebackground=C["surf2"], activeforeground=C["text"], relief="flat",
                   highlightthickness=0, font=(FONT, 9), bd=0)
         om["menu"].config(bg=C["panel"], fg=C["text"], activebackground=C["acc"], font=(FONT, 9))
@@ -1991,7 +1991,7 @@ class App:
         label(bar, "썸네일", size=8).pack(side="right")
 
     def set_sort(self, v):
-        self.settings["sort"] = {"이름": "name", "날짜": "date", "크기": "size", "종류": "type"}[v]
+        self.settings["sort"] = {cc.tr(k): x for k, x in {"이름": "name", "날짜": "date", "크기": "size", "종류": "type"}.items()}.get(v, "name")
         self.settings["desc"] = v in ("날짜", "크기")
         self.set_folder(self.br_folder)
 
@@ -2317,6 +2317,7 @@ class App:
         check(f, "원본에 덮어쓰기 전에 묻기", ask).pack(anchor="w", pady=(6, 0))
         check(f, "저장할 때 촬영 정보(날짜·카메라·위치) 남기기", keep).pack(anchor="w")
         check(f, "익명 사용 통계 보내기 (버전·실행 횟수만, 사진 정보는 보내지 않아요)", tel).pack(anchor="w")
+        cc.i18n.lang_row(f, bg=C["bg"], fg=C["text"], sub=C["sub"], font=(FONT, 10)).pack(anchor="w", pady=(8, 0))
         label(f, "기본 사진 앱으로 쓰려면: Windows 설정 → 앱 → 기본 앱 → CaretView", fg=C["mute"], size=8).pack(anchor="w", pady=(10, 0))
         lk = tk.Label(f, text="기본 앱 설정 열기 ↗", bg=C["bg"], fg=C["acc"], font=(FONT, 9), cursor="hand2")
         lk.pack(anchor="w")

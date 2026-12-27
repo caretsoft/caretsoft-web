@@ -30,7 +30,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretRecord"
 APP_KO = "칼렛녹화"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 ICON = "banners/caretrecord_icon.png"
 HELP_URL = "https://caretsoft.co.kr/record"
 SPEC = ui.AppSpec(APP, VERSION, "화면 녹화·소리 녹음·GIF", ICON,
@@ -203,7 +203,7 @@ class Selector:
         self.start = None
         self.box = None
         self.hover = None
-        hint = ("녹화할 창을 클릭하세요" if mode == "window" else "녹화할 영역을 드래그하세요 · 창을 클릭하면 그 창 크기로") + "  ·  Esc 취소"
+        hint = cc.tr("녹화할 창을 클릭하세요" if mode == "window" else "녹화할 영역을 드래그하세요 · 창을 클릭하면 그 창 크기로") + cc.tr("  ·  Esc 취소")
         mx, my, mr, mb = monitor_at_cursor(app.root)
         t = self.c.create_text((mx + mr) // 2 - vx, my - vy + 44, text=hint, fill="white", font=(FONT, 12, "bold"), tags="hint")
         x0, y0, x1, y1 = self.c.bbox(t)
@@ -584,7 +584,7 @@ class App:
         if upd:
             ub = tk.Frame(self.topbar, bg="#1d3a31", cursor="hand2")
             ub.pack(fill="x", pady=(0, self.P(8)))
-            self.upd_label = tk.Label(ub, text=f"새 버전 {upd['latest']}이 나왔어요" +
+            self.upd_label = tk.Label(ub, text=cc.tr(f"새 버전 {upd['latest']}이 나왔어요") +
                                       (f"  ·  {upd['notes']}" if upd.get("notes") else ""), bg="#1d3a31",
                                       fg="#bdf5df", font=(FONT, 9), anchor="w", padx=12, pady=7)
             self.upd_label.pack(side="left", fill="x", expand=True)
@@ -594,7 +594,7 @@ class App:
                 w.bind("<Button-1>", lambda e, u=upd: ui.start_update(self.root, SPEC, u, lambda t: self.upd_label.config(text=t)))
         note = self.remote.notice()
         if note:
-            nl = tk.Label(self.topbar, text="공지  " + note["text"], bg=C["bg"], fg=C["sub"], font=(FONT, 8), anchor="w")
+            nl = tk.Label(self.topbar, text=cc.tr("공지  ") + note["text"], bg=C["bg"], fg=C["sub"], font=(FONT, 8), anchor="w")
             nl.pack(fill="x", pady=(0, self.P(6)))
             if note.get("url") and cc.host_allowed(note["url"]):
                 nl.config(cursor="hand2")
@@ -973,7 +973,7 @@ class App:
         p = self.current()
         if not p or not p.lower().endswith(".mp4") or self.busy:
             return
-        out = os.path.splitext(p)[0] + "_작게.mp4"
+        out = os.path.splitext(p)[0] + cc.tr("_작게.mp4")
         self.run_job("용량 줄이는 중…", lambda: R.compress(p, out), "compress")
 
     def run_job(self, text, fn, event):
@@ -1027,6 +1027,7 @@ class App:
         tel = tk.BooleanVar(value=self.settings.get("telemetry", True))
         check(f, "녹화를 시작하면 이 창 숨기기", self.v_hide, bg=C["bg"]).pack(anchor="w", pady=(12, 0))
         check(f, "익명 사용 통계 보내기 (버전·실행 횟수만, 영상 정보는 보내지 않아요)", tel, bg=C["bg"]).pack(anchor="w")
+        cc.i18n.lang_row(f, bg=C["bg"], fg=C["text"], sub=C["sub"], font=(FONT, 10)).pack(anchor="w", pady=(8, 0))
         enc = R.encoder()[0] if R.ffmpeg_ok() else "없음"
         hk = "  ·  ".join(f"{t} {'시작·멈춤' if k == 'toggle' else '일시정지'}" for k, t in HOTKEYS.items())
         for t in (f"단축키: {hk}" + (f"  (다른 프로그램이 쓰는 중: {', '.join(self.hotkeys.failed)})" if self.hotkeys.failed else ""),
@@ -1092,7 +1093,7 @@ class App:
                     self.refresh_list(select=out)
                     msg = f"저장했어요 ✓  {os.path.basename(out)}  ·  {R.mmss(secs)}"
                     if errs and any(e.startswith(("system", "mic")) for e in errs):
-                        msg += "\n소리 일부를 녹음하지 못했어요 (" + errs[-1][:80] + ")"
+                        msg += cc.tr("\n소리 일부를 녹음하지 못했어요 (") + errs[-1][:80] + ")"
                     self.status.config(text=msg, fg=C["acc_h"])
                     cc.ping(APP, VERSION, self.settings.get("telemetry", True), event="rec_save")
                 elif kind == "job_done":
@@ -1104,7 +1105,7 @@ class App:
                     cc.ping(APP, VERSION, self.settings.get("telemetry", True), event="rec_" + event)
                 elif kind == "save_err":
                     self.busy = False
-                    self.status.config(text="문제가 생겼어요: " + val[:160], fg=C["danger"])
+                    self.status.config(text=cc.tr("문제가 생겼어요: ") + val[:160], fg=C["danger"])
                 elif kind == "remote":
                     self.render_topbar()
                     self.banner.show(keep=True)
@@ -1215,7 +1216,7 @@ class TrimDialog:
 
     def save_mp4(self):
         s, e = self.v_s.get(), self.v_e.get()
-        out = os.path.splitext(self.path)[0] + "_자름.mp4"
+        out = os.path.splitext(self.path)[0] + cc.tr("_자름.mp4")
         self.win.destroy()
         self.app.run_job("자르는 중…", lambda: R.trim(self.path, s, e, out), "trim")
 

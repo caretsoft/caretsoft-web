@@ -66,11 +66,15 @@ def langsw(cur, path):
     items = [("ko", "한국어", "/" + path), ("en", "EN", f"/en/{path}"), ("ja", "日本語", f"/ja/{path}")]
     return '<span class="langsw">' + "".join(f'<a href="{u}" hreflang="{k}" lang="{k}"{" class=\"on\"" if k == cur else ""}>{n}</a>' for k, n, u in items) + "</span>"
 
+# impact.com 제휴 사이트 확인 태그 (홈에만, PR #58·#60)
+IMPACT = "<meta name='impact-site-verification' value='9d8af555-fb54-49f3-8b94-b4e299f1f756'>\n"
+
+
 def head(L, title, desc, url, og, path, ld):
     return f"""<!doctype html>
 <html lang="{L['lang']}">
 <head>
-<meta charset="utf-8">
+{IMPACT if not path else ""}<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">

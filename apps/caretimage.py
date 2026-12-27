@@ -30,7 +30,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretImage"
 APP_KO = "칼렛이미지"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 ICON = "banners/caretimage_icon.png"
 HELP_URL = "https://caretsoft.co.kr/image"
 SPEC = ui.AppSpec(APP, VERSION, "사진 한 번에 줄이기·바꾸기", ICON, sendto=True,
@@ -220,7 +220,7 @@ class App:
             "wimage": V(o["watermark"]["image"]), "wsize": tk.IntVar(value=int(o["watermark"]["size"])),
             "wop": tk.IntVar(value=int(o["watermark"]["opacity"])), "wpos": V(o["watermark"]["pos"]),
             "wcolor": V(o["watermark"]["color"]),
-            "rn": B(o["rename"]["on"]), "pattern": V(o["rename"]["pattern"]), "start": V(o["rename"]["start"]),
+            "rn": B(o["rename"]["on"]), "pattern": V(cc.tok(o["rename"]["pattern"])), "start": V(o["rename"]["start"]),
             "digits": V(o["rename"]["digits"]),
             "omode": V(o["output"]["mode"]), "folder": V(o["output"]["folder"]),
             "cut": B(False), "cbg": V(co["bg"]), "ccolor": V(co["color"]), "cfit": V(co["fit"]), "cshadow": B(co["shadow"]),
@@ -240,7 +240,7 @@ class App:
             "target_kb": safe_int(g("kb"), 0) if g("limit") else 0, "strip": bool(g("strip")),
             "watermark": {"on": bool(g("wm")), "kind": g("wkind"), "text": g("wtext"), "image": g("wimage"),
                           "size": int(g("wsize")), "opacity": int(g("wop")), "pos": g("wpos"), "color": g("wcolor")},
-            "rename": {"on": bool(g("rn")), "pattern": g("pattern"), "start": safe_int(g("start"), 1),
+            "rename": {"on": bool(g("rn")), "pattern": cc.untok(g("pattern")), "start": safe_int(g("start"), 1),
                        "digits": safe_int(g("digits"), 2)},
             "output": {"mode": g("omode"), "sub": "CaretImage", "folder": g("folder")},
             "cutout": {"on": bool(g("cut")), "bg": g("cbg"), "color": g("ccolor"), "fit": g("cfit"), "margin": 8,
@@ -320,7 +320,7 @@ class App:
         if upd:
             ub = tk.Frame(self.topbar, bg="#1d3a31", cursor="hand2")
             ub.pack(fill="x", pady=(0, self.P(8)))
-            self.upd_label = tk.Label(ub, text=f"새 버전 {upd['latest']}이 나왔어요" +
+            self.upd_label = tk.Label(ub, text=cc.tr(f"새 버전 {upd['latest']}이 나왔어요") +
                                       (f"  ·  {upd['notes']}" if upd.get("notes") else ""), bg="#1d3a31",
                                       fg="#bdf5df", font=(FONT, 9), anchor="w", padx=12, pady=7)
             self.upd_label.pack(side="left", fill="x", expand=True)
@@ -331,7 +331,7 @@ class App:
                     self.root, SPEC, u, lambda t: self.upd_label.config(text=t)))
         note = self.remote.notice()
         if note:
-            nl = tk.Label(self.topbar, text="공지  " + note["text"], bg=C["bg"], fg=C["sub"], font=(FONT, 8), anchor="w")
+            nl = tk.Label(self.topbar, text=cc.tr("공지  ") + note["text"], bg=C["bg"], fg=C["sub"], font=(FONT, 8), anchor="w")
             nl.pack(fill="x", pady=(0, self.P(6)))
             if note.get("url") and cc.host_allowed(note["url"]):
                 nl.config(cursor="hand2")
@@ -606,6 +606,7 @@ class App:
         chips = tk.Frame(self.rn_body, bg=C["panel"])
         chips.pack(fill="x", pady=(P(4), 0))
         for tok in ("{이름}", "{번호}", "{날짜}", "{가로}", "{세로}"):
+            tok = cc.tok(tok)
             FlatButton(chips, text=tok, font=(FONT, 8), padx=6, pady=2,
                        command=lambda t=tok: v["pattern"].set(v["pattern"].get() + t)).pack(side="left", padx=(0, 3))
         nr = tk.Frame(self.rn_body, bg=C["panel"])
@@ -701,8 +702,8 @@ class App:
                 self.cut_colors.pack_forget()
             for col, sw in self.cswatches.items():
                 sw.config(highlightbackground=C["acc"] if v["ccolor"].get() == col else C["panel"])
-            self.cut_note.config(text=("투명은 PNG로 저장돼요 · " if v["cbg"].get() == "transparent" else "")
-                                 + "사진 한 장에 2~5초 걸려요. 사람·물건·동물 모두 돼요.")
+            self.cut_note.config(text=(cc.tr("투명은 PNG로 저장돼요 · ") if v["cbg"].get() == "transparent" else "")
+                                 + cc.tr("사진 한 장에 2~5초 걸려요. 사람·물건·동물 모두 돼요."))
         else:
             self.cut_body.pack_forget()
         # 이름
@@ -713,13 +714,13 @@ class App:
             sz = E.target_size(self.items[0]["w"] or 1600, self.items[0]["h"] or 1200, o["resize"]) if self.items and self.items[0]["w"] else (1600, 1200)
             ext = E.OUT_EXT[E.out_format(first, o["format"])]
             names = [E.make_name(first, i, o, sz) + ext for i in range(2)]
-            self.rn_example.config(text="예)  " + "   ".join(dict.fromkeys(names)))
+            self.rn_example.config(text=cc.tr("예)  ") + "   ".join(dict.fromkeys(names)))
         else:
             self.rn_body.pack_forget()
         # 저장 위치
         if v["omode"].get() == "folder":
             f = v["folder"].get()
-            self.out_label.config(text=(f or "눌러서 폴더를 고르세요") + "   (바꾸려면 누르기)",
+            self.out_label.config(text=(f or cc.tr("눌러서 폴더를 고르세요")) + cc.tr("   (바꾸려면 누르기)"),
                                   fg=C["text"] if f else C["warn"])
         else:
             ex = os.path.join(os.path.dirname(self.items[0]["path"]), "CaretImage") if self.items else "원본폴더\\CaretImage"
@@ -809,7 +810,7 @@ class App:
             self.items.append(item)
             added += 1
         if paths and not new:
-            self.flash("사진 파일이 없어요 (JPG · PNG · WebP · BMP · GIF · TIFF" + (" · HEIC" if E.HEIF else "") + ")")
+            self.flash(cc.tr("사진 파일이 없어요 (JPG · PNG · WebP · BMP · GIF · TIFF") + (" · HEIC" if E.HEIF else "") + ")")
         elif added and not self.tree.selection():
             self.tree.selection_set(self.items[0]["id"])
         self.refresh_list()
@@ -1027,7 +1028,7 @@ class App:
                     self.q.put(("row", (it["id"], "건너뜀 (열 수 없는 파일)" if not it["w"] else "멈춤", "err")))
                     continue
                 if isinstance(res, Exception):
-                    self.q.put(("row", (it["id"], "실패: " + friendly_error(res), "err")))
+                    self.q.put(("row", (it["id"], cc.tr("실패: ") + cc.tr(friendly_error(res)), "err")))
                     continue
                 im, data, fmt, note = res
                 try:
@@ -1059,7 +1060,7 @@ class App:
             pct = (1 - after / before) * 100 if before else 0
             msg = f"{len(res)}장 완료  ·  {E.human(before)} → {E.human(after)}" + (f"  ({pct:.0f}% 줄었어요)" if pct >= 1 else "")
             if self.cancel.is_set():
-                msg = "멈췄어요. " + msg
+                msg = cc.tr("멈췄어요. ") + msg
             self.summary.config(text=msg, fg=C["acc_h"])
             self.open_btn.pack(side="left")
             self.last_output = res[0]["dst"]
@@ -1139,6 +1140,7 @@ class App:
                  font=(FONT, 9)).pack(anchor="w", pady=(2, 14))
         tel = tk.BooleanVar(value=self.settings.get("telemetry", True))
         check(f, "익명 사용 통계 보내기 (버전·실행 횟수만, 사진 정보는 보내지 않아요)", tel, bg=C["bg"]).pack(anchor="w")
+        cc.i18n.lang_row(f, bg=C["bg"], fg=C["text"], sub=C["sub"], font=(FONT, 10)).pack(anchor="w", pady=(8, 0))
         tk.Label(f, text="제거: Windows 설정 → 앱 → 설치된 앱 → CaretImage → 제거", bg=C["bg"], fg=C["mute"],
                  font=(FONT, 8)).pack(anchor="w", pady=(14, 0))
         row = tk.Frame(f, bg=C["bg"])
