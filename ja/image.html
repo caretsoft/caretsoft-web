@@ -98,6 +98,14 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 @media(max-width:700px){.hero7 h1{font-size:32px}}
 footer.f7{border-top:1px solid #e3e5e0;color:#6b7079;font-size:13px;line-height:1.8;padding:26px 20px;text-align:center;margin-top:40px}
 footer.f7 a{color:#3f454e}
+/* MyMyMe 배너 (영어·일본어 페이지 전용) */
+.mymb{display:block;margin-top:26px;border-radius:18px;overflow:hidden;border:1px solid #eadff6;box-shadow:0 12px 30px rgba(108,92,231,.14);line-height:0;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.mymb:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(108,92,231,.22)}
+.mymb:focus-visible{outline:3px solid #6C5CE7;outline-offset:3px}
+.mymb img{display:block;width:100%;height:auto;aspect-ratio:1440/288}
+.mymb.guide{margin-top:56px}
+@media(max-width:640px){.mymb,.mymb.guide{margin-top:22px;border-radius:14px}.mymb img{aspect-ratio:720/340}}
+@media(prefers-reduced-motion:reduce){.mymb{transition:none}.mymb:hover{transform:none}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "CaretImage", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Windowsで写真をまとめてリサイズ・圧縮・変換。JPG・PNG・WebP、ネットショップやメール用のサイズ、透かし、一括リネーム、背景削除。無料・オフライン。", "url": "https://caretsoft.co.kr/ja/image", "inLanguage": "ja", "downloadUrl": "https://caretsoft.co.kr/download/image", "publisher": {"@type": "Organization", "name": "caretsoft (Caretbio Inc.)"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "写真はアップロードされますか?", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。すべてPCの中で処理します。"}}, {"@type": "Question", "name": "元の写真は上書きされますか?", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。新しいファイルとして保存します。"}}, {"@type": "Question", "name": "背景削除には何か必要ですか?", "acceptedAnswer": {"@type": "Answer", "text": "初回だけ、確認のうえ小さなAIモデル(約46MB)をダウンロードします。"}}]}]}</script>
 </head>
@@ -109,7 +117,7 @@ footer.f7 a{color:#3f454e}
 <p class="lead">写真やフォルダを入れてサイズを選ぶだけで、数秒で軽いファイルに。WebPやJPGへの変換、透かし、一括リネーム、商品写真の背景削除も、すべて自分のPCで。</p>
 <div class="chips"><span>個人・法人とも無料</span><span>登録不要</span><span>Windows 10 · 11</span></div>
 <div class="dl" id="download"><div><b style="font-size:18px">CaretImage · Windows 10/11</b><br><small>Windows 10 / 11 · 個人・法人とも無料 · 登録不要</small></div><a class="btn" href="/download/image?from=ja_guide">↓ Windows版をダウンロード (.exe)</a></div>
-<div class="uinote"><b>ご注意:</b> ソフトの画面は現在韓国語です。日本語の画面を準備しています。ボタンの位置はこのページの画像と同じです。</div>
+<div class="uinote"><b>日本語対応:</b> 日本語の Windows では、ソフトとインストーラーが自動で日本語になります。ソフトの［設定］→［言語］で日本語・英語・韓国語にいつでも切り替えられます。このページの画像は韓国語の画面ですが、配置は同じです。</div>
 <ul class="feat"><li>まとめてリサイズ・圧縮</li><li>JPG・PNG・WebP変換</li><li>ショップ・サムネイル・メール用プリセット</li><li>透かし・一括リネーム</li><li>背景削除(AIはPC内で動作)</li></ul>
 <figure><img src="/img/ci_done.webp" alt="CaretImage — 完了画面: 写真ごとの元サイズと新サイズ。" loading="lazy"><figcaption>完了画面: 写真ごとの元サイズと新サイズ。</figcaption></figure><figure><img src="/img/ci_cutout.webp" alt="CaretImage — 商品写真の背景削除。" loading="lazy"><figcaption>商品写真の背景削除。</figcaption></figure>
 <h2>使い方</h2>
@@ -118,6 +126,7 @@ footer.f7 a{color:#3f454e}
 <h2 id="faq">よくある質問</h2>
 <details><summary>写真はアップロードされますか?</summary><p>いいえ。すべてPCの中で処理します。</p></details><details><summary>元の写真は上書きされますか?</summary><p>いいえ。新しいファイルとして保存します。</p></details><details><summary>背景削除には何か必要ですか?</summary><p>初回だけ、確認のうえ小さなAIモデル(約46MB)をダウンロードします。</p></details>
 <div class="dl" style="margin-top:28px"><div><b>CaretImage</b><br><small>誰でも無料 · 作業中に広告なし · ファイルはPCの外に出ません</small></div><a class="btn" href="/download/image?from=ja_guide">↓ 無料ダウンロード</a></div>
+<a class="mymb guide" href="https://mymyme.app/?lang=ja&amp;utm_source=caretsoft&amp;utm_medium=banner&amp;utm_campaign=ja_cross" target="_blank" rel="noopener noreferrer" aria-label="広告: MyMyMe — 無料 K-四柱推命×性格診断（30秒お試し・登録不要・新しいタブで開きます）"><picture><source media="(max-width:640px)" srcset="/banners/mymyme-ja-mobile.png"><img src="/banners/mymyme-ja.png" alt="MyMyMe — 無料 K-四柱推命×性格診断（30秒お試し・登録不要）" width="1440" height="288" loading="lazy"></picture></a>
 </main>
 <footer class="f7">Caretbio Inc. · 韓国ソウル · cs@caretbio.com · © 2026 caretsoft<br><a href="/terms">利用規約(韓国語)</a> · <a href="/privacy">プライバシーポリシー(韓国語)</a> · <a href="/licenses">オープンソースライセンス</a></footer>
 <script>

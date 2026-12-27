@@ -111,7 +111,7 @@ export async function analyticsAdmin(req, env, route, d, json) {
   const q = (sql, ...a) => d.prepare(sql).bind(...a).all().then((r) => r.results || []);
 
   if (route === "analytics") {
-    const [pv, dl, inst, dau, clk, aff, blog, inq, dlBy, pvPaths, pvRefs, pvSrc, pvDev, dlHour, funnelPv, funnelDl, inst2, evPaths, dlBot] = await Promise.all([
+    const [pv, dl, inst, dau, clk, aff, blog, inq, dlBy, pvPaths, pvRefs, pvSrc, pvDev, dlHour, funnelPv, funnelDl, inst2, evPaths, dlBot, instGeo] = await Promise.all([
       q(`SELECT day, SUM(CASE WHEN ${PAGE_SQL} THEN 1 ELSE 0 END) pv, COUNT(DISTINCT vid) uv FROM pageviews WHERE day>=? GROUP BY day`, from),
       q(`SELECT day, app, COUNT(*) n, COUNT(DISTINCT COALESCE(vid, ts)) u FROM downloads WHERE day>=? AND ${DL_CLEAN} GROUP BY day, app`, from),
       q("SELECT day, app, COUNT(*) n FROM first_seen WHERE day>=? GROUP BY day, app", from),
@@ -135,6 +135,9 @@ export async function analyticsAdmin(req, env, route, d, json) {
          WHERE f.day>=? GROUP BY f.app`, from),
       q(`SELECT path, COUNT(*) n, COUNT(DISTINCT vid || day) u FROM pageviews WHERE day>=? AND ${EV_SQL} GROUP BY path ORDER BY n DESC LIMIT 60`, from),
       q(`SELECT COUNT(*) n FROM downloads WHERE day>=? AND NOT ${DL_CLEAN}`, from),
+      // 설치 사용자를 나라·프로그램 언어별로 (lang은 새 버전부터 ko·en·ja, 예전 버전은 ko_KR 같은 지역 값이라 앞 두 글자만)
+      q(`SELECT COALESCE(country,'') country, LOWER(SUBSTR(COALESCE(lang,''),1,2)) lang, app, COUNT(DISTINCT iid) n
+         FROM pings WHERE day>=? GROUP BY 1,2,3`, from),
     ]);
     // 리텐션: 첫 실행 주(월요일 시작)별 묶음, N일 뒤에도 쓴 비율
     const act = await q(`SELECT f.app, f.iid, f.day first, p.day FROM first_seen f JOIN pings p ON p.app=f.app AND p.iid=f.iid
@@ -155,7 +158,7 @@ export async function analyticsAdmin(req, env, route, d, json) {
     }
     const journey = await journeyData(q, from);
     return json({ days, today, apps: APPS, pv, dl, inst, dau, clk, aff, blog, inq, dlBy, pvPaths, pvRefs, pvSrc, pvDev, dlHour, evPaths, journey,
-      dlBot: dlBot[0]?.n || 0,
+      dlBot: dlBot[0]?.n || 0, instGeo,
       funnel: { visitors: funnelPv[0]?.uv || 0, dl: funnelDl, inst: inst2 }, cohorts: Object.values(coh).sort((a, b) => (a.week < b.week ? 1 : -1)) });
   }
 

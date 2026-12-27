@@ -123,7 +123,13 @@ def fix_name(info):
         except UnicodeEncodeError:
             raw = None
         if raw is not None and any(b >= 0x80 for b in raw):
-            for enc in ("utf-8", "cp949", "shift_jis", "gb18030"):
+            try:
+                from i18n import LANG as _L
+            except Exception:
+                _L = "ko"
+            # 일본어 Windows에서는 일본어(cp932)로 만든 압축이 많아 먼저 본다
+            encs = ("utf-8", "cp932", "cp949", "gb18030") if _L == "ja" else ("utf-8", "cp949", "shift_jis", "gb18030")
+            for enc in encs:
                 try:
                     fixed = raw.decode(enc)
                     break

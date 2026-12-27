@@ -28,7 +28,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretDup"
 APP_KO = "칼렛정리"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 ICON = "banners/caretdup_icon.png"
 HELP_URL = "https://caretsoft.co.kr/dup"
 SPEC = ui.AppSpec(APP, VERSION, "중복 사진·큰 파일 정리", ICON, sendto=False,
@@ -193,7 +193,7 @@ class App:
         if upd:
             ub = tk.Frame(self.topbar, bg="#1d3a31", cursor="hand2")
             ub.pack(fill="x", pady=(0, self.P(8)))
-            self.upd_label = tk.Label(ub, text=f"새 버전 {upd['latest']}이 나왔어요" +
+            self.upd_label = tk.Label(ub, text=cc.tr(f"새 버전 {upd['latest']}이 나왔어요") +
                                       (f"  ·  {upd['notes']}" if upd.get("notes") else ""), bg="#1d3a31",
                                       fg="#bdf5df", font=(FONT, 9), anchor="w", padx=12, pady=7)
             self.upd_label.pack(side="left", fill="x", expand=True)
@@ -203,7 +203,7 @@ class App:
                 w.bind("<Button-1>", lambda e, u=upd: ui.start_update(self.root, SPEC, u, lambda t: self.upd_label.config(text=t)))
         note = self.remote.notice()
         if note:
-            nl = tk.Label(self.topbar, text="공지  " + note["text"], bg=C["bg"], fg=C["sub"], font=(FONT, 8), anchor="w")
+            nl = tk.Label(self.topbar, text=cc.tr("공지  ") + note["text"], bg=C["bg"], fg=C["sub"], font=(FONT, 8), anchor="w")
             nl.pack(fill="x", pady=(0, self.P(6)))
             if note.get("url") and cc.host_allowed(note["url"]):
                 nl.config(cursor="hand2")
@@ -329,10 +329,10 @@ class App:
         m = self.v["mode"].get()
         if m == "junk":
             d = D.known_folder("Downloads")
-            self.folder_lab.config(text="찾는 곳: " + (d or "다운로드 폴더 없음"))
+            self.folder_lab.config(text=cc.tr("찾는 곳: ") + (d or cc.tr("다운로드 폴더 없음")))
             return
         names = [os.path.basename(f.rstrip("\\/")) or f for f in self.folders]
-        self.folder_lab.config(text="찾는 곳: " + (", ".join(names) if names else "폴더를 추가해 주세요"))
+        self.folder_lab.config(text=cc.tr("찾는 곳: ") + (", ".join(names) if names else cc.tr("폴더를 추가해 주세요")))
 
     def clear_results(self):
         self.tv.delete(*self.tv.get_children())
@@ -421,7 +421,7 @@ class App:
             for gi, g in enumerate(res[:2000]):
                 waste = sum(x["size"] for x in g[1:])
                 gid = tv.insert("", "end", text=f"  {os.path.basename(g[0]['path'])}  외 {len(g) - 1}개",
-                                values=("", D.human(waste), "", "남는 공간" if m == "dup" else "비슷한 사진 " + str(len(g)) + "장"),
+                                values=("", D.human(waste), "", "남는 공간" if m == "dup" else cc.tr(f"비슷한 사진 {len(g)}장")),
                                 open=gi < 60, tags=("grp",))
                 for i, it in enumerate(g):
                     it["group"] = gid
@@ -599,6 +599,7 @@ class App:
                  fg=C["sub"], font=(FONT, 9)).pack(anchor="w", pady=(2, 14))
         tel = tk.BooleanVar(value=self.settings.get("telemetry", True))
         check(f, "익명 사용 통계 보내기 (버전·실행 횟수만, 파일 정보는 보내지 않아요)", tel, bg=C["bg"]).pack(anchor="w")
+        cc.i18n.lang_row(f, bg=C["bg"], fg=C["text"], sub=C["sub"], font=(FONT, 10)).pack(anchor="w", pady=(8, 0))
         for t in ("Windows·Program Files·AppData 같은 시스템 폴더와 숨김 파일은 찾지 않아요.",
                   "OneDrive 등 클라우드에만 있는 파일은 내려받지 않도록 건너뛰어요.",
                   "제거: Windows 설정 → 앱 → 설치된 앱 → CaretDup → 제거"):
@@ -642,7 +643,7 @@ class App:
                                                 f"{' (멈춤)' if self.cancel else ''} · {sec:.0f}초", fg=C["acc_h"] if n else C["sub"])
                         cc.ping(APP, VERSION, self.settings.get("telemetry", True), event="dup_scan_" + m)
                     else:
-                        self.status.config(text="문제가 생겼어요: " + val, fg=C["danger"])
+                        self.status.config(text=cc.tr("문제가 생겼어요: ") + val, fg=C["danger"])
                     self.refresh_sum()
                 elif kind == "deleted":
                     self.after_delete(*val)

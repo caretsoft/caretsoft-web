@@ -98,6 +98,14 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 @media(max-width:700px){.hero7 h1{font-size:32px}}
 footer.f7{border-top:1px solid #e3e5e0;color:#6b7079;font-size:13px;line-height:1.8;padding:26px 20px;text-align:center;margin-top:40px}
 footer.f7 a{color:#3f454e}
+/* MyMyMe 배너 (영어·일본어 페이지 전용) */
+.mymb{display:block;margin-top:26px;border-radius:18px;overflow:hidden;border:1px solid #eadff6;box-shadow:0 12px 30px rgba(108,92,231,.14);line-height:0;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.mymb:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(108,92,231,.22)}
+.mymb:focus-visible{outline:3px solid #6C5CE7;outline-offset:3px}
+.mymb img{display:block;width:100%;height:auto;aspect-ratio:1440/288}
+.mymb.guide{margin-top:56px}
+@media(max-width:640px){.mymb,.mymb.guide{margin-top:22px;border-radius:14px}.mymb img{aspect-ratio:720/340}}
+@media(prefers-reduced-motion:reduce){.mymb{transition:none}.mymb:hover{transform:none}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "CaretCapture", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free screen capture for Windows 10/11: region, window and full-screen capture, scrolling capture of long web pages, arrows and blur editing, copy text from the screen (OCR) and GIF recording. No sign-up.", "url": "https://caretsoft.co.kr/en/capture", "inLanguage": "en", "downloadUrl": "https://caretsoft.co.kr/download/capture", "publisher": {"@type": "Organization", "name": "caretsoft (Caretbio Inc.)"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is it really free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Free for personal and business use, no sign-up, no watermark."}}, {"@type": "Question", "name": "Can I change the hotkeys?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Click a hotkey in the app and press the combination you want, for example Ctrl+Alt+Q, PrtSc or F9."}}, {"@type": "Question", "name": "Does it work on Mac?", "acceptedAnswer": {"@type": "Answer", "text": "No, it is a Windows 10/11 program."}}]}]}</script>
 </head>
@@ -109,7 +117,7 @@ footer.f7 a{color:#3f454e}
 <p class="lead">Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd>, drag an area, and copy or save it in one step. Mark it up with arrows, numbers and blur, capture a whole long web page, or copy the text you see on screen.</p>
 <div class="chips"><span>Free for personal and business use</span><span>No sign-up</span><span>Windows 10 · 11</span></div>
 <div class="dl" id="download"><div><b style="font-size:18px">CaretCapture · Windows 10/11</b><br><small>Windows 10 / 11 · Free for personal and business use · No sign-up</small></div><a class="btn" href="/download/capture?from=en_guide">↓ Download for Windows (.exe)</a></div>
-<div class="uinote"><b>Note:</b> the app's screens are currently in Korean. English screens are being prepared. The buttons follow the same layout as the pictures on this page.</div>
+<div class="uinote"><b>In English:</b> the app and its installer appear in English automatically on English Windows. You can switch to English, Japanese or Korean anytime in the app’s Settings → Language. The pictures on this page show the Korean screens; the layout is the same.</div>
 <ul class="feat"><li>Region · window · full-screen capture</li><li>Scrolling capture for long pages</li><li>Arrows, numbers, text, blur editor</li><li>Copy text from the screen (OCR)</li><li>GIF recording, pin to screen, custom hotkeys</li></ul>
 <figure><img src="/img/cap_home.webp" alt="CaretCapture — The home screen: capture modes and recent captures." loading="lazy"><figcaption>The home screen: capture modes and recent captures.</figcaption></figure><figure><img src="/img/cap_editor.webp" alt="CaretCapture — The editor: arrows, numbered steps, text and blur." loading="lazy"><figcaption>The editor: arrows, numbered steps, text and blur.</figcaption></figure>
 <h2>How to use</h2>
@@ -118,6 +126,7 @@ footer.f7 a{color:#3f454e}
 <h2 id="faq">FAQ</h2>
 <details><summary>Is it really free?</summary><p>Yes. Free for personal and business use, no sign-up, no watermark.</p></details><details><summary>Can I change the hotkeys?</summary><p>Yes. Click a hotkey in the app and press the combination you want, for example Ctrl+Alt+Q, PrtSc or F9.</p></details><details><summary>Does it work on Mac?</summary><p>No, it is a Windows 10/11 program.</p></details>
 <div class="dl" style="margin-top:28px"><div><b>CaretCapture</b><br><small>Free for everyone · No ads in your work · Files stay on your PC</small></div><a class="btn" href="/download/capture?from=en_guide">↓ Free download</a></div>
+<a class="mymb guide" href="https://mymyme.app/?lang=en&amp;utm_source=caretsoft&amp;utm_medium=banner&amp;utm_campaign=en_cross" target="_blank" rel="noopener noreferrer" aria-label="Ad: MyMyMe — free K-Saju × Personality test (opens mymyme.app in a new tab)"><picture><source media="(max-width:640px)" srcset="/banners/mymyme-en-mobile.png"><img src="/banners/mymyme-en.png" alt="MyMyMe — free K-Saju × Personality test (30-second preview, no sign-up)" width="1440" height="288" loading="lazy"></picture></a>
 </main>
 <footer class="f7">Caretbio Inc. · Seoul, Korea · cs@caretbio.com · © 2026 caretsoft<br><a href="/terms">Terms (Korean)</a> · <a href="/privacy">Privacy (Korean)</a> · <a href="/licenses">Open-source licenses</a></footer>
 <script>

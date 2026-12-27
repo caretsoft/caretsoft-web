@@ -27,7 +27,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretPDF"
 APP_KO = "칼렛PDF"
-VERSION = "1.0.4"
+VERSION = "1.1.0"
 ICON = "banners/caretpdf_icon.png"
 HELP_URL = "https://caretsoft.co.kr/pdf"
 QUOTE_URL = ("https://www.caretstore.co.kr/customizing/customizing-products/new/?first=M0001&code=M0004"
@@ -201,7 +201,7 @@ class App:
         if upd:
             ub = tk.Frame(self.topbar, bg="#1d3a31", cursor="hand2")
             ub.pack(fill="x", pady=(0, self.P(8)))
-            self.upd_label = tk.Label(ub, text=f"새 버전 {upd['latest']}이 나왔어요" +
+            self.upd_label = tk.Label(ub, text=cc.tr(f"새 버전 {upd['latest']}이 나왔어요") +
                                       (f"  ·  {upd['notes']}" if upd.get("notes") else ""), bg="#1d3a31",
                                       fg="#bdf5df", font=(FONT, 9), anchor="w", padx=12, pady=7)
             self.upd_label.pack(side="left", fill="x", expand=True)
@@ -212,7 +212,7 @@ class App:
                     self.root, SPEC, u, lambda t: self.upd_label.config(text=t)))
         note = self.remote.notice()
         if note:
-            nl = tk.Label(self.topbar, text="공지  " + note["text"], bg=C["bg"], fg=C["sub"], font=(FONT, 8), anchor="w")
+            nl = tk.Label(self.topbar, text=cc.tr("공지  ") + note["text"], bg=C["bg"], fg=C["sub"], font=(FONT, 8), anchor="w")
             nl.pack(fill="x", pady=(0, self.P(6)))
             if note.get("url") and cc.host_allowed(note["url"]):
                 nl.config(cursor="hand2")
@@ -473,7 +473,7 @@ class App:
     def refresh_counts(self):
         n = len(self.pages)
         files = len({id(p.src) for p in self.pages})
-        self.count.config(text=(f"{files}개 파일 · {n}쪽" + (f" · {len(self.sel)}쪽 고름" if self.sel else "")) if n else "")
+        self.count.config(text=(cc.tr(f"{files}개 파일 · {n}쪽") + (cc.tr(f" · {len(self.sel)}쪽 고름") if self.sel else "")) if n else "")
         has_sel = bool(self.sel) and not self.running
         for b in self.tool_btns[:4]:
             b.set_enabled(has_sel)
@@ -668,7 +668,7 @@ class App:
             self.sel = set()
         self.layout()
         if errors:
-            messagebox.showwarning(APP, "열지 못한 파일이 있어요.\n\n" + "\n".join(errors[:8]), parent=self.root)
+            messagebox.showwarning(APP, cc.tr("열지 못한 파일이 있어요.\n\n") + "\n".join(cc.tr(e) for e in errors[:8]), parent=self.root)
         if design:
             self.show_design_hint()
 
@@ -726,7 +726,7 @@ class App:
         fit = bool(v["fit_a4"].get())   # 작업 스레드에서는 화면 값을 읽지 않는다
         job = None
         if t == "save":
-            name = f"{stem}_합본.pdf" if files > 1 else f"{stem}_편집.pdf"
+            name = cc.trf(f"{stem}_합본.pdf" if files > 1 else f"{stem}_편집.pdf")
             out = filedialog.asksaveasfilename(title="PDF로 저장", initialdir=folder, initialfile=name,
                                                defaultextension=".pdf", filetypes=[("PDF", "*.pdf")])
             if not out:
@@ -737,7 +737,7 @@ class App:
             lvl = v["level"].get() if v["shrink"].get() else None
             job = lambda prog: [E.save_pdf(pages, out, fit_a4=fit, compress=lvl, progress=prog) and out]
         elif t == "split":
-            out_dir = E.unique(os.path.join(folder, f"{stem}_나눔"))
+            out_dir = E.unique(os.path.join(folder, cc.trf(f"{stem}_나눔")))
             mode, val = v["split_mode"].get(), v["split_val"].get()
             job = lambda prog: E.split(pages, out_dir, stem, mode, val, progress=prog)
         elif t == "compress":
@@ -753,17 +753,17 @@ class App:
                     outs = []
                     for gi, (src, ps) in enumerate(groups):
                         o = E.unique(os.path.join(os.path.dirname(src.path),
-                                                  os.path.splitext(os.path.basename(src.path))[0] + "_압축.pdf"))
+                                                  os.path.splitext(os.path.basename(src.path))[0] + cc.tr("_압축.pdf")))
                         E.save_pdf(ps, o, fit_a4=fit, compress=lvl)
                         outs.append(o)
                         prog(gi + 1, len(groups))
                     return outs
             else:
-                o = E.unique(os.path.join(folder, f"{stem}_압축.pdf"))
+                o = E.unique(os.path.join(folder, cc.trf(f"{stem}_압축.pdf")))
                 job = lambda prog: [E.save_pdf(pages, o, fit_a4=fit, compress=lvl, progress=prog) and o]
         elif t == "images":
             src_pages = self.selected_pages() or pages
-            out_dir = E.unique(os.path.join(folder, f"{stem}_이미지"))
+            out_dir = E.unique(os.path.join(folder, cc.trf(f"{stem}_이미지")))
             fmt, dpi = v["img_fmt"].get(), int(v["dpi"].get())
             job = lambda prog: E.to_images(src_pages, out_dir, stem, fmt, dpi, progress=prog)
         before = sum(s.size for s in {id(p.src): p.src for p in pages}.values())
@@ -858,6 +858,7 @@ class App:
                  font=(FONT, 9)).pack(anchor="w", pady=(2, 14))
         tel = tk.BooleanVar(value=self.settings.get("telemetry", True))
         check(f, "익명 사용 통계 보내기 (버전·실행 횟수만, 문서 정보는 보내지 않아요)", tel).pack(anchor="w")
+        cc.i18n.lang_row(f, bg=C["bg"], fg=C["text"], sub=C["sub"], font=(FONT, 10)).pack(anchor="w", pady=(8, 0))
         tk.Label(f, text="제거: Windows 설정 → 앱 → 설치된 앱 → CaretPDF → 제거", bg=C["bg"], fg=C["mute"],
                  font=(FONT, 8)).pack(anchor="w", pady=(14, 0))
         row = tk.Frame(f, bg=C["bg"])

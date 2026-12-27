@@ -20,6 +20,8 @@ import threading
 import time
 import wave
 
+from i18n import tr as _tr
+
 IS_WIN = sys.platform == "win32"
 NOWIN = 0x08000000 if IS_WIN else 0  # CREATE_NO_WINDOW
 
@@ -449,7 +451,7 @@ def compress(path, out, quality="small", max_w=1280):
 
 
 def new_name(folder, ext=".mp4"):
-    base = "녹화_" + datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    base = _tr("녹화_") + datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     p = os.path.join(folder, base + ext)
     i = 2
     while os.path.exists(p):

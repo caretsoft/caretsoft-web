@@ -40,7 +40,7 @@ except Exception:  # pragma: no cover
 APP = "CaretCapture"
 APP_KO = "칼렛캡처"
 BRAND = "caretsoft"
-VERSION = "3.0.3"
+VERSION = "3.1.0"
 IS_WIN = sys.platform == "win32"
 HOME_URL = "https://caretsoft.co.kr"
 
@@ -825,7 +825,7 @@ class Selector:
 
     def _hint(self):
         px = -self.ox + self.app.root.winfo_screenwidth() // 2
-        t = self.c.create_text(px, -self.oy + 40, text=(self.HINTS[self.purpose] + "  ·  Esc 취소") if self.purpose in self.HINTS else "드래그로 영역 선택  ·  클릭으로 창 선택  ·  Esc 취소",
+        t = self.c.create_text(px, -self.oy + 40, text=(cc.tr(self.HINTS[self.purpose]) + cc.tr("  ·  Esc 취소")) if self.purpose in self.HINTS else "드래그로 영역 선택  ·  클릭으로 창 선택  ·  Esc 취소",
                                fill="white", font=(FONT_FAMILY, 11, "bold"), tags="hint")
         x0, y0, x1, y1 = self.c.bbox(t)
         self.c.create_rectangle(x0 - 16, y0 - 9, x1 + 16, y1 + 9, fill="#000000", outline="", tags="hint")
@@ -1749,6 +1749,7 @@ class SettingsWindow(tk.Toplevel):
         tk.Checkbutton(self, text="익명 사용 통계 보내기 (설치 수 · 버전만, 이미지나 글자는 보내지 않음)", variable=self.tele,
                        bg=C["bg"], fg=C["text"], selectcolor=C["surf"], activebackground=C["bg"], activeforeground=C["text"],
                        font=(FONT_FAMILY, 10), bd=0, highlightthickness=0).pack(anchor="w", **pad)
+        cc.i18n.lang_row(self, bg=C["bg"], fg=C["text"], sub=C["sub"], font=(FONT_FAMILY, 10)).pack(anchor="w", pady=(8, 0), **pad)
         tk.Label(self, text="캡처한 이미지는 이 PC 밖으로 전송되지 않습니다.", bg=C["bg"], fg=C["mute"],
                  font=(FONT_FAMILY, 9)).pack(anchor="w", pady=(10, 0), **pad)
 
@@ -2190,7 +2191,7 @@ class GifRecorder:
         def work():
             try:
                 os.makedirs(app.settings["save_dir"], exist_ok=True)
-                name = datetime.datetime.now().strftime("녹화_%Y%m%d_%H%M%S.gif")
+                name = datetime.datetime.now().strftime(cc.tr("녹화_%Y%m%d_%H%M%S.gif"))
                 path = os.path.join(app.settings["save_dir"], name)
                 frames[0].save(path, save_all=True, append_images=frames[1:], duration=durs, loop=0,
                                optimize=False, disposal=1)
@@ -2336,7 +2337,7 @@ class App:
         if upd:
             ub = tk.Frame(wrap, bg="#1d3a31", cursor="hand2")
             ub.pack(fill="x", pady=(14, 0))
-            ul = tk.Label(ub, text=f"새 버전 {upd['latest']}이 나왔어요" + (f"  ·  {upd['notes']}" if upd.get('notes') else ""),
+            ul = tk.Label(ub, text=cc.tr(f"새 버전 {upd['latest']}이 나왔어요") + (f"  ·  {upd['notes']}" if upd.get('notes') else ""),
                           bg="#1d3a31", fg="#bdf5df", font=(FONT_FAMILY, 9), anchor="w", padx=12, pady=8)
             ul.pack(side="left", fill="x", expand=True)
             self.upd_btn = tk.Label(ub, text="업데이트", bg=C["acc"], fg="white", font=(FONT_FAMILY, 9, "bold"),
@@ -2346,7 +2347,7 @@ class App:
                 w.bind("<Button-1>", lambda e, u=upd: self.start_update(u))
         note = self.remote.notice()
         if note:
-            nl = tk.Label(wrap, text="공지  " + note["text"], bg=C["bg"], fg=C["sub"], font=(FONT_FAMILY, 8),
+            nl = tk.Label(wrap, text=cc.tr("공지  ") + note["text"], bg=C["bg"], fg=C["sub"], font=(FONT_FAMILY, 8),
                           anchor="w", cursor="hand2" if note.get("url") else "")
             nl.pack(fill="x", pady=(10, 0))
             if note.get("url") and cc.host_allowed(note["url"]):
@@ -2460,7 +2461,7 @@ class App:
 
     def set_home_status(self, failed=None):
         if failed:
-            self.home_status.config(text="사용 중이라 등록하지 못한 단축키: " + ", ".join(failed) + "  ·  설정에서 바꿔 주세요",
+            self.home_status.config(text=cc.tr("사용 중이라 등록하지 못한 단축키: ") + ", ".join(failed) + cc.tr("  ·  설정에서 바꿔 주세요"),
                                     fg=C["danger"])
         else:
             tail = "창을 닫아도 트레이에서 계속 실행돼요" if pystray else "창을 닫으면 작업 표시줄로 최소화돼요"
@@ -2536,17 +2537,17 @@ class App:
             return
         cmd = lambda name: (lambda icon, item: self.q.put(("cmd", name)))
         menu = pystray.Menu(
-            pystray.MenuItem("열기", cmd("home"), default=True),
-            pystray.MenuItem("영역 · 창 캡처", cmd("region")),
-            pystray.MenuItem("전체 화면 캡처", cmd("full")),
-            pystray.MenuItem("3초 후 영역 캡처", cmd("delay")),
-            pystray.MenuItem("글자 복사 (OCR)", cmd("ocr")),
-            pystray.MenuItem("스크롤 캡처", cmd("scroll")),
-            pystray.MenuItem("GIF 녹화", cmd("gif")),
+            pystray.MenuItem(cc.tr("열기"), cmd("home"), default=True),
+            pystray.MenuItem(cc.tr("영역 · 창 캡처"), cmd("region")),
+            pystray.MenuItem(cc.tr("전체 화면 캡처"), cmd("full")),
+            pystray.MenuItem(cc.tr("3초 후 영역 캡처"), cmd("delay")),
+            pystray.MenuItem(cc.tr("글자 복사 (OCR)"), cmd("ocr")),
+            pystray.MenuItem(cc.tr("스크롤 캡처"), cmd("scroll")),
+            pystray.MenuItem(cc.tr("GIF 녹화"), cmd("gif")),
             pystray.Menu.SEPARATOR,
-            pystray.MenuItem("저장 폴더 열기", cmd("folder")),
-            pystray.MenuItem("설정", cmd("settings")),
-            pystray.MenuItem("종료", cmd("quit")),
+            pystray.MenuItem(cc.tr("저장 폴더 열기"), cmd("folder")),
+            pystray.MenuItem(cc.tr("설정"), cmd("settings")),
+            pystray.MenuItem(cc.tr("종료"), cmd("quit")),
         )
         try:
             self.tray = pystray.Icon(APP, brand_mark(64), f"{APP} — {self.settings['hotkeys'].get('region', '')}", menu)
@@ -2572,7 +2573,7 @@ class App:
                 elif kind == "hotkey_status":
                     self.set_home_status(val)
                     if val:
-                        Toast(self, "쓸 수 없는 단축키가 있어요", ", ".join(val) + " — 다른 프로그램이 쓰는 중이에요. 다른 키로 바꿔 주세요", ms=7000)
+                        Toast(self, "쓸 수 없는 단축키가 있어요", ", ".join(val) + cc.tr(" — 다른 프로그램이 쓰는 중이에요. 다른 키로 바꿔 주세요"), ms=7000)
                 elif kind == "cmd":
                     {"home": self.show_home, "region": lambda: self.start_capture("region"),
                      "full": lambda: self.start_capture("full"), "delay": lambda: self.delayed("region", 3),
@@ -2766,7 +2767,7 @@ class App:
 
     def new_filename(self):
         ext = "jpg" if self.settings.get("format") == "jpg" else "png"
-        return datetime.datetime.now().strftime(f"캡처_%Y%m%d_%H%M%S.{ext}")
+        return datetime.datetime.now().strftime(cc.trf(f"캡처_%Y%m%d_%H%M%S.{ext}"))
 
     def new_path(self):
         base = os.path.join(self.settings["save_dir"], self.new_filename())

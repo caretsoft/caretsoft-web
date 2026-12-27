@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CaretZip — Free zip & unzip for Windows (7Z, RAR, ISO, broken file names fixed)</title>
-<meta name="description" content="Free archive tool for Windows: extract ZIP, 7Z, RAR, TAR and ISO, fix garbled file names from Korean/Japanese archives, right-click 'Extract here', create ZIP/7Z with passwords.">
+<meta name="description" content="Free archive tool for Windows: extract ZIP, 7Z, RAR, TAR and ISO, fix garbled Japanese and Korean file names, right-click 'Extract here', create ZIP/7Z with passwords.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="caretsoft">
 <meta property="og:title" content="CaretZip — Free zip & unzip for Windows (7Z, RAR, ISO, broken file names fixed)">
-<meta property="og:description" content="Free archive tool for Windows: extract ZIP, 7Z, RAR, TAR and ISO, fix garbled file names from Korean/Japanese archives, right-click 'Extract here', create ZIP/7Z with passwords.">
+<meta property="og:description" content="Free archive tool for Windows: extract ZIP, 7Z, RAR, TAR and ISO, fix garbled Japanese and Korean file names, right-click 'Extract here', create ZIP/7Z with passwords.">
 <meta property="og:image" content="https://caretsoft.co.kr/og_main.jpg">
 <meta property="og:url" content="https://caretsoft.co.kr/en/zip">
 <meta property="og:locale" content="en_US">
@@ -98,8 +98,16 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 @media(max-width:700px){.hero7 h1{font-size:32px}}
 footer.f7{border-top:1px solid #e3e5e0;color:#6b7079;font-size:13px;line-height:1.8;padding:26px 20px;text-align:center;margin-top:40px}
 footer.f7 a{color:#3f454e}
+/* MyMyMe 배너 (영어·일본어 페이지 전용) */
+.mymb{display:block;margin-top:26px;border-radius:18px;overflow:hidden;border:1px solid #eadff6;box-shadow:0 12px 30px rgba(108,92,231,.14);line-height:0;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.mymb:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(108,92,231,.22)}
+.mymb:focus-visible{outline:3px solid #6C5CE7;outline-offset:3px}
+.mymb img{display:block;width:100%;height:auto;aspect-ratio:1440/288}
+.mymb.guide{margin-top:56px}
+@media(max-width:640px){.mymb,.mymb.guide{margin-top:22px;border-radius:14px}.mymb img{aspect-ratio:720/340}}
+@media(prefers-reduced-motion:reduce){.mymb{transition:none}.mymb:hover{transform:none}}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "CaretZip", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free archive tool for Windows: extract ZIP, 7Z, RAR, TAR and ISO, fix garbled file names from Korean/Japanese archives, right-click 'Extract here', create ZIP/7Z with passwords.", "url": "https://caretsoft.co.kr/en/zip", "inLanguage": "en", "downloadUrl": "https://caretsoft.co.kr/download/zip", "publisher": {"@type": "Organization", "name": "caretsoft (Caretbio Inc.)"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does it open ALZ or EGG?", "acceptedAnswer": {"@type": "Answer", "text": "No, those formats are not supported."}}, {"@type": "Question", "name": "Is 7-Zip included?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, it uses the 7-Zip engine (LGPL) inside."}}, {"@type": "Question", "name": "Can I make it the default?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, from the app settings or Windows 'Open with'."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "CaretZip", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free archive tool for Windows: extract ZIP, 7Z, RAR, TAR and ISO, fix garbled Japanese and Korean file names, right-click 'Extract here', create ZIP/7Z with passwords.", "url": "https://caretsoft.co.kr/en/zip", "inLanguage": "en", "downloadUrl": "https://caretsoft.co.kr/download/zip", "publisher": {"@type": "Organization", "name": "caretsoft (Caretbio Inc.)"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does it open ALZ or EGG?", "acceptedAnswer": {"@type": "Answer", "text": "No, those formats are not supported."}}, {"@type": "Question", "name": "Is 7-Zip included?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, it uses the 7-Zip engine (LGPL) inside."}}, {"@type": "Question", "name": "Can I make it the default?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, from the app settings or Windows 'Open with'."}}]}]}</script>
 </head>
 <body>
 <header><div class="hd"><a href="/en/"><img src="/brand/caretsoft_wordmark.svg" alt="caretsoft" height="38"></a>
@@ -109,7 +117,7 @@ footer.f7 a{color:#3f454e}
 <p class="lead">Right-click an archive and choose “Extract here”. File names that turn into garbled characters (common with archives made on Korean or Japanese PCs) are fixed automatically.</p>
 <div class="chips"><span>Free for personal and business use</span><span>No sign-up</span><span>Windows 10 · 11</span></div>
 <div class="dl" id="download"><div><b style="font-size:18px">CaretZip · Windows 10/11</b><br><small>Windows 10 / 11 · Free for personal and business use · No sign-up</small></div><a class="btn" href="/download/zip?from=en_guide">↓ Download for Windows (.exe)</a></div>
-<div class="uinote"><b>Note:</b> the app's screens are currently in Korean. English screens are being prepared. The buttons follow the same layout as the pictures on this page.</div>
+<div class="uinote"><b>In English:</b> the app and its installer appear in English automatically on English Windows. You can switch to English, Japanese or Korean anytime in the app’s Settings → Language. The pictures on this page show the Korean screens; the layout is the same.</div>
 <ul class="feat"><li>Extract ZIP · 7Z · RAR · TAR · ISO</li><li>Fixes garbled file names automatically</li><li>Right-click “Extract here”</li><li>Create ZIP / 7Z with a password</li><li>Pick files to extract</li></ul>
 <figure><img src="/img/cz_extract.webp" alt="CaretZip — Extracting: file names are fixed automatically." loading="lazy"><figcaption>Extracting: file names are fixed automatically.</figcaption></figure><figure><img src="/img/cz_compress.webp" alt="CaretZip — Creating a ZIP or 7Z with a password." loading="lazy"><figcaption>Creating a ZIP or 7Z with a password.</figcaption></figure>
 <h2>How to use</h2>
@@ -118,6 +126,7 @@ footer.f7 a{color:#3f454e}
 <h2 id="faq">FAQ</h2>
 <details><summary>Does it open ALZ or EGG?</summary><p>No, those formats are not supported.</p></details><details><summary>Is 7-Zip included?</summary><p>Yes, it uses the 7-Zip engine (LGPL) inside.</p></details><details><summary>Can I make it the default?</summary><p>Yes, from the app settings or Windows 'Open with'.</p></details>
 <div class="dl" style="margin-top:28px"><div><b>CaretZip</b><br><small>Free for everyone · No ads in your work · Files stay on your PC</small></div><a class="btn" href="/download/zip?from=en_guide">↓ Free download</a></div>
+<a class="mymb guide" href="https://mymyme.app/?lang=en&amp;utm_source=caretsoft&amp;utm_medium=banner&amp;utm_campaign=en_cross" target="_blank" rel="noopener noreferrer" aria-label="Ad: MyMyMe — free K-Saju × Personality test (opens mymyme.app in a new tab)"><picture><source media="(max-width:640px)" srcset="/banners/mymyme-en-mobile.png"><img src="/banners/mymyme-en.png" alt="MyMyMe — free K-Saju × Personality test (30-second preview, no sign-up)" width="1440" height="288" loading="lazy"></picture></a>
 </main>
 <footer class="f7">Caretbio Inc. · Seoul, Korea · cs@caretbio.com · © 2026 caretsoft<br><a href="/terms">Terms (Korean)</a> · <a href="/privacy">Privacy (Korean)</a> · <a href="/licenses">Open-source licenses</a></footer>
 <script>
