@@ -324,9 +324,9 @@ ${robots ? `<meta name="robots" content="${esc(robots)}">` : ""}
 <link rel="alternate" type="application/rss+xml" title="caretsoft" href="${SITE}${B}/rss.xml">
 ${alt}
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+${lang === "ja" ? "JP" : "KR"}:wght@400;500;700;900&display=swap" rel="stylesheet">
 ${lds.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("\n")}
-<style>${CSS}</style>
+<style>${CSS}${lang === "ja" ? "body{font-family:'Noto Sans JP',system-ui,sans-serif}" : ""}</style>
 </head>
 <body>
 <header><div class="in">
