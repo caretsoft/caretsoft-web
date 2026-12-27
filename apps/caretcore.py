@@ -26,6 +26,9 @@ import urllib.parse
 import urllib.request
 import uuid
 
+import i18n  # 화면 문구 언어 (한국어·English·日本語), 불러오면 tkinter에 번역이 걸린다
+
+tr, trf, LANG, tok, untok = i18n.tr, i18n.trf, i18n.LANG, i18n.tok, i18n.untok
 BRAND = "caretsoft"
 IS_WIN = sys.platform == "win32"
 CONFIG_URL = os.environ.get("CARETSOFT_CONFIG_URL", "https://caretsoft.co.kr/api/apps.json")
@@ -236,10 +239,13 @@ class Remote:
         if not latest or not newer(latest, self.version):
             return None
         force = bool(a.get("force_below")) and newer(a.get("force_below"), self.version)
-        return {"latest": latest, "download": a.get("download", ""), "notes": a.get("notes", ""), "force": force}
+        return {"latest": latest, "download": a.get("download", ""), "notes": a.get("notes", "") if LANG == "ko" else a.get("notes_" + LANG, ""), "force": force}
 
     def notice(self):
         n = self.cfg.get("notice") or {}
+        if LANG != "ko":  # 해외 언어: text_en·text_ja가 있을 때만 (한국어 공지는 띄우지 않음)
+            t = n.get("text_" + LANG)
+            return dict(n, text=t) if t else None
         return n if n.get("text") else None
 
 
@@ -287,7 +293,7 @@ def ping(app, version, enabled=True, event="open"):
         try:
             import platform
             http_post_json(PING_URL, {"app": app, "v": version, "id": install_id(), "ev": event,
-                                      "os": platform.release(), "lang": _lang()})
+                                      "os": platform.release(), "lang": LANG})
             d[key] = today
             _write_json(p, d)
         except Exception:
