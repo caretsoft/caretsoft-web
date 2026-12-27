@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>부가세 빠른 계산표 — 10만·50만·100만·500만·1,000만원 한눈에 | CaretVAT</title>
+<meta name="description" content="10만·50만·100만·500만·1,000만원 공급가액별 부가세와 합계, 한글 금액을 표로 정리했습니다. 10만원 → 부가세 10,000원, 합계 110,000원. 무료 부가세 계산기 링크.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="caretsoft 칼렛소프트">
+<meta property="og:title" content="부가세 빠른 계산표 — 10만·50만·100만·500만·1,000만원 한눈에 | CaretVAT">
+<meta property="og:description" content="10만·50만·100만·500만·1,000만원 공급가액별 부가세와 합계, 한글 금액을 표로 정리했습니다. 10만원 → 부가세 10,000원, 합계 110,000원. 무료 부가세 계산기 링크.">
+<meta property="og:image" content="https://caretsoft.co.kr/og_vat.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://caretsoft.co.kr/vat/table">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsoft_180.png">
+<link rel="canonical" href="https://caretsoft.co.kr/vat/table">
+<link rel="alternate" type="application/rss+xml" title="caretsoft" href="https://caretsoft.co.kr/rss.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
+<style>:root{--ink:#121417;--sub:#4a5059;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#12a383;--mint-d:#0b8a6b;--mint-l:#e3f7f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--mint-d);text-decoration:none}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:900;font-size:19px}
+header nav a{color:var(--sub);font-size:14px;white-space:nowrap}
+.crumb{font-size:13px;color:var(--mute);margin-bottom:6px}
+.crumb a{color:var(--mute)}
+.eyebrow{margin-top:18px;font-size:15px;font-weight:800;color:var(--sub);display:flex;align-items:center;gap:8px}
+.eyebrow img{width:26px;height:26px}
+h1{font-size:38px;font-weight:900;letter-spacing:-1px;margin:6px 0 8px;line-height:1.25}
+.lead{color:var(--sub);font-size:17px;margin:0 0 16px}
+.safe{display:inline-flex;align-items:center;gap:6px;background:var(--mint-l);color:var(--mint-d);font-weight:700;font-size:13px;border-radius:999px;padding:6px 12px}
+.cta{margin:24px 0 0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.cta b{font-size:18px}
+.cta p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.cta .btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--mint);color:#fff;font-weight:700;font-size:16px;padding:13px 20px;border-radius:12px;white-space:nowrap}
+.btn:hover{background:var(--mint-d)}
+.btn.g{background:#fff;color:var(--ink);border:1px solid var(--line);font-size:15px;padding:12px 16px}
+.btn.g:hover{border-color:var(--mint)}
+section{margin-top:38px}
+h2{font-size:24px;letter-spacing:-.5px;margin:0 0 12px}
+h3{font-size:18px;margin:18px 0 6px}
+p{margin:8px 0}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#fafbf9;color:var(--mute);font-size:13px;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tnote{font-size:13px;color:var(--mute);margin-top:8px}
+ul.uses{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+ul.uses li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+ul.uses li b{display:block;font-size:15px}
+ul.uses li small{color:var(--sub);font-size:13px;line-height:1.55}
+ol.steps{color:var(--sub);line-height:1.9;padding-left:22px}
+.faq details{border-bottom:1px solid var(--line);padding:14px 2px}
+.faq summary{font-weight:700;cursor:pointer}
+.faq p{color:var(--sub);margin:8px 0 0}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.rel a{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--ink);display:block}
+.rel a:hover{border-color:var(--mint)}
+.rel a b{display:block;font-size:15px}
+.rel a small{color:var(--mute);font-size:13px}
+footer{border-top:1px solid #e3e5e0;color:#6b7079;font-size:13px;line-height:1.8;padding:26px 20px;text-align:center;margin-top:44px}
+footer a{color:#3f454e}
+@media(max-width:760px){h1{font-size:30px}}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"부가세 빠른 계산표","alternateName":"CaretVAT 부가세 계산표","url":"https://caretsoft.co.kr/vat/table","description":"10만·50만·100만·500만·1,000만원 공급가액별 부가세·합계를 정리한 빠른 계산표 (CaretVAT)","applicationCategory":"FinanceApplication","operatingSystem":"모든 최신 브라우저","browserRequirements":"모든 최신 브라우저","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"isPartOf":{"@type":"WebApplication","name":"CaretVAT","alternateName":"칼렛부가세","url":"https://caretsoft.co.kr/vat"},"publisher":{"@type":"Organization","name":"caretsoft (㈜칼렛바이오)","url":"https://caretsoft.co.kr"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"10만원의 부가세는 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"공급가액 100,000원이면 부가세는 10,000원, 합계는 110,000원이에요."}},{"@type":"Question","name":"100만원 공급가액의 부가세와 합계는 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"공급가액 1,000,000원이면 부가세는 100,000원, 합계는 1,100,000원이에요. 한글 금액은 금 일백일십만원정이에요."}},{"@type":"Question","name":"500만원·1,000만원의 부가세는 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"500만원은 부가세 500,000원·합계 5,500,000원, 1,000만원은 부가세 1,000,000원·합계 11,000,000원이에요."}},{"@type":"Question","name":"합계 금액에서 부가세를 빼려면 어떻게 하나요?","acceptedAnswer":{"@type":"Answer","text":"부가세 역산 계산기를 열고 '합계 금액(부가세 포함)' 모드로 금액을 넣으세요. 합계 ÷ 1.1로 공급가액을 구하고 부가세는 합계 − 공급가액으로 계산해요."}},{"@type":"Question","name":"세율이 0%인 품목도 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. 영세율 품목은 계산기의 세율을 0%(영세율)로 바꾸면 부가세 0원, 합계 = 공급가액으로 계산돼요."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://caretsoft.co.kr/"},{"@type":"ListItem","position":2,"name":"CaretVAT 부가세 계산기","item":"https://caretsoft.co.kr/vat"},{"@type":"ListItem","position":3,"name":"부가세 빠른 계산표","item":"https://caretsoft.co.kr/vat/table"}]}</script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="/"><img src="/brand/caretsoft_wordmark.svg" alt="caretsoft" height="40"></a>
+<nav><a href="/vat">← CaretVAT 부가세 계산기</a></nav>
+</div></header>
+<nav class="crumb" aria-label="위치"><div class="wrap"><a href="/">홈</a> › <a href="/vat">CaretVAT 부가세 계산기</a> › <span>부가세 빠른 계산표</span></div></nav>
+<main class="wrap">
+<div class="eyebrow"><img src="/brand/caretvat.svg" alt="">CaretVAT · 칼렛부가세</div>
+<h1>부가세 빠른 계산표 (10만·50만·100만·500만·1,000만원)</h1>
+<p class="lead">자주 쓰는 금액의 부가세와 합계를 표로 먼저 볼까요? <b>공급가액(부가세 별도)</b> 기준으로 부가세 10%와 합계, 한글 금액을 정리했어요.</p>
+<span class="safe">🔒 입력값은 어디에도 보내지 않아요 · 무료 · 설치 없음</span>
+<div class="cta"><div><b>내 금액으로 바로 계산하기</b><p>공급가액 100,000원 예시로 계산기가 열려요. 금액만 바꿔 넣으면 돼요.</p></div><div class="btns"><a class="btn" href="/vat?tab=one&amp;mode=supply&amp;amt=100000">부가세 계산기 열기 →</a><a class="btn g" href="/vat/reverse">부가세 역산 계산기</a></div></div>
+<section><h2>공급가액 기준 부가세·합계 빠른 계산표 (부가세 10%)</h2><div class="tablewrap"><table><thead><tr><th class="n">공급가액 (부가세 별도)</th><th class="n">부가세 (10%)</th><th class="n">합계 (부가세 포함)</th><th>한글 금액 (합계)</th></tr></thead><tbody><tr><td class="n">100,000원 (10만)</td><td class="n">10,000원</td><td class="n">110,000원</td><td>금 일십일만원정</td></tr><tr><td class="n">500,000원 (50만)</td><td class="n">50,000원</td><td class="n">550,000원</td><td>금 오십오만원정</td></tr><tr><td class="n">1,000,000원 (100만)</td><td class="n">100,000원</td><td class="n">1,100,000원</td><td>금 일백일십만원정</td></tr><tr><td class="n">5,000,000원 (500만)</td><td class="n">500,000원</td><td class="n">5,500,000원</td><td>금 오백오십만원정</td></tr><tr><td class="n">10,000,000원 (1,000만)</td><td class="n">1,000,000원</td><td class="n">11,000,000원</td><td>금 일천일백만원정</td></tr></tbody></table></div><p class="tnote">공급가액 × 10% = 부가세, 공급가액 + 부가세 = 합계예요. 원 단위 끝수는 버림(기본) 기준이에요.</p></section>
+<section><h2>합계 금액에서 거꾸로 찾기 (부가세 포함 → 공급가액)</h2><div class="tablewrap"><table><thead><tr><th class="n">합계 금액 (부가세 포함)</th><th class="n">공급가액</th><th class="n">부가세</th></tr></thead><tbody><tr><td class="n">330,000원</td><td class="n">300,000원</td><td class="n">30,000원</td></tr><tr><td class="n">660,000원</td><td class="n">600,000원</td><td class="n">60,000원</td></tr><tr><td class="n">5,500,000원</td><td class="n">5,000,000원</td><td class="n">500,000원</td></tr><tr><td class="n">11,000,000원</td><td class="n">10,000,000원</td><td class="n">1,000,000원</td></tr></tbody></table></div><p class="tnote">합계만 알 때는 합계 ÷ 1.1로 공급가액을 구해요. 원 단위 끝수 처리를 바꾸려면 부가세 역산 계산기를 쓰세요.</p></section>
+<section><h2>이럴 때 쓰세요</h2><ul class="uses"><li><b>견적서 금액 확인</b><small>10만·100만·1,000만 원처럼 자주 쓰는 금액을 바로 확인</small></li><li><b>세금계산서 검산</b><small>공급가액에 붙는 부가세와 합계가 맞는지 대조</small></li><li><b>카드 결제·영수증 대조</b><small>합계만 적힌 영수증에서 공급가액과 부가세 찾기</small></li><li><b>한글 금액 병기</b><small>계약서·견적서에 적을 '금 …원정' 표기 확인</small></li></ul></section>
+<section><h2>이렇게 쓰세요</h2><ol class="steps"><li>표에서 내 금액과 가까운 줄을 확인해요.</li><li>정확한 금액은 위의 <b>부가세 계산기 열기</b>를 눌러 금액을 직접 넣어요.</li><li>'결과 복사'로 공급가액·부가세·합계·한글 금액을 한 번에 복사해요.</li><li>부가세 포함 금액으로 거꾸로 계산할 때는 '합계 금액(부가세 포함)' 모드로 바꿔요.</li></ol></section>
+<section class="faq" id="faq"><h2>자주 묻는 질문</h2><details><summary>10만원의 부가세는 얼마인가요?</summary><p>공급가액 100,000원이면 부가세는 10,000원, 합계는 110,000원이에요.</p></details><details><summary>100만원 공급가액의 부가세와 합계는 얼마인가요?</summary><p>공급가액 1,000,000원이면 부가세는 100,000원, 합계는 1,100,000원이에요. 한글 금액은 금 일백일십만원정이에요.</p></details><details><summary>500만원·1,000만원의 부가세는 얼마인가요?</summary><p>500만원은 부가세 500,000원·합계 5,500,000원, 1,000만원은 부가세 1,000,000원·합계 11,000,000원이에요.</p></details><details><summary>합계 금액에서 부가세를 빼려면 어떻게 하나요?</summary><p>부가세 역산 계산기를 열고 '합계 금액(부가세 포함)' 모드로 금액을 넣으세요. 합계 ÷ 1.1로 공급가액을 구하고 부가세는 합계 − 공급가액으로 계산해요.</p></details><details><summary>세율이 0%인 품목도 있나요?</summary><p>네. 영세율 품목은 계산기의 세율을 0%(영세율)로 바꾸면 부가세 0원, 합계 = 공급가액으로 계산돼요.</p></details></section>
+<section id="related"><h2>함께 보면 좋은 페이지</h2><div class="rel"><a href="/vat"><b>CaretVAT 부가세 계산기</b><small>공급가액↔합계 역산, 여러 품목, 간이과세자</small></a><a href="/vat/reverse"><b>부가세 역산 계산기</b><small>부가세 포함 금액 → 공급가액·부가세 거꾸로</small></a><a href="/vat/hangul"><b>한글 금액 표기 변환기</b><small>1,100,000원 → 금 일백일십만원정</small></a><a href="/vat/simple"><b>간이과세자 부가세 계산기</b><small>업종별 부가가치율 15~40% 납부세액</small></a><a href="/margin"><b>CaretMargin 마진 계산기</b><small>스마트스토어·쿠팡 순이익·마진율</small></a><a href="/box"><b>CaretBox 박스 계산기</b><small>상품 크기로 맞는 택배박스·부피무게</small></a></div></section>
+<div class="aff" data-slot="vat" data-title="사장님들이 많이 쓰는 도구"></div>
+</main>
+<footer>
+㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com · © 2026 caretsoft<br>
+<a href="/terms">이용약관</a> · <a href="/privacy"><b>개인정보처리방침</b></a> · <a href="/licenses">오픈소스 라이선스</a>
+</footer>
+<script src="/aff.js" defer></script>
+<script src="/hit.js" defer></script>
+<script src="/share.js" defer></script>
+<script src="/guidenav.js" defer></script>
+</body>
+</html>

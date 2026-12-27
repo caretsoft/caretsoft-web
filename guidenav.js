@@ -48,7 +48,7 @@
     });
     h += '<span class="sep"></span><span class="lab">웹</span>';
     WEB.forEach(function (w) {
-      h += '<a href="' + w[0] + '"' + (w[3] ? ' target="_blank" rel="noopener"' : "") + (slug === w[0].slice(1) ? ' class="on"' : "") + '><img src="/brand/' + w[1] + '.svg" alt=""><span><b>' + w[2] + "</b></span></a>";
+      h += '<a href="' + w[0] + '"' + (w[3] ? ' target="_blank" rel="noopener"' : "") + (top === w[0].slice(1) ? ' class="on"' : "") + '><img src="/brand/' + w[1] + '.svg" alt=""><span><b>' + w[2] + "</b></span></a>";
     });
     h += "</div>";
     var nav = document.createElement("nav"); nav.className = "gnav"; nav.setAttribute("aria-label", "다른 프로그램"); nav.innerHTML = h;

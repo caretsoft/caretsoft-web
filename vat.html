@@ -151,6 +151,13 @@ table.items tfoot td{font-weight:800;border-top:2px solid var(--ink);padding-top
 <li>한글 금액 표기(금 일백일십만원정)는 계약서·영수증에 그대로 복사해 쓰세요.</li>
 </ol></section>
 <p style="margin-top:30px;font-size:14px;color:var(--sub)">함께 쓰면 좋은 도구: <a href="/margin">스마트스토어·쿠팡 마진 계산기</a> · <a href="/mask">신분증·통장사본 개인정보 가리기</a> · <a href="/box">택배박스 계산기</a></p>
+<section class="subtools" style="margin:36px 0 0"><h2 style="font-size:22px;margin:0 0 10px">부가세 세부 계산기</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
+<a href="/vat/reverse" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--ink)"><b style="display:block;font-size:15px">부가세 역산 계산기</b><small style="color:var(--mute);font-size:13px">부가세 포함 금액 → 공급가액·부가세</small></a>
+<a href="/vat/simple" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--ink)"><b style="display:block;font-size:15px">간이과세자 부가세 계산기</b><small style="color:var(--mute);font-size:13px">업종별 부가가치율 15~40% 납부세액</small></a>
+<a href="/vat/hangul" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--ink)"><b style="display:block;font-size:15px">한글 금액 표기 변환기</b><small style="color:var(--mute);font-size:13px">1,100,000원 → 금 일백일십만원정</small></a>
+<a href="/vat/table" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--ink)"><b style="display:block;font-size:15px">부가세 빠른 계산표</b><small style="color:var(--mute);font-size:13px">10만·50만·100만·500만·1,000만원</small></a>
+</div></section>
 <section class="faq">
 <h2>자주 묻는 질문</h2>
 <details><summary>부가세는 어떻게 계산하나요?</summary><p>공급가액(부가세를 뺀 금액)의 10%가 부가세예요. 공급가액 100,000원이면 부가세 10,000원, 합계 110,000원이에요. 합계 금액만 알 때는 합계 ÷ 1.1이 공급가액이고, 합계 − 공급가액이 부가세예요.</p></details>
@@ -221,6 +228,21 @@ function simple(){const sales=num($('sSales').value),buy=num($('sBuy').value),ra
 money($('sSales'),simple);money($('sBuy'),simple);$('sInd').onchange=simple;
 // 시작
 drawRows();one();simple();
+// 링크 프리셋(세부 랜딩 CTA): ?tab=items|simple, mode=supply|total, amt=1100000, rate=10, rnd=floor|round|ceil, ind=15·20·25·30·40, sales=, buy=
+(function(){
+ const q=new URLSearchParams(location.search);
+ if(!['tab','mode','amt','rate','rnd','ind','sales','buy'].some(k=>q.has(k)))return;
+ const m=q.get('mode');
+ if(m==='total'||m==='supply'){mode=m;document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.v===m));$('amtLab').textContent=m==='supply'?'공급가액':'합계 금액 (부가세 포함)';}
+ if(q.has('amt')){const a=num(q.get('amt'));$('amt').value=a?a.toLocaleString('ko-KR'):'';}
+ const rt=q.get('rate');if(rt!=null&&[...$('rate').options].some(o=>o.value===rt))$('rate').value=rt;
+ if(R[q.get('rnd')])$('rnd').value=q.get('rnd');
+ const ind=q.get('ind');if(ind!=null&&[...$('sInd').options].some(o=>o.value===ind))$('sInd').value=ind;
+ if(q.has('sales')){const a=num(q.get('sales'));$('sSales').value=a?a.toLocaleString('ko-KR'):'';}
+ if(q.has('buy')){const a=num(q.get('buy'));$('sBuy').value=a?a.toLocaleString('ko-KR'):'';}
+ one();simple();
+ const t=q.get('tab');if(t==='items'||t==='simple'){used['tab_'+t]=1;setTab(t);}
+})();
 const h=location.hash.slice(1);if(h==='items'||h==='simple')setTab(h);
 })();
 </script>

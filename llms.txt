@@ -25,6 +25,27 @@
 - [CaretBox 칼렛박스](https://caretsoft.co.kr/box): 상품 가로·세로·높이·수량으로 468가지 골판지 택배박스 중 맞는 크기 찾기, 세 변의 합·부피무게 계산
 - [휴대폰 점검](https://caretsoft.co.kr/phone): 안드로이드·아이폰 보안·개인정보·용량 12개 항목 체크리스트, 속도·배터리 꿀팁
 
+### 웹 도구 세부 페이지 (기능·결과값별 안내)
+
+- [부가세 역산 계산기](https://caretsoft.co.kr/vat/reverse): 부가세 포함 금액 → 공급가액·부가세 거꾸로 계산, 끝수 처리
+- [간이과세자 부가세 계산기](https://caretsoft.co.kr/vat/simple): 업종별 부가가치율 15~40%와 매입 0.5% 공제로 대략의 납부세액
+- [한글 금액 표기 변환기](https://caretsoft.co.kr/vat/hangul): 숫자 금액 → 금 일백일십만원정 형식
+- [부가세 빠른 계산표](https://caretsoft.co.kr/vat/table): 10만·50만·100만·500만·1,000만원 공급가액별 부가세·합계
+- [스마트스토어 마진 계산기](https://caretsoft.co.kr/margin/smartstore): 판매수수료 2.73%·결제수수료 1.77~3.30% 반영 순이익
+- [쿠팡 수수료 마진 계산기](https://caretsoft.co.kr/margin/coupang): 카테고리 요율 4~10.9%·배송비 수수료 3%
+- [목표 마진율 판매가 계산기](https://caretsoft.co.kr/margin/target): 목표 마진 판매가와 손익분기 최저가
+- [주민등록번호 뒷자리 가리기](https://caretsoft.co.kr/mask/rrn): 신분증 사본 주민번호 뒷자리 7자리 자동 마스킹
+- [통장사본 계좌번호 가리기](https://caretsoft.co.kr/mask/account): 계좌번호 자동으로 찾아 검은 박스로 가리기
+- [제출용 워터마크](https://caretsoft.co.kr/mask/watermark): 용도·날짜 문구를 사본 위에 겹쳐 넣기
+- [와이파이 QR코드 만들기](https://caretsoft.co.kr/qr/wifi): 이름·비밀번호로 찍으면 바로 연결되는 QR
+- [EAN-13 바코드 생성기](https://caretsoft.co.kr/qr/ean13): 12자리 번호 입력, 검증 숫자 자동 계산
+- [취급주의·냉장·유통기한 라벨](https://caretsoft.co.kr/qr/label): A4 라벨지·감열 라벨 프린터 규격 인쇄
+- [택배박스 세 변의 합 계산기](https://caretsoft.co.kr/box/sum): 가로+세로+높이와 부피무게(÷6000)
+- [해외배송 부피무게 계산기](https://caretsoft.co.kr/box/volume): ÷6000·÷5000 비교와 청구 무게
+- [불멍](https://caretsoft.co.kr/calm/fire): 장작불 화면·장작 타는 소리·녹턴
+- [빗소리 백색소음](https://caretsoft.co.kr/calm/rain): 비 오는 날 창가 빗방울 영상과 빗소리
+- [싱잉볼 명상](https://caretsoft.co.kr/calm/bowl): 4초 들이쉬기·6초 내쉬기 호흡 안내와 싱잉볼 소리
+
 ## 더 보기
 
 - [업데이트 기록](https://caretsoft.co.kr/updates): 프로그램별 새 기능과 고친 점

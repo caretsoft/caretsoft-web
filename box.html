@@ -126,6 +126,11 @@ a.buy{display:inline-block;background:var(--mint);color:#fff;font-weight:700;fon
 </div>
 </div>
 
+<section class="subtools" style="margin:36px 0 0"><h2 style="font-size:22px;margin:0 0 10px">박스 계산기 세부 페이지</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
+<a href="/box/sum" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--ink)"><b style="display:block;font-size:15px">택배박스 세 변의 합 계산기</b><small style="color:var(--mute);font-size:13px">가로+세로+높이·부피무게(÷6000)</small></a>
+<a href="/box/volume" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--ink)"><b style="display:block;font-size:15px">해외배송 부피무게 계산기</b><small style="color:var(--mute);font-size:13px">÷6000·÷5000 비교, 청구 무게</small></a>
+</div></section>
 <section class="faq">
 <h2>자주 묻는 질문</h2>
 <details><summary>어떤 박스 중에서 찾아 주나요?</summary><p>칼렛스토어에서 바로 살 수 있는 A형 골판지박스(지구박스·안박스·상상박스) 가운데 품절이 아닌 크기를 기준으로 합니다. 박스 크기는 칼렛스토어 상품에 표기된 바깥 치수예요. 골판지 두께(E골 약 1.5mm, B골 약 3mm, A골 약 5mm, BA골 약 8mm)를 양쪽에서 빼서 안쪽 공간을 구한 뒤, 상품과 완충 여유가 들어가는지 계산합니다. 같은 크기가 여러 묶음으로 있으면 가장 적은 묶음을 먼저 보여드려요.</p></details>
@@ -210,7 +215,15 @@ function renderSaved(){const s=loadSaved();$('recent').innerHTML=s.map((x,i)=>`<
 $('save').onclick=()=>{const name=`${$('l').value}×${$('w').value}×${$('h').value} ×${$('q').value}`;const s=loadSaved();s.unshift({name,l:$('l').value,w:$('w').value,h:$('h').value,q:$('q').value,kg:$('kg').value});try{localStorage.setItem('caretbox:saved',JSON.stringify(s.slice(0,8)))}catch(e){}renderSaved();};
 try{const x=JSON.parse(localStorage.getItem('caretbox:last')||'null');if(x&&x.unit==='cm'){['l','w','h','q','kg'].forEach(k=>$(k).value=x[k]||$(k).value);}}catch(e){}
 $('nsz').textContent=BOXES.length;
-renderSaved();calc();
+renderSaved();
+// 링크 프리셋(세부 랜딩 CTA): ?l=20&w=15&h=8&q=2&pad=1&kg=0.5&pack=small
+(function(){const q=new URLSearchParams(location.search);if(!['l','w','h','q','kg','pad','pack'].some(k=>q.has(k)))return;
+ ['l','w','h','q','kg'].forEach(k=>{if(q.has(k)&&isFinite(parseFloat(q.get(k))))$(k).value=q.get(k);});
+ const p=q.get('pad'),k=q.get('pack');
+ if(p!=null&&['0','1','2','3'].includes(p)){const b=document.querySelector('#pad button[data-v="'+p+'"]');if(b&&!b.classList.contains('on'))b.click();}
+ if(k&&['small','all'].includes(k)){const b=document.querySelector('#pack button[data-v="'+k+'"]');if(b&&!b.classList.contains('on'))b.click();}
+ calc();})();
+calc();
 </script>
 <footer style="border-top:1px solid #e3e5e0;color:#6b7079;font-size:13px;line-height:1.8;padding:26px 20px;text-align:center;margin-top:40px">
 ㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com · © 2026 caretsoft<br>

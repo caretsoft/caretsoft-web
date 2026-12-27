@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주민등록번호 뒷자리 가리기 — 신분증 사본 자동 마스킹 | CaretMask</title>
+<meta name="description" content="신분증·가족관계증명서 사본에서 주민등록번호 뒷자리 7자리를 자동으로 찾아 검은 박스로 가립니다. 뒷자리 7자리·성별 숫자만·13자리 전체 선택. 사진은 서버에 올리지 않음. 무료.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="caretsoft 칼렛소프트">
+<meta property="og:title" content="주민등록번호 뒷자리 가리기 — 신분증 사본 자동 마스킹 | CaretMask">
+<meta property="og:description" content="신분증·가족관계증명서 사본에서 주민등록번호 뒷자리 7자리를 자동으로 찾아 검은 박스로 가립니다. 뒷자리 7자리·성별 숫자만·13자리 전체 선택. 사진은 서버에 올리지 않음. 무료.">
+<meta property="og:image" content="https://caretsoft.co.kr/og_mask.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://caretsoft.co.kr/mask/rrn">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsoft_180.png">
+<link rel="canonical" href="https://caretsoft.co.kr/mask/rrn">
+<link rel="alternate" type="application/rss+xml" title="caretsoft" href="https://caretsoft.co.kr/rss.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
+<style>:root{--ink:#121417;--sub:#4a5059;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#7048e8;--mint-d:#5433c9;--mint-l:#efeaff}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--mint-d);text-decoration:none}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:900;font-size:19px}
+header nav a{color:var(--sub);font-size:14px;white-space:nowrap}
+.crumb{font-size:13px;color:var(--mute);margin-bottom:6px}
+.crumb a{color:var(--mute)}
+.eyebrow{margin-top:18px;font-size:15px;font-weight:800;color:var(--sub);display:flex;align-items:center;gap:8px}
+.eyebrow img{width:26px;height:26px}
+h1{font-size:38px;font-weight:900;letter-spacing:-1px;margin:6px 0 8px;line-height:1.25}
+.lead{color:var(--sub);font-size:17px;margin:0 0 16px}
+.safe{display:inline-flex;align-items:center;gap:6px;background:var(--mint-l);color:var(--mint-d);font-weight:700;font-size:13px;border-radius:999px;padding:6px 12px}
+.cta{margin:24px 0 0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.cta b{font-size:18px}
+.cta p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.cta .btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--mint);color:#fff;font-weight:700;font-size:16px;padding:13px 20px;border-radius:12px;white-space:nowrap}
+.btn:hover{background:var(--mint-d)}
+.btn.g{background:#fff;color:var(--ink);border:1px solid var(--line);font-size:15px;padding:12px 16px}
+.btn.g:hover{border-color:var(--mint)}
+section{margin-top:38px}
+h2{font-size:24px;letter-spacing:-.5px;margin:0 0 12px}
+h3{font-size:18px;margin:18px 0 6px}
+p{margin:8px 0}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#fafbf9;color:var(--mute);font-size:13px;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tnote{font-size:13px;color:var(--mute);margin-top:8px}
+ul.uses{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+ul.uses li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+ul.uses li b{display:block;font-size:15px}
+ul.uses li small{color:var(--sub);font-size:13px;line-height:1.55}
+ol.steps{color:var(--sub);line-height:1.9;padding-left:22px}
+.faq details{border-bottom:1px solid var(--line);padding:14px 2px}
+.faq summary{font-weight:700;cursor:pointer}
+.faq p{color:var(--sub);margin:8px 0 0}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.rel a{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--ink);display:block}
+.rel a:hover{border-color:var(--mint)}
+.rel a b{display:block;font-size:15px}
+.rel a small{color:var(--mute);font-size:13px}
+footer{border-top:1px solid #e3e5e0;color:#6b7079;font-size:13px;line-height:1.8;padding:26px 20px;text-align:center;margin-top:44px}
+footer a{color:#3f454e}
+@media(max-width:760px){h1{font-size:30px}}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"주민등록번호 뒷자리 가리기","alternateName":"CaretMask 주민번호 마스킹","url":"https://caretsoft.co.kr/mask/rrn","description":"신분증 사본의 주민등록번호 뒷자리를 자동으로 찾아 가리는 무료 웹 도구 (CaretMask)","applicationCategory":"UtilitiesApplication","operatingSystem":"모든 최신 브라우저","browserRequirements":"모든 최신 브라우저","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"isPartOf":{"@type":"WebApplication","name":"CaretMask","alternateName":"칼렛가림","url":"https://caretsoft.co.kr/mask"},"publisher":{"@type":"Organization","name":"caretsoft (㈜칼렛바이오)","url":"https://caretsoft.co.kr"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"주민등록번호 뒷자리만 가릴 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. 자동 찾기에서 '뒷자리 7자리', '성별 숫자만 남기기', '13자리 전체' 중 고를 수 있어요. 은행·관공서에 낼 신분증 사본은 보통 뒷자리를 가려 제출합니다(제출처 안내를 먼저 확인하세요)."}},{"@type":"Question","name":"사진이나 서류가 서버로 올라가나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 파일은 브라우저 안에서만 열고 가리고 저장합니다. 글자 자동 찾기도 이 컴퓨터(휴대폰)에서 직접 돌아가요. 처음 자동 찾기를 쓸 때 글자 인식 데이터(약 7MB)를 caretsoft.co.kr에서 한 번 받아 두지만, 내 사진은 어디로도 보내지 않습니다."}},{"@type":"Question","name":"자동으로 다 찾아 주나요?","acceptedAnswer":{"@type":"Answer","text":"인쇄된 숫자는 대부분 찾지만, 사진이 흐리거나 기울었거나 손글씨면 놓칠 수 있습니다. 자동 찾기 뒤에 꼭 화면을 확인하고, 빠진 곳은 손가락이나 마우스로 끌어서 직접 가려 주세요."}},{"@type":"Question","name":"모자이크와 검은 박스 중 무엇이 안전한가요?","acceptedAnswer":{"@type":"Answer","text":"숫자·글자는 검은 박스(또는 흰 박스)를 권합니다. 모자이크는 큰 블록으로 거칠게 만들지만, 글자 수가 적으면 추측될 여지가 남아요. 저장할 때 원본 글자는 지워지고 그림으로 다시 만들어지므로, 가린 부분을 복사하거나 되돌릴 수 없습니다."}},{"@type":"Question","name":"사진 속 위치 정보도 지워지나요?","acceptedAnswer":{"@type":"Answer","text":"네. 저장할 때 그림을 새로 만들기 때문에 촬영 위치·기기 정보(EXIF)가 함께 지워집니다."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://caretsoft.co.kr/"},{"@type":"ListItem","position":2,"name":"CaretMask 개인정보 가리기","item":"https://caretsoft.co.kr/mask"},{"@type":"ListItem","position":3,"name":"주민등록번호 뒷자리 가리기","item":"https://caretsoft.co.kr/mask/rrn"}]}</script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="/"><img src="/brand/caretsoft_wordmark.svg" alt="caretsoft" height="40"></a>
+<nav><a href="/mask">← CaretMask 개인정보 가리기</a></nav>
+</div></header>
+<nav class="crumb" aria-label="위치"><div class="wrap"><a href="/">홈</a> › <a href="/mask">CaretMask 개인정보 가리기</a> › <span>주민등록번호 뒷자리 가리기</span></div></nav>
+<main class="wrap">
+<div class="eyebrow"><img src="/brand/caretmask.svg" alt="">CaretMask · 칼렛가림</div>
+<h1>주민등록번호 뒷자리 가리기</h1>
+<p class="lead">은행·관공서·회사에 낼 신분증 사본에서 <b>주민등록번호 뒷자리 7자리</b>를 자동으로 찾아 검은 박스로 가려요. 글자 인식도 브라우저 안에서 돌아서 사진이 서버로 올라가지 않아요.</p>
+<span class="safe">🔒 업로드 없음 · 기기 안에서 처리 · 무료 · 설치 없음</span>
+<div class="cta"><div><b>신분증 견본으로 먼저 해 보기</b><p>견본 신분증이 열리고, '자동으로 찾아 가리기'를 누르면 뒷자리 7자리가 가려져요. 내 사진은 '다른 파일'에서 고르세요.</p></div><div class="btns"><a class="btn" href="/mask?only=rrn&amp;rrnmode=back&amp;demo=1">신분증 견본으로 체험하기 →</a><a class="btn g" href="/mask">내 파일로 가리기</a></div></div>
+<section><h2>가리기 방식 세 가지</h2><div class="tablewrap"><table><thead><tr><th>방식</th><th>가려지는 부분</th><th>남는 부분</th><th>쓰는 경우</th></tr></thead><tbody><tr><td>뒷자리 7자리 가리기 (기본)</td><td>성별 숫자부터 끝까지 뒷자리 7자리</td><td>앞 6자리 생년월일</td><td>은행·관공서 제출 사본</td></tr><tr><td>성별 숫자만 남기기</td><td>성별 숫자 뒤 6자리</td><td>앞 6자리 + 성별 숫자</td><td>성별 확인이 필요한 제출처</td></tr><tr><td>13자리 전체</td><td>주민등록번호 13자리 전체</td><td>번호 없음</td><td>번호가 필요 없는 경우</td></tr></tbody></table></div><p class="tnote">제출처가 어디까지 가려도 되는지 안내를 먼저 확인하세요. 자동 찾기는 인쇄된 숫자를 대부분 찾지만 흐리거나 기운 사진, 손글씨는 놓칠 수 있어요. 자동으로 가린 뒤 화면을 꼭 확인하고 빠진 곳은 직접 끌어서 가려 주세요.</p></section>
+<section><h2>가리기·저장 흐름</h2><p>사진(JPG·PNG·WEBP)이나 PDF를 열고 <b>자동으로 찾아 가리기</b>를 누르면 주민등록번호를 찾아 검은 박스를 씌워요. 노란 점선이 자동으로 가린 곳이고, 잘못 가린 곳은 '되돌리기'로 취소할 수 있어요.</p><p>저장은 <b>PNG·JPG·PDF</b>나 '이미지 복사'(카톡·메일에 붙여 넣기)로 해요. 저장할 때 그림을 새로 만들기 때문에 원본 글자와 촬영 위치·기기 정보(EXIF)가 남지 않아요. 여러 쪽 PDF는 쪽마다 가린 뒤 한 번에 PDF로 저장해요(최대 30쪽).</p></section>
+<section><h2>이럴 때 쓰세요</h2><ul class="uses"><li><b>은행·대출 신분증 사본</b><small>뒷자리를 가린 사본을 제출할 때</small></li><li><b>회사 입사 서류</b><small>인사팀에 신분증 사본을 보낼 때</small></li><li><b>부동산·전월세 계약</b><small>중개사·집주인에게 신분증을 보낼 때</small></li><li><b>가족관계증명서·주민등록등본</b><small>주민등록번호가 찍힌 서류를 가려서 보낼 때</small></li></ul></section>
+<section><h2>이렇게 쓰세요</h2><ol class="steps"><li>위의 <b>신분증 견본으로 체험하기</b>를 누르면 견본 신분증이 열려요. 내 파일은 '다른 파일'이나 '파일 고르기'로 골라요.</li><li>자동으로 찾기 목록에서 '주민등록번호·외국인등록번호'만 켜고, 아래에서 가리기 방식을 골라요(기본: 뒷자리 7자리).</li><li>'자동으로 찾아 가리기'를 누르고 화면에서 빠진 곳이 없는지 확인해요. 빠진 곳은 손가락·마우스로 끌어서 직접 가려요.</li><li>PNG·JPG·PDF로 저장하거나 '이미지 복사'로 바로 붙여 넣어 보내요.</li></ol></section>
+<section class="faq" id="faq"><h2>자주 묻는 질문</h2><details><summary>주민등록번호 뒷자리만 가릴 수 있나요?</summary><p>네. 자동 찾기에서 '뒷자리 7자리', '성별 숫자만 남기기', '13자리 전체' 중 고를 수 있어요. 은행·관공서에 낼 신분증 사본은 보통 뒷자리를 가려 제출합니다(제출처 안내를 먼저 확인하세요).</p></details><details><summary>사진이나 서류가 서버로 올라가나요?</summary><p>아니요. 파일은 브라우저 안에서만 열고 가리고 저장합니다. 글자 자동 찾기도 이 컴퓨터(휴대폰)에서 직접 돌아가요. 처음 자동 찾기를 쓸 때 글자 인식 데이터(약 7MB)를 caretsoft.co.kr에서 한 번 받아 두지만, 내 사진은 어디로도 보내지 않습니다.</p></details><details><summary>자동으로 다 찾아 주나요?</summary><p>인쇄된 숫자는 대부분 찾지만, 사진이 흐리거나 기울었거나 손글씨면 놓칠 수 있습니다. 자동 찾기 뒤에 꼭 화면을 확인하고, 빠진 곳은 손가락이나 마우스로 끌어서 직접 가려 주세요.</p></details><details><summary>모자이크와 검은 박스 중 무엇이 안전한가요?</summary><p>숫자·글자는 검은 박스(또는 흰 박스)를 권합니다. 모자이크는 큰 블록으로 거칠게 만들지만, 글자 수가 적으면 추측될 여지가 남아요. 저장할 때 원본 글자는 지워지고 그림으로 다시 만들어지므로, 가린 부분을 복사하거나 되돌릴 수 없습니다.</p></details><details><summary>사진 속 위치 정보도 지워지나요?</summary><p>네. 저장할 때 그림을 새로 만들기 때문에 촬영 위치·기기 정보(EXIF)가 함께 지워집니다.</p></details></section>
+<section id="related"><h2>함께 보면 좋은 페이지</h2><div class="rel"><a href="/mask"><b>CaretMask 개인정보 가리기</b><small>신분증·통장사본 자동 가림, 업로드 없음</small></a><a href="/mask/account"><b>통장사본 계좌번호 가리기</b><small>계좌번호 자동으로 찾아 검은 박스</small></a><a href="/mask/watermark"><b>제출용 워터마크 넣기</b><small>용도·날짜 문구 겹쳐 넣기</small></a><a href="/vat/reverse"><b>부가세 역산 계산기</b><small>부가세 포함 금액 → 공급가액·부가세 거꾸로</small></a><a href="/qr"><b>CaretQR QR·바코드·라벨</b><small>QR·바코드·포장 라벨 만들기·인쇄</small></a></div></section>
+<div class="aff" data-slot="mask" data-title="서류 정리에 쓰면 좋은 도구"></div>
+</main>
+<footer>
+㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com · © 2026 caretsoft<br>
+<a href="/terms">이용약관</a> · <a href="/privacy"><b>개인정보처리방침</b></a> · <a href="/licenses">오픈소스 라이선스</a>
+</footer>
+<script src="/aff.js" defer></script>
+<script src="/hit.js" defer></script>
+<script src="/share.js" defer></script>
+<script src="/guidenav.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>간이과세자 부가세 계산기 — 업종별 부가가치율 15~40% 납부세액 | CaretVAT</title>
+<meta name="description" content="간이과세자 부가세를 매출·매입으로 계산합니다. 업종별 부가가치율(15·20·25·30·40%)과 매입 0.5% 공제를 적용한 대략의 납부세액. 과세기간 공급대가 4,800만 원 미만 안내. 무료.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="caretsoft 칼렛소프트">
+<meta property="og:title" content="간이과세자 부가세 계산기 — 업종별 부가가치율 15~40% 납부세액 | CaretVAT">
+<meta property="og:description" content="간이과세자 부가세를 매출·매입으로 계산합니다. 업종별 부가가치율(15·20·25·30·40%)과 매입 0.5% 공제를 적용한 대략의 납부세액. 과세기간 공급대가 4,800만 원 미만 안내. 무료.">
+<meta property="og:image" content="https://caretsoft.co.kr/og_vat.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://caretsoft.co.kr/vat/simple">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsoft_180.png">
+<link rel="canonical" href="https://caretsoft.co.kr/vat/simple">
+<link rel="alternate" type="application/rss+xml" title="caretsoft" href="https://caretsoft.co.kr/rss.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
+<style>:root{--ink:#121417;--sub:#4a5059;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#12a383;--mint-d:#0b8a6b;--mint-l:#e3f7f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--mint-d);text-decoration:none}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:900;font-size:19px}
+header nav a{color:var(--sub);font-size:14px;white-space:nowrap}
+.crumb{font-size:13px;color:var(--mute);margin-bottom:6px}
+.crumb a{color:var(--mute)}
+.eyebrow{margin-top:18px;font-size:15px;font-weight:800;color:var(--sub);display:flex;align-items:center;gap:8px}
+.eyebrow img{width:26px;height:26px}
+h1{font-size:38px;font-weight:900;letter-spacing:-1px;margin:6px 0 8px;line-height:1.25}
+.lead{color:var(--sub);font-size:17px;margin:0 0 16px}
+.safe{display:inline-flex;align-items:center;gap:6px;background:var(--mint-l);color:var(--mint-d);font-weight:700;font-size:13px;border-radius:999px;padding:6px 12px}
+.cta{margin:24px 0 0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.cta b{font-size:18px}
+.cta p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.cta .btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--mint);color:#fff;font-weight:700;font-size:16px;padding:13px 20px;border-radius:12px;white-space:nowrap}
+.btn:hover{background:var(--mint-d)}
+.btn.g{background:#fff;color:var(--ink);border:1px solid var(--line);font-size:15px;padding:12px 16px}
+.btn.g:hover{border-color:var(--mint)}
+section{margin-top:38px}
+h2{font-size:24px;letter-spacing:-.5px;margin:0 0 12px}
+h3{font-size:18px;margin:18px 0 6px}
+p{margin:8px 0}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#fafbf9;color:var(--mute);font-size:13px;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tnote{font-size:13px;color:var(--mute);margin-top:8px}
+ul.uses{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+ul.uses li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+ul.uses li b{display:block;font-size:15px}
+ul.uses li small{color:var(--sub);font-size:13px;line-height:1.55}
+ol.steps{color:var(--sub);line-height:1.9;padding-left:22px}
+.faq details{border-bottom:1px solid var(--line);padding:14px 2px}
+.faq summary{font-weight:700;cursor:pointer}
+.faq p{color:var(--sub);margin:8px 0 0}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.rel a{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--ink);display:block}
+.rel a:hover{border-color:var(--mint)}
+.rel a b{display:block;font-size:15px}
+.rel a small{color:var(--mute);font-size:13px}
+footer{border-top:1px solid #e3e5e0;color:#6b7079;font-size:13px;line-height:1.8;padding:26px 20px;text-align:center;margin-top:44px}
+footer a{color:#3f454e}
+@media(max-width:760px){h1{font-size:30px}}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"간이과세자 부가세 계산기","alternateName":"CaretVAT 간이과세자 계산","url":"https://caretsoft.co.kr/vat/simple","description":"간이과세자 부가세 납부세액을 업종별 부가가치율과 매입 공제로 계산하는 무료 웹 계산기 (CaretVAT)","applicationCategory":"FinanceApplication","operatingSystem":"모든 최신 브라우저","browserRequirements":"모든 최신 브라우저","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"isPartOf":{"@type":"WebApplication","name":"CaretVAT","alternateName":"칼렛부가세","url":"https://caretsoft.co.kr/vat"},"publisher":{"@type":"Organization","name":"caretsoft (㈜칼렛바이오)","url":"https://caretsoft.co.kr"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"간이과세자 부가세는 어떻게 계산하나요?","acceptedAnswer":{"@type":"Answer","text":"매출(부가세 포함 공급대가) × 업종별 부가가치율 × 10%에서, 세금계산서 등으로 받은 매입(공급대가)의 0.5%를 빼서 대략의 납부세액을 구해요. 부가가치율은 소매·음식점업 15%, 제조업 20%, 숙박업 25%, 건설·운수·정보통신·그 밖의 서비스업 30%, 금융·전문서비스·부동산임대업 등 40%예요."}},{"@type":"Question","name":"부가가치율은 업종마다 어떻게 다른가요?","acceptedAnswer":{"@type":"Answer","text":"소매·음식점업·재생용 재료 수집 판매는 15%, 제조업·농업·임업·어업·소화물 전문 운송은 20%, 숙박업은 25%, 건설·운수·창고·정보통신·그 밖의 서비스업은 30%, 금융·보험 관련, 전문·과학·기술 서비스, 사업시설관리·임대, 부동산 관련·임대는 40%예요."}},{"@type":"Question","name":"매입 공제 0.5%는 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"세금계산서·카드 등으로 받은 매입(공급대가)의 0.5%를 매출세액에서 빼 주는 공제예요. 매입 1,000만 원이면 50,000원이에요."}},{"@type":"Question","name":"공급대가가 4,800만 원 미만이면 세금을 안 내도 되나요?","acceptedAnswer":{"@type":"Answer","text":"해당 과세기간 공급대가가 4,800만 원 미만이면 납부 의무가 면제돼요. 다만 신고는 해야 해요."}},{"@type":"Question","name":"신용카드 매출 공제 등도 계산에 들어가나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 신용카드 매출 발행 공제, 전자신고 공제, 의제매입 등은 빠져 있어요. 실제 신고 전에는 홈택스나 세무 대리인과 확인하세요."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://caretsoft.co.kr/"},{"@type":"ListItem","position":2,"name":"CaretVAT 부가세 계산기","item":"https://caretsoft.co.kr/vat"},{"@type":"ListItem","position":3,"name":"간이과세자 부가세 계산기","item":"https://caretsoft.co.kr/vat/simple"}]}</script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="/"><img src="/brand/caretsoft_wordmark.svg" alt="caretsoft" height="40"></a>
+<nav><a href="/vat">← CaretVAT 부가세 계산기</a></nav>
+</div></header>
+<nav class="crumb" aria-label="위치"><div class="wrap"><a href="/">홈</a> › <a href="/vat">CaretVAT 부가세 계산기</a> › <span>간이과세자 부가세 계산기</span></div></nav>
+<main class="wrap">
+<div class="eyebrow"><img src="/brand/caretvat.svg" alt="">CaretVAT · 칼렛부가세</div>
+<h1>간이과세자 부가세 계산기</h1>
+<p class="lead">매출(부가세 포함 공급대가)과 세금계산서 등으로 받은 매입을 넣으면, <b>업종별 부가가치율</b>과 <b>매입 공제(0.5%)</b>를 빼서 대략의 납부세액을 계산해요.</p>
+<span class="safe">🔒 입력값은 어디에도 보내지 않아요 · 무료 · 설치 없음</span>
+<div class="cta"><div><b>간이과세자 탭으로 바로 계산하기</b><p>업종 30%(그 밖의 서비스업), 매출 3,000만 원·매입 1,000만 원 예시가 미리 들어가요.</p></div><div class="btns"><a class="btn" href="/vat?tab=simple&amp;ind=30&amp;sales=30000000&amp;buy=10000000">간이과세자 계산기 열기 →</a><a class="btn g" href="/vat">부가세 계산기 전체</a></div></div>
+<section><h2>업종별 부가가치율과 납부세액 예시</h2><div class="tablewrap"><table><thead><tr><th>업종 (부가가치율)</th><th class="n">매출세액 (매출 3,000만 · 30% 기준)</th><th class="n">매입 공제 (매입 1,000만 × 0.5%)</th><th class="n">대략의 납부세액</th></tr></thead><tbody><tr><td>소매업·음식점업·재생용 재료 수집 판매 (15%)</td><td class="n">450,000원</td><td class="n">50,000원</td><td class="n">400,000원</td></tr><tr><td>제조업·농업·임업·어업·소화물 전문 운송 (20%)</td><td class="n">600,000원</td><td class="n">50,000원</td><td class="n">550,000원</td></tr><tr><td>숙박업 (25%)</td><td class="n">750,000원</td><td class="n">50,000원</td><td class="n">700,000원</td></tr><tr><td>건설·운수·창고·정보통신·그 밖의 서비스업 (30%)</td><td class="n">900,000원</td><td class="n">50,000원</td><td class="n">850,000원</td></tr><tr><td>금융·보험 관련, 전문·과학·기술 서비스, 사업시설관리·임대, 부동산 관련·임대 (40%)</td><td class="n">1,200,000원</td><td class="n">50,000원</td><td class="n">1,150,000원</td></tr></tbody></table></div><p class="tnote">계산식: 매출 × 업종별 부가가치율 × 10% − 매입 × 0.5%. 매출·매입은 모두 부가세 포함 공급대가 기준이에요.</p></section>
+<section><h2>계산 방법</h2><p><b>매출세액 = 매출(공급대가) × 업종별 부가가치율 × 10%</b></p><p><b>매입 공제 = 세금계산서·카드 등으로 받은 매입(공급대가) × 0.5%</b></p><p><b>대략의 납부세액 = 매출세액 − 매입 공제</b></p><p>부가가치율은 소매·음식점업 15%, 제조업 20%, 숙박업 25%, 건설·운수·정보통신·그 밖의 서비스업 30%, 금융·전문서비스·부동산임대업 등 40%예요. 신용카드 매출 발행 공제, 전자신고 공제, 의제매입 등은 넣지 않은 대략의 계산이에요. 실제 신고 전에는 홈택스 신고 화면이나 세무 대리인과 확인하세요.</p><p>해당 과세기간 공급대가가 <b>4,800만 원 미만</b>이면 납부 의무가 면제돼요(신고는 해야 해요). 계산기에 매출을 넣었을 때 이 안내가 함께 나와요.</p></section>
+<section><h2>이럴 때 쓰세요</h2><ul class="uses"><li><b>부가세 신고 전 예상 납부세액</b><small>매출·매입을 넣어 얼마를 준비해야 하는지 미리 확인</small></li><li><b>업종별 부가가치율 비교</b><small>음식점(15%)과 서비스업(30%)의 세액 차이 확인</small></li><li><b>매입 늘렸을 때 효과</b><small>세금계산서를 받은 매입의 0.5% 공제가 얼마인지 확인</small></li><li><b>세무사·장부 전달</b><small>계산 결과를 복사해 신고 자료로 전달</small></li></ul></section>
+<section><h2>이렇게 쓰세요</h2><ol class="steps"><li>위의 <b>간이과세자 계산기 열기</b>를 누르면 '간이과세자' 탭이 열려요.</li><li>'업종 (부가가치율)'에서 내 업종을 고르세요. 기본값은 건설·운수·정보통신·그 밖의 서비스업(30%)이에요.</li><li>매출(부가세 포함 공급대가, 신고 기간 합계)과 세금계산서·카드 등으로 받은 매입을 넣어요.</li><li>매출세액·매입 공제·대략의 납부세액이 바로 나와요.</li></ol></section>
+<section class="faq" id="faq"><h2>자주 묻는 질문</h2><details><summary>간이과세자 부가세는 어떻게 계산하나요?</summary><p>매출(부가세 포함 공급대가) × 업종별 부가가치율 × 10%에서, 세금계산서 등으로 받은 매입(공급대가)의 0.5%를 빼서 대략의 납부세액을 구해요. 부가가치율은 소매·음식점업 15%, 제조업 20%, 숙박업 25%, 건설·운수·정보통신·그 밖의 서비스업 30%, 금융·전문서비스·부동산임대업 등 40%예요.</p></details><details><summary>부가가치율은 업종마다 어떻게 다른가요?</summary><p>소매·음식점업·재생용 재료 수집 판매는 15%, 제조업·농업·임업·어업·소화물 전문 운송은 20%, 숙박업은 25%, 건설·운수·창고·정보통신·그 밖의 서비스업은 30%, 금융·보험 관련, 전문·과학·기술 서비스, 사업시설관리·임대, 부동산 관련·임대는 40%예요.</p></details><details><summary>매입 공제 0.5%는 무엇인가요?</summary><p>세금계산서·카드 등으로 받은 매입(공급대가)의 0.5%를 매출세액에서 빼 주는 공제예요. 매입 1,000만 원이면 50,000원이에요.</p></details><details><summary>공급대가가 4,800만 원 미만이면 세금을 안 내도 되나요?</summary><p>해당 과세기간 공급대가가 4,800만 원 미만이면 납부 의무가 면제돼요. 다만 신고는 해야 해요.</p></details><details><summary>신용카드 매출 공제 등도 계산에 들어가나요?</summary><p>아니요. 신용카드 매출 발행 공제, 전자신고 공제, 의제매입 등은 빠져 있어요. 실제 신고 전에는 홈택스나 세무 대리인과 확인하세요.</p></details></section>
+<section id="related"><h2>함께 보면 좋은 페이지</h2><div class="rel"><a href="/vat"><b>CaretVAT 부가세 계산기</b><small>공급가액↔합계 역산, 여러 품목, 간이과세자</small></a><a href="/vat/reverse"><b>부가세 역산 계산기</b><small>부가세 포함 금액 → 공급가액·부가세 거꾸로</small></a><a href="/vat/hangul"><b>한글 금액 표기 변환기</b><small>1,100,000원 → 금 일백일십만원정</small></a><a href="/vat/table"><b>부가세 빠른 계산표</b><small>10만·50만·100만·500만·1,000만원 표</small></a><a href="/margin"><b>CaretMargin 마진 계산기</b><small>스마트스토어·쿠팡 순이익·마진율</small></a></div></section>
+<div class="aff" data-slot="vat" data-title="사장님들이 많이 쓰는 도구"></div>
+</main>
+<footer>
+㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com · © 2026 caretsoft<br>
+<a href="/terms">이용약관</a> · <a href="/privacy"><b>개인정보처리방침</b></a> · <a href="/licenses">오픈소스 라이선스</a>
+</footer>
+<script src="/aff.js" defer></script>
+<script src="/hit.js" defer></script>
+<script src="/share.js" defer></script>
+<script src="/guidenav.js" defer></script>
+</body>
+</html>

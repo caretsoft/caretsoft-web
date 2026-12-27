@@ -171,6 +171,12 @@ label,.lab{display:block;font-size:14px;font-weight:700;margin:0 0 8px}
 <li><b>포장 라벨</b>: 취급주의·유통기한·감사 카드 중 하나를 고르고 라벨지 규격을 맞춘 뒤 '인쇄하기'를 누르면 끝.</li>
 <li>만든 QR·바코드는 '라벨로 인쇄 →'를 눌러 라벨지에 여러 장 바로 찍을 수 있어요.</li>
 </ol></section>
+<section class="subtools" style="margin:36px 0 0"><h2 style="font-size:22px;margin:0 0 10px">QR·바코드·라벨 세부 페이지</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
+<a href="/qr/wifi" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--ink)"><b style="display:block;font-size:15px">와이파이 QR코드 만들기</b><small style="color:var(--mute);font-size:13px">찍으면 바로 연결, PNG·SVG·라벨</small></a>
+<a href="/qr/ean13" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--ink)"><b style="display:block;font-size:15px">EAN-13 바코드 생성기</b><small style="color:var(--mute);font-size:13px">12자리 번호 → 검증 숫자 자동</small></a>
+<a href="/qr/label" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--ink)"><b style="display:block;font-size:15px">취급주의·냉장·유통기한 라벨</b><small style="color:var(--mute);font-size:13px">A4 라벨지·감열 프린터 인쇄</small></a>
+</div></section>
 <section class="faq">
 <h2>자주 묻는 질문</h2>
 <details><summary>만든 QR코드는 기간 제한이 있나요?</summary><p>없습니다. 주소나 글자를 QR 안에 그대로 담는 방식(정적 QR)이라 caretsoft를 거치지 않고, 만료되거나 광고가 끼지 않아요. 대신 담은 내용은 나중에 바꿀 수 없으니 주소가 바뀌면 다시 만들어 주세요.</p></details>
@@ -364,6 +370,23 @@ $('l_png').onclick=()=>{const s=curSize();drawLabel(document.createElement('canv
 document.body.appendChild($('printArea'));buildFields();drawQR();drawBar();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawQR();drawBar();if(tab==='lab')renderSheet();});
 const h=location.hash.slice(1);if(h==='bar'||h==='lab')setTab(h);
+// 링크 프리셋(세부 랜딩 CTA): ?tab=bar|lab, qtype=wifi|url|text|tel|vcard, qw_s=·qw_p=, bf=EAN13&bv=880123456789, tpl=fragile|up|dry|cold|date|thanks|code|free, lcol=red|black|blue|green, lsz=a4-21…
+(function(){
+ const q=new URLSearchParams(location.search);
+ if(!['tab','qtype','qw_s','qw_p','bf','bv','tpl','lcol','lsz'].some(k=>q.has(k)))return;
+ const qt=q.get('qtype');
+ if(qt&&['url','wifi','text','tel','vcard'].includes(qt)){const b=document.querySelector('#qtype button[data-v="'+qt+'"]');if(b)b.onclick();}
+ if(q.has('qw_s'))$('qw_s').value=q.get('qw_s');
+ if(q.has('qw_p'))$('qw_p').value=q.get('qw_p');
+ if(qt==='wifi')drawQR();
+ const bf=q.get('bf');if(bf&&[...$('bf').options].some(o=>o.value===bf)){$('bf').value=bf;if($('bf').onchange)$('bf').onchange();}
+ if(q.has('bv'))$('bv').value=q.get('bv');
+ drawBar();
+ const tp=q.get('tpl');if(tp&&['fragile','up','dry','cold','date','thanks','code','free'].includes(tp))setTpl(tp);
+ const lc=q.get('lcol');if(lc){const b=document.querySelector('#lcol button[data-v="'+lc+'"]');if(b)b.onclick();}
+ const ls=q.get('lsz');if(ls&&$('lsz').querySelector('option[value="'+ls+'"]')){$('lsz').value=ls;if($('lsz').onchange)$('lsz').onchange();}
+ const t=q.get('tab');if(t==='bar'||t==='lab')setTab(t);
+})();
 window.addEventListener('resize',()=>{if(tab==='lab')renderSheet();});
 })();
 </script>
