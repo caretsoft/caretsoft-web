@@ -85,7 +85,8 @@ function shortcode(name, arg, lang = "ko") {
     // 영어·일본어 글: 다운로드·사용법 상자만 그 나라 말로. 한국 전용 상자(박스·마진·가림 등)와 제휴 상품 자리는 넣지 않는다
     const t = T[lang];
     if (name === "download" && APPS[arg]) return `<div class="dl"><div><b>${APPS[arg][0]}</b> · ${APPS_I18N[lang][arg]}<br><small>${t.dlSmall}</small></div><a class="btn" href="/download/${arg}?from=blog_${lang}">${t.dl}</a></div>`;
-    if (name === "guide" && APPS[arg]) return `<p class="more"><a href="${LB(lang)}/${arg}">${t.guide(APPS[arg][0])}</a></p>`;
+    // 영어·일본어 사용법 페이지가 있는 7종만 (care·sheet는 아직 한국어뿐이라 링크하지 않는다)
+    if (name === "guide" && ["capture", "image", "pdf", "zip", "view", "record", "dup"].includes(arg)) return `<p class="more"><a href="${LB(lang)}/${arg}">${t.guide(APPS[arg][0])}</a></p>`;
     if (name === "tip" || name === "warn") return `<div class="${name}"><p>${inline(arg)}</p></div>`;
     return "";
   }
