@@ -40,7 +40,7 @@ except Exception:  # pragma: no cover
 APP = "CaretCapture"
 APP_KO = "칼렛캡처"
 BRAND = "caretsoft"
-VERSION = "3.1.1"
+VERSION = "3.1.2"
 IS_WIN = sys.platform == "win32"
 HOME_URL = "https://caretsoft.co.kr"
 

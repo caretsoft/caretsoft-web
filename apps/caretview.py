@@ -33,7 +33,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretView"
 APP_KO = "칼렛뷰"
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 ICON = "banners/caretview_icon.png"
 HELP_URL = "https://caretsoft.co.kr/view"
 SPEC = ui.AppSpec(APP, VERSION, "사진 보기·간단 편집·인쇄", ICON, sendto=True,

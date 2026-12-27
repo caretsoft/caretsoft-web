@@ -27,7 +27,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretPDF"
 APP_KO = "칼렛PDF"
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 ICON = "banners/caretpdf_icon.png"
 HELP_URL = "https://caretsoft.co.kr/pdf"
 QUOTE_URL = ("https://www.caretstore.co.kr/customizing/customizing-products/new/?first=M0001&code=M0004"

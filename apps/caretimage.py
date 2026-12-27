@@ -30,7 +30,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretImage"
 APP_KO = "칼렛이미지"
-VERSION = "1.2.1"
+VERSION = "1.2.2"
 ICON = "banners/caretimage_icon.png"
 HELP_URL = "https://caretsoft.co.kr/image"
 SPEC = ui.AppSpec(APP, VERSION, "사진 한 번에 줄이기·바꾸기", ICON, sendto=True,

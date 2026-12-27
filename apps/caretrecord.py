@@ -31,7 +31,7 @@ from caretui import C, FONT, FlatButton
 APP = "CaretRecord"
 APP_KO = "칼렛녹화"
 DEFAULT_MIC = cc.tr("기본 마이크")  # 마이크 목록의 기본값 (화면 언어로)
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 ICON = "banners/caretrecord_icon.png"
 HELP_URL = "https://caretsoft.co.kr/record"
 SPEC = ui.AppSpec(APP, VERSION, "화면 녹화·소리 녹음·GIF", ICON,
