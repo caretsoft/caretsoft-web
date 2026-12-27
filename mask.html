@@ -299,6 +299,8 @@ async function getWorker(){
  return worker;
 }
 const norm1=s=>s.replace(/[Oo]/g,'0').replace(/[Il|]/g,'1').replace(/[—–~_]/g,'-');
+// 날짜(2026-12-27·2026-1-5 등)는 계좌번호로 보지 않는다
+const isDate=s=>{const m=/^((?:19|20)\d{2})-?(\d{1,2})-?(\d{1,2})$/.exec(s);return !!m&&+m[2]>=1&&+m[2]<=12&&+m[3]>=1&&+m[3]<=31;};
 function findRanges(t,tn){
  const out=[],taken=[];const free=(a,b)=>!taken.some(([x,y])=>a<y&&b>x);
  const add=(a,b,label)=>{if(b>a&&free(a,b)){taken.push([a,b]);out.push([a,b,label]);}};
@@ -308,7 +310,7 @@ function findRanges(t,tn){
  if($('o_card').checked)run(/(?<!\d)\d{4}[-\s]\d{4}[-\s]\d{4}[-\s]\d{3,4}(?!\d)/g,tn,m=>add(m.index,m.index+m[0].length,'카드번호'));
  if($('o_lic').checked){run(/(?<!\d)\d{2}-\d{2}-\d{6}-\d{2}(?!\d)/g,tn,m=>add(m.index,m.index+m[0].length,'운전면허'));run(/\b[MSRODmsrod]\d{8}\b|\b[MS]\d{3}[A-Z]\d{4}\b/g,t,m=>add(m.index,m.index+m[0].length,'여권번호'));}
  if($('o_tel').checked)run(/(?<!\d)(01[016789]|0[2-6]\d?|070|050\d?)[-.\s)]?\d{3,4}[-.\s]?\d{4}(?!\d)/g,tn,m=>add(m.index,m.index+m[0].length,'전화번호'));
- if($('o_acc').checked){run(/(?<!\d)\d{2,6}-\d{2,6}-\d{2,8}(?:-\d{1,6})?(?!\d)/g,tn,m=>add(m.index,m.index+m[0].length,'계좌번호'));run(/(?<!\d)\d{10,14}(?!\d)/g,tn,m=>add(m.index,m.index+m[0].length,'계좌번호'));}
+ if($('o_acc').checked){run(/(?<!\d)\d{2,6}-\d{2,6}-\d{2,8}(?:-\d{1,6})?(?!\d)/g,tn,m=>{if(isDate(m[0]))return;add(m.index,m.index+m[0].length,'계좌번호');});run(/(?<!\d)\d{10,14}(?!\d)/g,tn,m=>{if(isDate(m[0]))return;add(m.index,m.index+m[0].length,'계좌번호');});}
  if($('o_mail').checked)run(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g,t,m=>add(m.index,m.index+m[0].length,'이메일'));
  return out;
 }
