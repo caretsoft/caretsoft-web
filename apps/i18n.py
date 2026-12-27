@@ -92,8 +92,15 @@ def _load():
             lit = sum(len(p) for p in parts if not re.fullmatch(r"\{\d+\}", p))
             if lit:
                 _PATTERNS.append((re.compile("^" + rx + "$", re.S), t, order, lit))
+                if src.strip() != src:  # 앞뒤 공백 없이도 맞게
+                    a, b = len(src) - len(src.lstrip()), len(src.rstrip())
+                    rx2 = "".join("(.*?)" if re.fullmatch(r"\{\d+\}", q) else re.escape(q.replace("{{", "{").replace("}}", "}"))
+                                  for q in re.split(r"(\{\d+\})", src.strip()))
+                    _PATTERNS.append((re.compile("^" + rx2 + "$", re.S), t.strip(), order, lit))
         else:
             _EXACT[ko] = t
+            if ko.strip() != ko and ko.strip() not in S:
+                _EXACT.setdefault(ko.strip(), t.strip())
     _PATTERNS.sort(key=lambda x: -x[3])
 
 
@@ -108,6 +115,12 @@ def tr(s, _depth=0, sub=True):
         return s
     if s in _EXACT:
         return _EXACT[s]
+    core = s.strip()
+    if core != s and core:  # 앞뒤 공백만 다른 경우: 공백은 그대로 두고 알맹이만
+        t = tr(core, _depth + 1, sub)
+        if t != core:
+            i = s.index(core)
+            return s[:i] + t + s[i + len(core):]
     for rx, t, order, _ in _PATTERNS:
         m = rx.match(s)
         if m:
@@ -118,13 +131,38 @@ def tr(s, _depth=0, sub=True):
                 return t
     if "\n" in s:  # 여러 줄은 줄마다
         lines = s.split("\n")
-        out = [tr(x, _depth + 1) for x in lines]
+        out = [tr(x, _depth + 1, sub) for x in lines]
         if out != lines:
             return "\n".join(out)
+    # 조각으로 이어 붙인 문장: '·'·두 칸 공백·괄호 앞에서 나눠 조각마다
+    parts = _SPLIT.split(s)
+    if len(parts) > 1:
+        out = [p if (i % 2 or not p or (" " not in p.strip() and p.strip() in _EXACT)) else tr(p, _depth + 1, sub)
+               for i, p in enumerate(parts)]
+        if out != parts:
+            return "".join(out)
     return s
 
 
+_SPLIT = re.compile(r"(\s*·\s*|\s{2,}(?=\())")
+
+
 T = tr
+_SHORT = {}
+
+
+def trs(s):
+    """좁은 자리용 짧은 번역(i18n_strings.SHORT에 있으면), 없으면 tr."""
+    if LANG == "ko":
+        return s
+    if not _SHORT:
+        try:
+            from i18n_strings import SHORT
+            i = LANGS.index(LANG) - 1
+            _SHORT.update({k: v[i] for k, v in SHORT.items()})
+        except Exception:
+            _SHORT[None] = None
+    return _SHORT.get(s) or tr(s)
 
 # 이름 바꾸기 자리 표시 ({이름} 등): 화면에는 그 언어로, 처리할 때는 한국어 원래 표시로 되돌린다
 TOKENS = {"{이름}": ("{name}", "{名前}"), "{번호}": ("{num}", "{番号}"), "{날짜}": ("{date}", "{日付}"),

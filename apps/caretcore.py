@@ -28,7 +28,7 @@ import uuid
 
 import i18n  # 화면 문구 언어 (한국어·English·日本語), 불러오면 tkinter에 번역이 걸린다
 
-tr, trf, LANG, tok, untok = i18n.tr, i18n.trf, i18n.LANG, i18n.tok, i18n.untok
+tr, trf, trs, LANG, tok, untok = i18n.tr, i18n.trf, i18n.trs, i18n.LANG, i18n.tok, i18n.untok
 BRAND = "caretsoft"
 IS_WIN = sys.platform == "win32"
 CONFIG_URL = os.environ.get("CARETSOFT_CONFIG_URL", "https://caretsoft.co.kr/api/apps.json")

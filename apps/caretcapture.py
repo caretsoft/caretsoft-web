@@ -40,7 +40,7 @@ except Exception:  # pragma: no cover
 APP = "CaretCapture"
 APP_KO = "칼렛캡처"
 BRAND = "caretsoft"
-VERSION = "3.1.0"
+VERSION = "3.1.1"
 IS_WIN = sys.platform == "win32"
 HOME_URL = "https://caretsoft.co.kr"
 
@@ -1148,7 +1148,7 @@ class Doc:
         self.history, self.redo = [], []
         self.dirty = False
         self.counter = 1
-        self.name = os.path.basename(path) if path else datetime.datetime.now().strftime("캡처 %H:%M:%S")
+        self.name = os.path.basename(path) if path else datetime.datetime.now().strftime(cc.tr("캡처 %H:%M:%S"))
 
 
 class Editor(tk.Toplevel):
@@ -1232,7 +1232,7 @@ class Editor(tk.Toplevel):
         right.grid(row=0, column=1, sticky="e", padx=10, pady=6)
         self._tb_wrapped = False
         top.bind("<Configure>", self._fit_toolbar)
-        for icon, text, tip, cmd in (("undo", "취소", "실행 취소 (Ctrl+Z)", self.undo), ("redo", "다시", "다시 실행 (Ctrl+Y)", self.redo_)):
+        for icon, text, tip, cmd in (("undo", "취소" if cc.LANG == "ko" else cc.tr("되돌리기"), "실행 취소 (Ctrl+Z)", self.undo), ("redo", "다시", "다시 실행 (Ctrl+Y)", self.redo_)):
             b = FlatButton(right, text=text, icon=ic.get(icon, I(24), C["text"]), bg=C["panel"], command=cmd, padx=8, pady=5,
                            compound="top", font=small)
             b.pack(side="left")
@@ -2254,12 +2254,12 @@ class App:
         nm = tk.Frame(tt, bg=C["bg"])  # 영문 이름 + 한글 이름
         nm.pack(anchor="w")
         tk.Label(nm, text=APP, bg=C["bg"], fg=C["text"], font=(FONT_FAMILY, 13, "bold")).pack(side="left")
-        tk.Label(tt, text=f"{APP_KO} · by {BRAND}", bg=C["bg"], fg=C["sub"], font=(FONT_FAMILY, 9)).pack(anchor="w")
+        tk.Label(tt, text=f"{APP_KO if cc.LANG == 'ko' else 'Screen capture' if cc.LANG == 'en' else '画面キャプチャ'} · by {BRAND}", bg=C["bg"], fg=C["sub"], font=(FONT_FAMILY, 9)).pack(anchor="w")
         g = FlatButton(head, icon=ic.get("gear", 18, C["sub"]), bg=C["bg"], hover=C["surf"],
                        command=lambda: SettingsWindow(self), padx=6, pady=6)
         g.pack(side="right")
         tooltip(g, "설정")
-        kb = FlatButton(head, text="단축키 바꾸기", icon=ic.get("keyboard", 16, C["sub"]), bg=C["bg"], hover=C["surf"],
+        kb = FlatButton(head, text=cc.trs("단축키 바꾸기"), icon=ic.get("keyboard", 16, C["sub"]), bg=C["bg"], hover=C["surf"],
                         fg=C["sub"], command=lambda: SettingsWindow(self), padx=8, pady=6, font=(FONT_FAMILY, 9))
         kb.pack(side="right", padx=(0, 4))
         tooltip(kb, "모든 단축키를 원하는 키로 바꿀 수 있어요")
@@ -2273,9 +2273,9 @@ class App:
         a.pack(side="left")
         tx = tk.Frame(inner, bg=C["acc"])
         tx.pack(side="left", padx=12)
-        l1 = tk.Label(tx, text="영역 · 창 캡처", bg=C["acc"], fg="white", font=(FONT_FAMILY, 12, "bold"))
+        l1 = tk.Label(tx, text=cc.trs("영역 · 창 캡처"), bg=C["acc"], fg="white", font=(FONT_FAMILY, 12, "bold"))
         l1.pack(anchor="w")
-        l2 = tk.Label(tx, text="드래그로 영역, 클릭으로 창", bg=C["acc"], fg="#d9fff1", font=(FONT_FAMILY, 9))
+        l2 = tk.Label(tx, text=cc.trs("드래그로 영역, 클릭으로 창"), bg=C["acc"], fg="#d9fff1", font=(FONT_FAMILY, 9))
         l2.pack(anchor="w")
         l3 = tk.Label(inner, text=hk.get("region", ""), bg=C["acc_d"], fg="white", font=(FONT_FAMILY, 9, "bold"),
                       padx=8, pady=3)
@@ -2298,9 +2298,9 @@ class App:
             parts = [card]
             ii = tk.Label(card, image=ic.get(icon, 22, C["text"]), bg=C["surf"])
             ii.pack(pady=(12, 4))
-            t1 = tk.Label(card, text=title, bg=C["surf"], fg=C["text"], font=(FONT_FAMILY, 9, "bold"))
+            t1 = tk.Label(card, text=cc.trs(title), bg=C["surf"], fg=C["text"], font=(FONT_FAMILY, 9, "bold"))
             t1.pack()
-            t2 = tk.Label(card, text=sub, bg=C["surf"], fg=C["mute"], font=(FONT_FAMILY, 7))
+            t2 = tk.Label(card, text=cc.trs(sub), bg=C["surf"], fg=C["mute"], font=(FONT_FAMILY, 7))
             t2.pack(pady=(1, 10))
             parts += [ii, t1, t2]
             for w in parts:
@@ -2323,9 +2323,9 @@ class App:
             ii.pack(side="left")
             tx2 = tk.Frame(inner2, bg=C["surf"])
             tx2.pack(side="left", padx=(8, 0))
-            t1 = tk.Label(tx2, text=title, bg=C["surf"], fg=C["text"], font=(FONT_FAMILY, 9, "bold"))
+            t1 = tk.Label(tx2, text=cc.trs(title), bg=C["surf"], fg=C["text"], font=(FONT_FAMILY, 9, "bold"))
             t1.pack(anchor="w")
-            t2 = tk.Label(tx2, text=sub, bg=C["surf"], fg=C["mute"], font=(FONT_FAMILY, 7))
+            t2 = tk.Label(tx2, text=cc.trs(sub), bg=C["surf"], fg=C["mute"], font=(FONT_FAMILY, 7))
             t2.pack(anchor="w")
             parts = [card, inner2, ii, tx2, t1, t2]
             for w in parts:
@@ -2378,6 +2378,13 @@ class App:
             return
         for w in box.winfo_children():
             w.destroy()
+        if cc.LANG != "ko":  # 해외 언어: 한국 광고 대신 칼렛소프트 해당 언어 홈 한 줄
+            url = f"https://caretsoft.co.kr/{cc.LANG}/?from=app"
+            lb = tk.Label(box, text={"en": "caretsoft · More free Windows tools  →", "ja": "caretsoft · 無料Windowsソフト  →"}[cc.LANG],
+                          bg=C["bg"], fg=C["sub"], cursor="hand2", font=(FONT_FAMILY, 9))
+            lb.pack(anchor="w")
+            lb.bind("<Button-1>", lambda e: webbrowser.open(url))
+            return
         # 홈 화면이 좁아(약 400px) 세 칸을 나란히 두면 글씨가 안 보인다. 한 자리에서 기본 → 옆 → 세 번째 자리를 차례로 돌린다
         self._bturn = (getattr(self, "_bturn", -1) + 1) if rotate or getattr(self, "_bturn", None) is None else self._bturn
         slot = ("main", "side", "third")[self._bturn % 3]
@@ -2486,7 +2493,7 @@ class App:
         files = self.recent_files()
         self._thumbs = []
         if not files:
-            tk.Label(self.recent, text="아직 캡처가 없어요. 위 버튼이나 단축키로 시작해 보세요.", bg=C["surf"],
+            tk.Label(self.recent, text=cc.trs("아직 캡처가 없어요. 위 버튼이나 단축키로 시작해 보세요."), bg=C["surf"],
                      fg=C["mute"], font=(FONT_FAMILY, 9), pady=26).pack(fill="x")
             return
         for i, p in enumerate(files):
@@ -2870,7 +2877,7 @@ def make_shortcuts(desktop, startmenu):
     for t in targets:
         lines.append(f"$s = $w.CreateShortcut((Join-Path {t} '{APP}.lnk'))")
         lines.append(f"$s.TargetPath = {ps_quote(exe)}; $s.WorkingDirectory = {ps_quote(wd)}")
-        lines.append(f"$s.IconLocation = {ps_quote(exe + ',0')}; $s.Description = '가볍고 빠른 화면 캡처 — {BRAND}'")
+        lines.append(f"$s.IconLocation = {ps_quote(exe + ',0')}; $s.Description = '{cc.tr("가볍고 빠른 화면 캡처")} — {BRAND}'")
         lines.append("$s.Save()")
     if targets:
         powershell("; ".join(lines))

@@ -30,7 +30,8 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretRecord"
 APP_KO = "칼렛녹화"
-VERSION = "1.1.0"
+DEFAULT_MIC = cc.tr("기본 마이크")  # 마이크 목록의 기본값 (화면 언어로)
+VERSION = "1.1.1"
 ICON = "banners/caretrecord_icon.png"
 HELP_URL = "https://caretsoft.co.kr/record"
 SPEC = ui.AppSpec(APP, VERSION, "화면 녹화·소리 녹음·GIF", ICON,
@@ -499,7 +500,7 @@ class App:
         self.v_mode = tk.StringVar(value=s["mode"])
         self.v_sys = tk.BooleanVar(value=s["system_audio"])
         self.v_mic = tk.BooleanVar(value=s["mic"])
-        self.v_mic_name = tk.StringVar(value=s["mic_name"] or "기본 마이크")
+        self.v_mic_name = tk.StringVar(value=s["mic_name"] or DEFAULT_MIC)
         self.v_quality = tk.StringVar(value=s["quality"])
         self.v_fps = tk.StringVar(value=str(s["fps"]))
         self.v_cursor = tk.BooleanVar(value=s["cursor"])
@@ -632,7 +633,7 @@ class App:
         mrow.pack(fill="x", **pad)
         check(mrow, "마이크", self.v_mic).pack(side="left")
         self.mic_box = ttk.Combobox(mrow, textvariable=self.v_mic_name, state="readonly", style="R.TCombobox",
-                                    values=["기본 마이크"], font=(FONT, 9), width=22)
+                                    values=[DEFAULT_MIC], font=(FONT, 9), width=22)
         self.mic_box.pack(side="left", padx=(P(8), 0), fill="x", expand=True)
         self.audio_note = label(L, "", fg=C["mute"], size=8)
         self.audio_note.pack(anchor="w", **pad)
@@ -833,7 +834,7 @@ class App:
         mic_name = self.v_mic_name.get()
         self.rec = R.Recorder(self.box, name, fps=int(self.v_fps.get()), quality=self.v_quality.get(),
                               cursor=self.v_cursor.get(), system_audio=self.v_sys.get(), mic=self.v_mic.get(),
-                              mic_name=None if mic_name == "기본 마이크" else mic_name)
+                              mic_name=None if mic_name == DEFAULT_MIC else mic_name)
         try:
             self.rec.start()
         except Exception as ex:  # noqa: BLE001
@@ -997,7 +998,7 @@ class App:
     def save_opts(self):
         s = self.settings
         s.update(mode=self.v_mode.get(), system_audio=bool(self.v_sys.get()), mic=bool(self.v_mic.get()),
-                 mic_name="" if self.v_mic_name.get() == "기본 마이크" else self.v_mic_name.get(),
+                 mic_name="" if self.v_mic_name.get() == DEFAULT_MIC else self.v_mic_name.get(),
                  quality=self.v_quality.get(), fps=int(self.v_fps.get()), cursor=bool(self.v_cursor.get()),
                  countdown=bool(self.v_count.get()), hide_main=bool(self.v_hide.get()))
         save_settings(s)
@@ -1063,7 +1064,7 @@ class App:
                 elif kind == "probe":
                     ok_sys, mics, enc = val
                     self.mics = mics
-                    self.mic_box.config(values=["기본 마이크"] + mics)
+                    self.mic_box.config(values=[DEFAULT_MIC] + mics)
                     notes = []
                     if not enc:
                         notes.append("녹화 부품을 찾지 못했어요")
