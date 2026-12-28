@@ -17,8 +17,15 @@ export const LANDING_PATHS = [
   "/calm/fire", "/calm/rain", "/calm/bowl",
 ];
 const LANDING_SQL = LANDING_PATHS.map((p) => `'${p}'`).join(",");
-export const EV_SQL = `(path GLOB '/*/*' AND path NOT LIKE '/blog/%' AND path NOT LIKE '/download/%' AND path NOT IN (${LANDING_SQL}))`;
+// 웹 도구 이벤트(/<쪽>/<동작>)와 페이지를 나눈다. 블로그 글·랜딩·영어·일본어 페이지(/en/capture, /ja/calm, /en/blog/…)는 페이지,
+// 공유 이벤트(…/share_*)는 어디서 나와도 이벤트
+export const EV_SQL = `((path GLOB '/*/*' AND path NOT LIKE '/download/%' AND path NOT IN (${LANDING_SQL})
+  AND NOT (path LIKE '/blog/%' OR path LIKE '/en/blog/%' OR path LIKE '/ja/blog/%' OR ((path GLOB '/en/*' OR path GLOB '/ja/*') AND path NOT GLOB '/??/*/*')))
+  OR path GLOB '*/share_*')`;
 export const PAGE_SQL = "NOT " + EV_SQL;
+// 사이트 언어(주소 앞부분)와 해외 방문 조건
+const SITE_LANG_SQL = "CASE WHEN path='/en' OR path LIKE '/en/%' THEN 'en' WHEN path='/ja' OR path LIKE '/ja/%' THEN 'ja' ELSE 'ko' END";
+const ABROAD_SQL = "((COALESCE(country,'')!='' AND country!='KR') OR path='/en' OR path LIKE '/en/%' OR path='/ja' OR path LIKE '/ja/%')";
 // 다운로드 봇 거르기: 원격 설정(/api/apps.json)을 읽고 주소를 따라온 점검기, 하루에 3개 이상 프로그램을 받아 간 같은 방문자
 export const DL_CLEAN = `(COALESCE(ref,'')!='/api/apps.json' AND (vid IS NULL OR (day||vid) NOT IN
   (SELECT day||vid FROM downloads WHERE vid IS NOT NULL GROUP BY day, vid HAVING COUNT(DISTINCT app)>=3)))`;
@@ -111,7 +118,7 @@ export async function analyticsAdmin(req, env, route, d, json) {
   const q = (sql, ...a) => d.prepare(sql).bind(...a).all().then((r) => r.results || []);
 
   if (route === "analytics") {
-    const [pv, dl, inst, dau, clk, aff, blog, inq, dlBy, pvPaths, pvRefs, pvSrc, pvDev, dlHour, funnelPv, funnelDl, inst2, evPaths, dlBot, instGeo] = await Promise.all([
+    const [pv, dl, inst, dau, clk, aff, blog, inq, dlBy, pvPaths, pvRefs, pvSrc, pvDev, dlHour, funnelPv, funnelDl, inst2, evPaths, dlBot, instGeo, pvGeo, abPaths, abRefs] = await Promise.all([
       q(`SELECT day, SUM(CASE WHEN ${PAGE_SQL} THEN 1 ELSE 0 END) pv, COUNT(DISTINCT vid) uv FROM pageviews WHERE day>=? GROUP BY day`, from),
       q(`SELECT day, app, COUNT(*) n, COUNT(DISTINCT COALESCE(vid, ts)) u FROM downloads WHERE day>=? AND ${DL_CLEAN} GROUP BY day, app`, from),
       q("SELECT day, app, COUNT(*) n FROM first_seen WHERE day>=? GROUP BY day, app", from),
@@ -138,6 +145,14 @@ export async function analyticsAdmin(req, env, route, d, json) {
       // 설치 사용자를 나라·프로그램 언어별로 (lang은 새 버전부터 ko·en·ja, 예전 버전은 ko_KR 같은 지역 값이라 앞 두 글자만)
       q(`SELECT COALESCE(country,'') country, LOWER(SUBSTR(COALESCE(lang,''),1,2)) lang, app, COUNT(DISTINCT iid) n
          FROM pings WHERE day>=? GROUP BY 1,2,3`, from),
+      // 해외 유입: 방문을 나라 × 사이트 언어(/en/·/ja/·그 밖은 한국어)로
+      q(`SELECT COALESCE(country,'') country, ${SITE_LANG_SQL} sl, COUNT(DISTINCT vid || day) uv, SUM(CASE WHEN ${PAGE_SQL} THEN 1 ELSE 0 END) pv
+         FROM pageviews WHERE day>=? GROUP BY 1,2`, from),
+      // 해외 방문(한국 밖 나라이거나 /en/·/ja/ 페이지)이 많이 본 페이지와 들어온 곳
+      q(`SELECT path, COUNT(*) pv, COUNT(DISTINCT vid || day) uv FROM pageviews WHERE day>=? AND ${PAGE_SQL} AND ${ABROAD_SQL}
+         GROUP BY path ORDER BY uv DESC LIMIT 30`, from),
+      q(`SELECT CASE WHEN COALESCE(src,'')!='' THEN src || CASE WHEN COALESCE(medium,'')!='' THEN ' / ' || medium ELSE '' END ELSE COALESCE(NULLIF(ref,''),'(직접 · 북마크)') END k,
+         COUNT(DISTINCT vid || day) uv FROM pageviews WHERE day>=? AND ${PAGE_SQL} AND ${ABROAD_SQL} GROUP BY 1 ORDER BY uv DESC LIMIT 25`, from),
     ]);
     // 리텐션: 첫 실행 주(월요일 시작)별 묶음, N일 뒤에도 쓴 비율
     const act = await q(`SELECT f.app, f.iid, f.day first, p.day FROM first_seen f JOIN pings p ON p.app=f.app AND p.iid=f.iid
@@ -158,7 +173,7 @@ export async function analyticsAdmin(req, env, route, d, json) {
     }
     const journey = await journeyData(q, from);
     return json({ days, today, apps: APPS, pv, dl, inst, dau, clk, aff, blog, inq, dlBy, pvPaths, pvRefs, pvSrc, pvDev, dlHour, evPaths, journey,
-      dlBot: dlBot[0]?.n || 0, instGeo,
+      dlBot: dlBot[0]?.n || 0, instGeo, pvGeo, abPaths, abRefs,
       funnel: { visitors: funnelPv[0]?.uv || 0, dl: funnelDl, inst: inst2 }, cohorts: Object.values(coh).sort((a, b) => (a.week < b.week ? 1 : -1)) });
   }
 
