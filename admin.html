@@ -49,7 +49,7 @@ main{max-width:1180px;margin:0 auto;padding:26px 24px 80px}
 h2{font-size:22px;margin:0 0 4px}
 .sub{color:var(--mute);margin:0 0 20px;font-size:14px}
 .grid{display:grid;gap:14px}
-.k4{grid-template-columns:repeat(4,1fr)}.k5{grid-template-columns:repeat(5,1fr)}
+.k4{grid-template-columns:repeat(4,1fr)}.k5{grid-template-columns:repeat(5,1fr)}.k3{grid-template-columns:repeat(3,1fr)}
 .k2{grid-template-columns:2fr 1fr}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
 .kpi .l{color:var(--mute);font-size:13px}
@@ -112,7 +112,7 @@ table.dt td,table.dt th{text-align:right;white-space:nowrap;font-variant-numeric
 .pvbox table{font-size:14px;margin:12px 0}.pvbox .ins{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;margin:14px 0;background:#fafbf9;font-size:14px}
 .pvbox .tok{display:inline-block;background:var(--warn);color:#8a5a00;border-radius:6px;padding:0 6px;font-size:13px}
 svg text{font-family:inherit}
-@media(max-width:900px){.k4,.k5{grid-template-columns:1fr 1fr}.k2,.banner-card{grid-template-columns:1fr}.r3,.r4{grid-template-columns:1fr 1fr}header nav a{padding:8px 8px}}
+@media(max-width:900px){.k4,.k5{grid-template-columns:1fr 1fr}.k2,.k3,.banner-card{grid-template-columns:1fr}.r3,.r4{grid-template-columns:1fr 1fr}header nav a{padding:8px 8px}}
 
 /* 휴대폰 */
 @media(max-width:760px){
@@ -234,6 +234,11 @@ th,td{padding:7px 5px}
 <div class="grid k5" id="geoKpi" style="margin:4px 0 12px"></div>
 <div class="grid k2"><div><h3 style="font-size:14px">나라별</h3><div class="scroll" id="geoTable"></div></div>
 <div><h3 style="font-size:14px">프로그램별 · 사이트 언어</h3><div class="scroll" id="geoApps"></div></div></div></div>
+<div class="card" style="margin-top:14px"><h3>해외 유입 (방문) <span class="muted">해외 = 한국 밖에서 접속했거나 영어(/en/)·일본어(/ja/) 페이지를 본 방문 · 방문자는 하루 단위</span></h3>
+<div class="grid k5" id="abKpi" style="margin:4px 0 12px"></div>
+<div class="grid k3"><div><h3 style="font-size:14px">나라별 방문 · 본 페이지 언어</h3><div class="scroll" id="abCountry"></div></div>
+<div><h3 style="font-size:14px">해외 방문이 많이 본 페이지</h3><div class="scroll" id="abPaths"></div></div>
+<div><h3 style="font-size:14px">해외 방문이 들어온 곳</h3><div class="scroll" id="abRefs"></div></div></div></div>
 <div class="card" style="margin-top:14px"><h3>고객 동선 <span class="muted">방문 = 같은 방문자의 하루 · 웹 도구를 쓰거나 2쪽 이상 보면 이탈 아님</span></h3><div class="grid k5" id="jKpi" style="margin:4px 0 12px"></div>
 <div class="grid k2"><div><h3 style="font-size:14px">첫 페이지 (들어온 곳)</h3><div class="scroll" id="jEntry"></div></div><div><h3 style="font-size:14px">나간 페이지 (다운로드 없이)</h3><div class="scroll" id="jExit"></div></div></div>
 <div class="grid k2" style="margin-top:14px"><div><h3 style="font-size:14px">이동 흐름 (많은 순)</h3><div class="scroll" id="jTrans"></div></div><div><h3 style="font-size:14px">페이지별 다운로드 전환</h3><div class="scroll" id="jSeen"></div><h3 style="font-size:14px;margin-top:14px">기기별</h3><div id="jDev"></div></div></div>
@@ -1036,6 +1041,29 @@ function renderGeo(A) {
   const pr = Object.values(P).sort((a, b) => (b.ko + b.en + b.ja) - (a.ko + a.en + a.ja));
   $("#geoApps").innerHTML = pr.length ? `<table class="dt"><tr><th style="text-align:left">프로그램</th><th>한국어 페이지</th><th>영어 페이지</th><th>일본어 페이지</th><th>해외에서</th></tr>${pr.map((p) => `<tr><td style="text-align:left">${SHORT(p.app)}</td><td>${fmt(p.ko)}</td><td>${fmt(p.en)}</td><td>${fmt(p.ja)}</td><td>${fmt(p.abroad)}</td></tr>`).join("")}</table>` : `<div class="empty">아직 기록이 없어요.</div>`;
 }
+// 해외 유입 (방문)
+function renderAbroad(A) {
+  const g = A.pvGeo || [], C = {};
+  let tot = 0, ab = 0, en = 0, ja = 0, kr = 0, unk = 0;
+  g.forEach((r) => {
+    const c = r.country || "?", x = (C[c] = C[c] || { c, uv: 0, ko: 0, en: 0, ja: 0 });
+    x.uv += r.uv; x[r.sl] += r.uv; tot += r.uv;
+    if (r.sl === "en") en += r.uv; if (r.sl === "ja") ja += r.uv;
+    if (c === "KR") kr += r.uv; else if (c === "?") unk += r.uv; else ab += r.uv;
+  });
+  const abDl = (A.dlBy || []).reduce((s, r) => s + (r.country && r.country !== "KR" ? r.n : 0), 0);
+  const k = (t, v, sub) => `<div class="card kpi"><div class="l">${t}</div><div class="v">${v}</div><div class="s">${esc(sub)}</div></div>`;
+  $("#abKpi").innerHTML = k("해외에서 온 방문자", fmt(ab), `전체 ${fmt(tot)}의 ${pct(ab, tot)}`)
+    + k("영어 페이지 방문자", fmt(en), "/en/ 사이트·블로그·칼렛멍") + k("일본어 페이지 방문자", fmt(ja), "/ja/ 사이트·블로그·칼렛멍")
+    + k("해외 다운로드", fmt(abDl), ab ? `해외 방문자 대비 ${pct(abDl, ab)}` : "해외 방문이 아직 없어요")
+    + k("나라 수", fmt(Object.keys(C).filter((c) => c !== "KR" && c !== "?").length), "한국 밖에서 방문한 나라");
+  const rows = Object.values(C).filter((x) => x.c !== "KR").sort((a, b) => b.uv - a.uv);
+  $("#abCountry").innerHTML = rows.length ? `<table class="dt"><tr><th style="text-align:left">나라</th><th>방문자</th><th>한국어</th><th>영어</th><th>일본어</th></tr>${rows.slice(0, 40).map((x) => `<tr><td style="text-align:left">${x.c === "?" ? "알 수 없음" : CNAME(x.c)}</td><td><b>${fmt(x.uv)}</b></td><td>${fmt(x.ko)}</td><td>${fmt(x.en)}</td><td>${fmt(x.ja)}</td></tr>`).join("")}</table><div class="muted" style="font-size:12px;margin-top:6px">한국에서 본 영어·일본어 페이지는 위 '영어·일본어 페이지 방문자'에만 들어가요 (한국 ${fmt(kr)}명).</div>` : `<div class="empty">아직 해외 방문이 없어요.</div>`;
+  const ap = A.abPaths || [];
+  $("#abPaths").innerHTML = ap.length ? `<table class="dt"><tr><th style="text-align:left">페이지</th><th>방문자</th><th>조회</th></tr>${ap.map((r) => `<tr><td style="text-align:left"><a href="${esc(r.path)}" target="_blank" rel="noopener">${esc(r.path)}</a></td><td><b>${fmt(r.uv)}</b></td><td>${fmt(r.pv)}</td></tr>`).join("")}</table>` : `<div class="empty">아직 기록이 없어요.</div>`;
+  const ar = A.abRefs || [];
+  $("#abRefs").innerHTML = ar.length ? bars(ar, (r) => r.k, (r) => r.uv) : `<div class="empty">아직 기록이 없어요.</div>`;
+}
 function bars(rows, label, val, total) {
   const max = Math.max(1, ...rows.map(val));
   return rows.length ? `<table>${rows.map((r) => `<tr><td>${esc(label(r))}</td><td class="n" style="width:55%"><span class="hbar" style="width:${Math.round((val(r) / max) * 70)}%"></span>${fmt(val(r))}${total ? ` <span class="muted">${pct(val(r), total)}</span>` : ""}</td></tr>`).join("")}</table>` : `<div class="empty">아직 데이터가 없어요.</div>`;
@@ -1101,6 +1129,7 @@ async function loadAna() {
   $("#anaDlDev").innerHTML = bars(group(A.dlBy, (r) => (r.os ? `${r.os} · ${r.device}` : "기록 전")).slice(0, 10), (r) => r.k, (r) => r.n, dl);
   $("#anaDlCountry").innerHTML = bars(group(A.dlBy, (r) => r.country || "?").slice(0, 8), (r) => r.k, (r) => r.n, dl);
   renderGeo(A);
+  renderAbroad(A);
   const J = A.journey || { total: 0, entry: [], exit: [], trans: [], seen: [], dev: [] };
   $("#jKpi").innerHTML = [
     ["방문", J.total, "방문자 × 날짜"],
