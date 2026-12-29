@@ -23,8 +23,8 @@
     : "<b>지금은 Windows 10·11 전용이에요.</b> " + name + " 버전은 준비 중이에요. 나오면 가장 먼저 알려드릴게요. 택배박스 계산기는 " + name + "에서도 바로 쓸 수 있어요.";
   var mail = "/contact?type=idea&msg=" + encodeURIComponent((mac ? "Mac" : "다른 OS") + " 버전이 나오면 알려주세요. (필요한 프로그램: CaretCapture / CaretImage / CaretPDF)");
   var btns = mobile
-    ? '<button type="button" class="p" data-copy>PC로 보낼 링크 복사</button><a href="box.html">박스 계산기 열기</a>'
-    : '<a class="p" href="' + mail + '">' + name + " 버전 나오면 알림 받기</a><a href=\"box.html\">박스 계산기 열기</a>";
+    ? '<button type="button" class="p" data-copy>PC로 보낼 링크 복사</button><a href="/box">박스 계산기 열기</a>'
+    : '<a class="p" href="' + mail + '">' + name + " 버전 나오면 알림 받기</a><a href=\"/box\">박스 계산기 열기</a>";
 
   function make() {
     var d = document.createElement("div");

@@ -51,7 +51,7 @@ const T = {
     dlSmall: "Windows 10/11 · 個人・法人とも無料 · 登録不要", guide: (n) => `${n}の詳しい使い方 →`,
     preview: "<b>プレビュー</b> · まだ公開されていない記事です。このURLは共有しないでください。", date: (d) => { const [y, m, dd] = String(d).split("-"); return `${y}年${+m}月${+dd}日`; } },
 };
-const APPS = { capture: ["CaretCapture", "칼렛캡처 · 무료 화면 캡처"], image: ["CaretImage", "칼렛이미지 · 사진 크기·용량 한 번에"], pdf: ["CaretPDF", "칼렛PDF · 내 PC에서 PDF 편집"], zip: ["CaretZip", "칼렛압축 · 압축 풀기·압축하기, 한글 깨짐 해결"], care: ["CaretCare", "칼렛케어 · PC 보안 점검·용량 정리"], view: ["CaretView", "칼렛뷰 · 광고 없는 사진 뷰어·편집·인쇄"], record: ["CaretRecord", "칼렛녹화 · 화면 녹화·소리까지 MP4"], sheet: ["CaretSheet", "칼렛시트 · 엑셀 합치기·나누기"], dup: ["CaretDup", "칼렛정리 · 중복 사진·큰 파일 정리"] };
+const APPS = { capture: ["CaretCapture", "칼렛캡처 · 무료 화면 캡처"], image: ["CaretImage", "칼렛이미지 · 사진 크기·용량 한 번에"], pdf: ["CaretPDF", "칼렛PDF · 내 PC에서 PDF 편집"], zip: ["CaretZip", "칼렛압축 · 압축 풀기·압축하기, 한글 깨짐 해결"], care: ["CaretCare", "칼렛케어 · PC 보안 점검·용량 정리"], view: ["CaretView", "칼렛뷰 · 사진 위 광고 없는 뷰어·편집·인쇄"], record: ["CaretRecord", "칼렛녹화 · 화면 녹화·소리까지 MP4"], sheet: ["CaretSheet", "칼렛시트 · 엑셀 합치기·나누기"], dup: ["CaretDup", "칼렛정리 · 중복 사진·큰 파일 정리"] };
 const DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
 const DISCLOSURE_TOSS = "이 포스팅은 토스쇼핑 쉐어링크 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
 const TOSS_LINK = /https:\/\/(toss\.im\/_m\/|toss\.shopping\/)/;
@@ -376,7 +376,7 @@ const CAT_DESC = {
   pdf: "PDF 합치기·나누기·용량 줄이기를 무료 프로그램으로 하는 방법을 모았습니다.",
   zip: "무료 압축 풀기와 압축 파일의 한글 파일명 깨짐 해결 방법을 모았습니다.",
   care: "PC 보안 점검·용량 정리와 휴대폰 점검 체크리스트를 모았습니다.",
-  view: "광고 없는 사진 뷰어로 사진 보기·편집·인쇄하는 방법을 모았습니다.",
+  view: "사진 위에 광고 없는 뷰어로 사진 보기·편집·인쇄하는 방법을 모았습니다.",
   record: "무료 화면 녹화로 PC 소리까지 담는 방법과 녹화 팁을 모았습니다.",
   sheet: "엑셀·CSV 합치기와 나누기, 한글 깨짐 해결 방법을 모았습니다.",
   dup: "중복 사진 지우기, C드라이브 용량 정리, 다운로드 폴더 정리 방법을 모았습니다.",
