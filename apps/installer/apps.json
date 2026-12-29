@@ -219,7 +219,15 @@
         "--collect-all",
         "rawpy",
         "--exclude-module",
-        "pikepdf"
+        "pikepdf",
+        "--collect-binaries",
+        "onnxruntime",
+        "--collect-data",
+        "onnxruntime",
+        "--hidden-import",
+        "onnxruntime",
+        "--hidden-import",
+        "cutengine"
       ]
     },
     {

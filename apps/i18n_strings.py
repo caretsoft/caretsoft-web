@@ -1011,6 +1011,18 @@ S = {
     "F:{0} 업데이트": ("{0} Update", "{0} アップデート"),
     "F: · {0}번째 쪽": (" · p.{0}", " · {0}ページ目"),
     "F:{0} 비울 수 있어요": ("{0} can be freed", "{0} 空けられます"),
+    "AI가 사람·물건만 남기고 배경을 지워요 (누끼)": ("AI keeps the person or object and removes the background", "AIが人や物だけを残して背景を消します"),
+    "배경을 지우는 중이에요. 잠시만 기다려 주세요": ("Removing the background. Please wait a moment", "背景を消しています。少しお待ちください"),
+    "이 버전에는 배경 지우기 부품이 들어 있지 않아요. 새 버전으로 업데이트해 주세요.": ("This version doesn't include background removal. Please update to the latest version.", "このバージョンには背景を消す部品が入っていません。最新版に更新してください。"),
+    "AI가 사람·물건을 찾아 배경을 지워요.": ("AI finds the person or object and removes the background.", "AIが人や物を見つけて背景を消します。"),
+    "사진은 PC 밖으로 보내지 않아요. 잘못되면 Ctrl+Z로 되돌릴 수 있어요.": ("Your photo never leaves your PC. Press Ctrl+Z to undo.", "写真はPCの外に送りません。Ctrl+Zで元に戻せます。"),
+    "투명 (PNG로 저장)": ("Transparent (saved as PNG)", "透明 (PNGで保存)"),
+    "피사체에 맞춰 자르기 (여백 조금 남김)": ("Crop to the subject (small margin)", "被写体に合わせて切り抜く (少し余白)"),
+    "배경 지우는 중… 사진 크기에 따라 몇 초 걸려요": ("Removing the background… this takes a few seconds", "背景を消しています… 数秒かかります"),
+    "F:배경을 지우지 못했어요: {0}": ("Couldn't remove the background: {0}", "背景を消せませんでした: {0}"),
+    "사람이나 물건을 찾지 못했어요. 피사체가 또렷한 사진으로 해 보세요": ("No person or object found. Try a photo with a clear subject", "人や物が見つかりませんでした。被写体がはっきりした写真でお試しください"),
+    "배경을 지웠어요 · 저장하면 원본 옆에 PNG로 남길 수 있어요": ("Background removed · Save to keep it as a PNG next to the original", "背景を消しました · 保存すると元の写真の横にPNGで残せます"),
+    "투명한 배경은 JPG에 담을 수 없어서 PNG로 새로 저장할게요. 원본은 그대로 남아요.": ("JPG can't keep a transparent background, so it will be saved as a new PNG. The original stays as it is.", "JPGは透明な背景を保存できないため、新しいPNGとして保存します。元の写真はそのまま残ります。"),
 }
 
 S["가볍고 빠른 화면 캡처"] = ("Fast, lightweight screen capture", "軽くて速い画面キャプチャ")
