@@ -8,7 +8,7 @@
 - [CaretImage 칼렛이미지](https://caretsoft.co.kr/image): 사진 여러 장 크기·용량 줄이기, JPG·PNG·WebP·HEIC 변환, 상세페이지·대표 이미지 규격, 워터마크, 이름 한 번에 바꾸기, 누끼(배경 지우기, AI가 PC 안에서 처리)
 - [CaretPDF 칼렛PDF](https://caretsoft.co.kr/pdf): PDF 합치기·나누기·용량 줄이기·쪽 순서 바꾸기, 이미지↔PDF, 도장·서명 넣기 (인터넷에 올리지 않음)
 - [CaretZip 칼렛압축](https://caretsoft.co.kr/zip): ZIP·7Z·RAR·TAR·ISO 풀기, 깨진 한글 파일명 자동 해결, 압축·비밀번호 (ALZ·EGG는 풀지 못함)
-- [CaretView 칼렛뷰](https://caretsoft.co.kr/view): 무료 사진 뷰어(사진 위 광고 없음). HEIC·AVIF·JXL·카메라 RAW·PSD 열기, 간단 편집, 증명사진·인화 인쇄, 형식 일괄 변환
+- [CaretView 칼렛뷰](https://caretsoft.co.kr/view): 무료 사진 뷰어(사진 위 광고 없음). HEIC·AVIF·JXL·카메라 RAW·PSD 열기, 간단 편집·누끼(배경 지우기, AI가 PC 안에서), 증명사진·인화 인쇄, 형식 일괄 변환
 - [CaretRecord 칼렛녹화](https://caretsoft.co.kr/record): 화면 녹화. 영역·창·전체 화면을 PC 소리·마이크까지 MP4로, 앞뒤 자르기·GIF·용량 줄이기, 시간 제한·워터마크 없음
 - [CaretSheet 칼렛시트](https://caretsoft.co.kr/sheet): 엑셀·CSV 여러 개 합치기(열 순서 달라도 제목끼리 맞춤)와 열 값·N줄·시트마다 나누기, CSV 한글 깨짐 자동 처리
 - 영어판 https://caretsoft.co.kr/en/ · 일본어판 https://caretsoft.co.kr/ja/ (Windows 프로그램 7종 사용법, 언어별 블로그 /en/blog/ · /ja/blog/) — 웹 도구 CaretCalm(멍 화면)도 /en/calm · /ja/calm. 프로그램 7종(캡처·이미지·PDF·압축·뷰어·녹화·정리)은 화면과 설치 마법사가 Windows 언어에 맞춰 영어·일본어로 나온다(설정에서 변경)

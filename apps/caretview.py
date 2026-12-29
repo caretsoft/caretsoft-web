@@ -5,7 +5,7 @@ CaretView 1  -  by caretsoft  (칼렛뷰)
 
   - 보기: 같은 폴더 사진 넘기기(←/→·휠), 확대·축소(Ctrl+휠), 맞춤·1:1, 전체 화면, 슬라이드쇼, 움짤 재생, 여러 쪽 TIFF
   - 사진 목록: 폴더 썸네일, 정렬, 여러 장 고르기, 오른쪽 클릭 메뉴
-  - 고치기: 자르기·크기·회전·뒤집기·색 보정·효과·모자이크·흐림·적목·글자·화살표·네모·원·펜·형광펜·테두리, 되돌리기
+  - 고치기: 자르기·크기·회전·뒤집기·색 보정·효과·모자이크·흐림·적목·글자·화살표·네모·원·펜·형광펜·테두리·배경 지우기(누끼), 되돌리기
   - 인쇄: 맞춤·채움·실제 크기·인화 10×15·13×18·증명사진·여권사진·한 장에 여러 장
   - 일괄 변환(형식·크기·이름), GIF 만들기, 이어 붙이기, 바탕화면 지정, 휴지통, 복사, 촬영 정보
   - 사진은 PC 밖으로 나가지 않음. 원본은 묻고 나서만 덮어씀.
@@ -33,7 +33,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretView"
 APP_KO = "칼렛뷰"
-VERSION = "1.1.2"
+VERSION = "1.2.0"
 ICON = "banners/caretview_icon.png"
 HELP_URL = "https://caretsoft.co.kr/view"
 SPEC = ui.AppSpec(APP, VERSION, "사진 보기·간단 편집·인쇄", ICON, sendto=True,
@@ -458,6 +458,7 @@ class App:
         B(row2, "색 보정", self.adjust_dialog, "밝기·대비·채도·선명도·감마·색온도")
         B(row2, "효과 ▾", self.effect_menu)
         B(row2, "테두리", self.border_dialog, "액자 테두리")
+        B(row2, "배경 지우기", self.cutout_dialog, "AI가 사람·물건만 남기고 배경을 지워요 (누끼)")
         self._sep(row2)
         B(row2, "↶ 되돌리기", self.do_undo, "Ctrl+Z")
         B(row2, "↷ 다시", self.do_redo, "Ctrl+Y")
@@ -1359,11 +1360,129 @@ class App:
         FlatButton(f, text="넣기", command=ok, bg=C["acc"], hover=C["acc_h"], fg="white", font=(FONT, 10, "bold"),
                    padx=20).pack(anchor="e", pady=(12, 0))
 
+    # ------------------------------------------------------------------ 배경 지우기 (누끼)
+    def cutout_dialog(self):
+        im = self.cur_image()
+        if im is None:
+            return
+        if getattr(self, "_cut_busy", False):
+            self.flash("배경을 지우는 중이에요. 잠시만 기다려 주세요")
+            return
+        try:
+            import cutengine  # noqa: F401
+            import onnxruntime  # noqa: F401
+        except Exception:  # noqa: BLE001
+            messagebox.showinfo(APP, "이 버전에는 배경 지우기 부품이 들어 있지 않아요. 새 버전으로 업데이트해 주세요.",
+                                parent=self.root)
+            return
+        win, f = dialog(self.root, "배경 지우기")
+        label(f, "AI가 사람·물건을 찾아 배경을 지워요.", fg=C["text"], bold=True).pack(anchor="w")
+        label(f, "사진은 PC 밖으로 보내지 않아요. 잘못되면 Ctrl+Z로 되돌릴 수 있어요.", fg=C["mute"], size=8).pack(anchor="w", pady=(2, 10))
+        bg = tk.StringVar(value=self.settings.get("cut_bg", "transparent"))
+        col = {"c": self.settings.get("cut_color", "#ffffff")}
+        label(f, "배경").pack(anchor="w")
+        row = tk.Frame(f, bg=C["bg"])
+        row.pack(anchor="w", pady=(2, 8))
+        radio(row, "투명 (PNG로 저장)", bg, "transparent").pack(side="left")
+        radio(row, "흰색", bg, "white").pack(side="left", padx=(10, 0))
+        radio(row, "색", bg, "color").pack(side="left", padx=(10, 0))
+        sw = tk.Label(row, bg=col["c"], width=2, cursor="hand2", relief="solid", bd=1)
+        sw.pack(side="left", padx=(4, 0), ipady=1)
+
+        def pick(e=None):
+            c = colorchooser.askcolor(col["c"], parent=win)[1]
+            if c:
+                col["c"] = c
+                sw.config(bg=c)
+                bg.set("color")
+        sw.bind("<Button-1>", pick)
+        fit = tk.BooleanVar(value=self.settings.get("cut_fit", False))
+        check(f, "피사체에 맞춰 자르기 (여백 조금 남김)", fit).pack(anchor="w")
+
+        def ok():
+            win.destroy()
+            self.settings["cut_bg"], self.settings["cut_color"], self.settings["cut_fit"] = bg.get(), col["c"], fit.get()
+            save_settings(self.settings)
+            self.run_cutout(bg.get(), col["c"], "subject" if fit.get() else "none")
+        FlatButton(f, text="배경 지우기", command=ok, bg=C["acc"], hover=C["acc_h"], fg="white", font=(FONT, 10, "bold"),
+                   padx=20).pack(anchor="e", pady=(14, 0))
+        win.bind("<Return>", lambda e: ok())
+
+    def run_cutout(self, bg, color, fit):
+        import cutengine as K
+        if not K.model_ready():
+            if not messagebox.askyesno(APP, "배경 지우기를 처음 쓰려면 AI 부품(약 46MB)을 한 번 받아야 해요.\n"
+                                            "받은 뒤에는 인터넷 없이도 되고, 사진은 PC 밖으로 보내지 않아요.\n\n지금 받을까요?",
+                                       parent=self.root):
+                return
+            self._cut_busy = True
+
+            def prog(got, total):
+                self.q.put(("call", lambda: self.flash(f"배경 지우기 부품 받는 중…  {got / 1e6:.0f}MB")))
+
+            def dl():
+                try:
+                    K.download_model(prog)
+                except Exception as ex:  # noqa: BLE001
+                    self.q.put(("call", lambda ex=ex: (setattr(self, "_cut_busy", False),
+                                                       messagebox.showerror(APP, str(ex), parent=self.root))))
+                    return
+                self.q.put(("call", lambda: (setattr(self, "_cut_busy", False), self.run_cutout(bg, color, fit))))
+            threading.Thread(target=dl, daemon=True).start()
+            return
+        src = self.cur_image()
+        if src is None:
+            return
+        src = src.copy()
+        self._cut_busy = True
+        self.root.config(cursor="watch")
+        self.flash("배경 지우는 중… 사진 크기에 따라 몇 초 걸려요")
+
+        def work():
+            try:
+                from PIL import ImageChops
+                m = K.refine(K.mask(src))
+                rgba = src.convert("RGBA")
+                rgba.putalpha(ImageChops.multiply(rgba.getchannel("A"), m))
+                out = K.compose(rgba, bg=bg, color=color, fit=fit, margin=6)
+                if out.mode == "RGB" and src.mode != "RGB":
+                    out = out.convert("RGBA")
+                self.q.put(("call", lambda: self._cutout_done(out, None)))
+            except Exception as ex:  # noqa: BLE001
+                self.q.put(("call", lambda ex=ex: self._cutout_done(None, ex)))
+        threading.Thread(target=work, daemon=True).start()
+
+    def _cutout_done(self, out, err):
+        self._cut_busy = False
+        self.root.config(cursor="")
+        if err is not None:
+            messagebox.showerror(APP, f"배경을 지우지 못했어요: {err}", parent=self.root)
+            return
+        if out.mode == "RGBA" and not out.getchannel("A").getbbox():
+            self.flash("사람이나 물건을 찾지 못했어요. 피사체가 또렷한 사진으로 해 보세요")
+            return
+        self.apply(lambda im: out)
+        self.flash("배경을 지웠어요 · 저장하면 원본 옆에 PNG로 남길 수 있어요")
+        cc.ping(APP, VERSION, self.settings.get("telemetry", True), event="view_cutout")
+
+    @staticmethod
+    def has_alpha(im):
+        if im is None or im.mode not in ("RGBA", "LA", "P"):
+            return False
+        try:
+            return im.convert("RGBA").getchannel("A").getextrema()[0] < 255
+        except Exception:  # noqa: BLE001
+            return False
+
     # ------------------------------------------------------------------ 저장
     def save_over(self):
         if not self.pic or self.work is None:
             return True
         path = self.pic.path
+        if self.has_alpha(self.work) and V.SAVE_BY_EXT.get(V.ext_of(path)) in ("JPEG", "BMP"):
+            messagebox.showinfo(APP, "투명한 배경은 JPG에 담을 수 없어서 PNG로 새로 저장할게요. 원본은 그대로 남아요.",
+                                parent=self.root)
+            return self.save_as(force_ext=".png")
         if V.ext_of(path) not in V.SAVE_BY_EXT or self.pic.pages > 1 or self.pic.animated:
             messagebox.showinfo(APP, f"{V.ext_of(path)} 파일은 그대로 덮어쓸 수 없어요. 다른 이름으로 저장할게요.", parent=self.root)
             return self.save_as()
@@ -1373,13 +1492,18 @@ class App:
             return False
         return self._save(path)
 
-    def save_as(self):
+    def save_as(self, force_ext=None):
         if not self.pic:
             return False
         im = self.work if self.work is not None else self.pic.image
         base, e = os.path.splitext(self.pic.path)
         types = [(f"{n} (*{x})", "*" + x) for n, x, _ in V.SAVE_FMTS]
-        if e.lower() not in V.SAVE_BY_EXT:
+        if force_ext:
+            e = force_ext
+            types.sort(key=lambda x: x[1] != "*" + force_ext)
+        elif self.has_alpha(im) and V.SAVE_BY_EXT.get(e.lower()) in ("JPEG", "BMP"):
+            e = ".png"
+        elif e.lower() not in V.SAVE_BY_EXT:
             e = ".png" if im.mode == "RGBA" else ".jpg"
         p = filedialog.asksaveasfilename(parent=self.root, title="다른 이름으로 저장", initialdir=os.path.dirname(base),
                                          initialfile=os.path.basename(V.unique_path(base + cc.tr("_고침") + e)),
@@ -2428,6 +2552,12 @@ def main():
             im = V.draw_text(V.mosaic(im, (0, 0, 200, 200)), (10, 10), "칼렛뷰", size=40)
             V.save(im, os.path.join(d, "o.jpg"), None, 90)
             import rawpy  # noqa: F401  (RAW 부품이 들어갔는지)
+            import onnxruntime as _ort  # 배경 지우기(누끼) 부품이 들어갔는지
+            import cutengine as _K
+            assert "CPUExecutionProvider" in _ort.get_available_providers()
+            _t = Image.new("RGBA", (200, 100), (0, 0, 0, 0))
+            _t.paste((200, 30, 30, 255), (50, 20, 150, 80))
+            assert _K.compose(_t, bg="white", fit="subject", margin=6).size[0] > 100
             assert V.plan_pages(3, "n4", 2480, 3508, 300)
             if V.IS_WIN:
                 assert V.print_dialog_size_ok(), "PRINTDLGW 크기"
