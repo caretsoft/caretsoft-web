@@ -25,8 +25,8 @@ export const CATS_I18N = {
 };
 const catsOf = (lang) => (lang === "ko" ? CATS : CATS_I18N[lang]);
 const APPS_I18N = {
-  en: { capture: "Free screen capture", image: "Resize & convert photos in bulk", pdf: "Edit PDFs on your own PC", zip: "Zip, unzip, fix broken file names", care: "PC security check & cleanup", view: "Ad-free photo viewer & printing", record: "Screen recording with sound", sheet: "Merge & split Excel files", dup: "Find duplicate photos & big files" },
-  ja: { capture: "無料の画面キャプチャ", image: "写真のサイズ・形式を一括変換", pdf: "自分のPCでPDF編集", zip: "圧縮・解凍、文字化けも解決", care: "PCのセキュリティ点検・容量整理", view: "広告なしの写真ビューア・印刷", record: "音声つき画面録画", sheet: "Excel・CSVの結合と分割", dup: "重複写真・大きいファイル整理" },
+  en: { capture: "Free screen capture", image: "Resize & convert photos in bulk", pdf: "Edit PDFs on your own PC", zip: "Zip, unzip, fix broken file names", care: "PC security check & cleanup", view: "Photo viewer: HEIC, RAW, printing & printing", record: "Screen recording with sound", sheet: "Merge & split Excel files", dup: "Find duplicate photos & big files" },
+  ja: { capture: "無料の画面キャプチャ", image: "写真のサイズ・形式を一括変換", pdf: "自分のPCでPDF編集", zip: "圧縮・解凍、文字化けも解決", care: "PCのセキュリティ点検・容量整理", view: "HEIC・RAW対応の写真ビューア・印刷", record: "音声つき画面録画", sheet: "Excel・CSVの結合と分割", dup: "重複写真・大きいファイル整理" },
 };
 const T = {
   ko: { html: "ko", site: "caretsoft 칼렛소프트", blog: "블로그", blogName: "칼렛소프트 블로그", home: "홈", programs: "프로그램", dl: "무료 다운로드", all: "전체",
@@ -51,7 +51,7 @@ const T = {
     dlSmall: "Windows 10/11 · 個人・法人とも無料 · 登録不要", guide: (n) => `${n}の詳しい使い方 →`,
     preview: "<b>プレビュー</b> · まだ公開されていない記事です。このURLは共有しないでください。", date: (d) => { const [y, m, dd] = String(d).split("-"); return `${y}年${+m}月${+dd}日`; } },
 };
-const APPS = { capture: ["CaretCapture", "칼렛캡처 · 무료 화면 캡처"], image: ["CaretImage", "칼렛이미지 · 사진 크기·용량 한 번에"], pdf: ["CaretPDF", "칼렛PDF · 내 PC에서 PDF 편집"], zip: ["CaretZip", "칼렛압축 · 압축 풀기·압축하기, 한글 깨짐 해결"], care: ["CaretCare", "칼렛케어 · PC 보안 점검·용량 정리"], view: ["CaretView", "칼렛뷰 · 사진 위 광고 없는 뷰어·편집·인쇄"], record: ["CaretRecord", "칼렛녹화 · 화면 녹화·소리까지 MP4"], sheet: ["CaretSheet", "칼렛시트 · 엑셀 합치기·나누기"], dup: ["CaretDup", "칼렛정리 · 중복 사진·큰 파일 정리"] };
+const APPS = { capture: ["CaretCapture", "칼렛캡처 · 무료 화면 캡처"], image: ["CaretImage", "칼렛이미지 · 사진 크기·용량 한 번에"], pdf: ["CaretPDF", "칼렛PDF · 내 PC에서 PDF 편집"], zip: ["CaretZip", "칼렛압축 · 압축 풀기·압축하기, 한글 깨짐 해결"], care: ["CaretCare", "칼렛케어 · PC 보안 점검·용량 정리"], view: ["CaretView", "칼렛뷰 · 사진 뷰어·HEIC 열기·인쇄"], record: ["CaretRecord", "칼렛녹화 · 화면 녹화·소리까지 MP4"], sheet: ["CaretSheet", "칼렛시트 · 엑셀 합치기·나누기"], dup: ["CaretDup", "칼렛정리 · 중복 사진·큰 파일 정리"] };
 const DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
 const DISCLOSURE_TOSS = "이 포스팅은 토스쇼핑 쉐어링크 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
 const TOSS_LINK = /https:\/\/(toss\.im\/_m\/|toss\.shopping\/)/;
