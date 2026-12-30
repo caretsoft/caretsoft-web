@@ -7,6 +7,7 @@ CaretPDF 1  -  by caretsoft
   - 끌어서 순서 바꾸기, 회전, 삭제, 되돌리기(Ctrl+Z)
   - PDF로 저장(합치기) · 나누기(쪽마다/N쪽씩/범위) · 용량 줄이기 · 이미지로(JPG/PNG)
   - 도장 · 서명 이미지 넣기 (원하는 위치를 눌러서)
+  - PDF 보기(뷰어): 이어서 스크롤 · 확대 · 쪽 이동 · 글자 찾기 · 글자 복사 · 인쇄, PDF 기본 앱으로 쓰기(--view)
   - 암호 걸린 PDF 열기, 파일은 PC 밖으로 전송하지 않음
 """
 import json
@@ -27,7 +28,7 @@ from caretui import C, FONT, FlatButton
 
 APP = "CaretPDF"
 APP_KO = "칼렛PDF"
-VERSION = "1.1.2"
+VERSION = "1.2.0"
 ICON = "banners/caretpdf_icon.png"
 HELP_URL = "https://caretsoft.co.kr/pdf"
 QUOTE_URL = ("https://www.caretstore.co.kr/customizing/customizing-products/new/?first=M0001&code=M0004"
@@ -112,7 +113,7 @@ def label(master, text, fg=None, size=9, bold=False, **kw):
 # 메인 창
 # ---------------------------------------------------------------------------
 class App:
-    def __init__(self, files=None, demo=False):
+    def __init__(self, files=None, demo=False, view=None):
         self.root = r = tk.Tk()
         r.title(f"{APP}  ·  {ui.BRAND}")
         r.configure(bg=C["bg"])
@@ -146,16 +147,22 @@ class App:
         r.after(100, self.poll)
         if not demo:
             ui.enable_file_drop(r, self.add_paths)
-            ui.watch_inbox(r, APP, lambda p: (self.add_paths(p), ui.bring_to_front(r)))
+            ui.watch_inbox(r, APP, lambda p: (self.on_inbox(p), ui.bring_to_front(r)))
             self.remote.start()
             cc.ping(APP, VERSION, self.settings.get("telemetry", True))
-        if files:
+        self.viewer = None
+        if view:
+            r.after(50, lambda: self.open_viewer(view))
+        elif files:
             r.after(200, lambda: self.add_paths(files))
 
     def _style(self):
         st = ttk.Style(self.root)
         st.theme_use("clam")
         st.configure("CP.Vertical.TScrollbar", background=C["surf2"], troughcolor=C["panel"], borderwidth=0,
+                     arrowcolor=C["sub"], relief="flat", gripcount=0, lightcolor=C["surf2"], darkcolor=C["surf2"],
+                     bordercolor=C["panel"], arrowsize=self.P(12))
+        st.configure("CP.Horizontal.TScrollbar", background=C["surf2"], troughcolor=C["panel"], borderwidth=0,
                      arrowcolor=C["sub"], relief="flat", gripcount=0, lightcolor=C["surf2"], darkcolor=C["surf2"],
                      bordercolor=C["panel"], arrowsize=self.P(12))
 
@@ -227,6 +234,9 @@ class App:
         bar = tk.Frame(left, bg=C["bg"])
         bar.grid(row=0, column=0, sticky="ew", pady=(0, P(8)))
         FlatButton(bar, text="＋ 파일 추가", command=self.pick_files, bg=C["surf2"], font=(FONT, 10, "bold")).pack(side="left")
+        vb = FlatButton(bar, text="보기", command=self.view_pages, font=(FONT, 9))
+        vb.pack(side="left", padx=(P(6), 0))
+        ui.tooltip(vb, "PDF 뷰어로 크게 보기 · 글자 찾기 · 인쇄")
         self.tool_btns = []
         for text, cmd, tip in (("↺ 왼쪽으로", lambda: self.rotate(-90), "고른 쪽을 왼쪽으로 돌리기"),
                                ("↻ 오른쪽으로", lambda: self.rotate(90), "고른 쪽을 오른쪽으로 돌리기"),
@@ -256,7 +266,7 @@ class App:
         self.cv.bind("<Double-Button-1>", self.on_double)
         self.cv.bind("<Enter>", lambda e: self._wheel(True))
         self.cv.bind("<Leave>", lambda e: self._wheel(False))
-        hint = tk.Label(left, text="쪽을 눌러 고르고(Ctrl·Shift로 여러 개), 끌어서 순서를 바꿔요. 두 번 누르면 크게 보기",
+        hint = tk.Label(left, text="쪽을 눌러 고르고(Ctrl·Shift로 여러 개), 끌어서 순서를 바꿔요. 두 번 누르면 보기",
                         bg=C["bg"], fg=C["mute"], font=(FONT, 8), anchor="w")
         hint.grid(row=2, column=0, sticky="ew", pady=(P(6), 0))
 
@@ -568,7 +578,7 @@ class App:
         i = self.index_at(self.cv.canvasx(e.x), self.cv.canvasy(e.y))
         if i is not None:
             self.sel = {self.pages[i].uid}
-            self.open_stamp(view_only=True)
+            ViewerWindow(self, self.pages, i)
 
     # --- 쪽 편집 ---
     def snapshot(self):
@@ -643,25 +653,10 @@ class App:
             return
         added, errors, design = [], [], False
         for f in files:
-            pw = None
-            while True:
-                try:
-                    ps = E.load(self.lib, f, pw)
-                    added += ps
-                    design = design or E.kind_of(f) in ("ai", "psd")
-                    break
-                except E.NeedPassword:
-                    pw = simpledialog.askstring(APP, f"'{os.path.basename(f)}'에 암호가 걸려 있어요.\n암호를 입력하세요.",
-                                                show="•", parent=self.root)
-                    if not pw:
-                        errors.append(f"{os.path.basename(f)}: 암호를 입력하지 않았어요")
-                        break
-                except E.LoadError as ex:
-                    errors.append(f"{os.path.basename(f)}: {ex}")
-                    break
-                except Exception as ex:
-                    errors.append(f"{os.path.basename(f)}: 열 수 없어요 ({str(ex)[:40]})")
-                    break
+            ps = self.load_file(f, errors=errors)
+            if ps:
+                added += ps
+                design = design or E.kind_of(f) in ("ai", "psd")
         if added:
             self.snapshot()
             self.pages += added
@@ -671,6 +666,80 @@ class App:
             messagebox.showwarning(APP, cc.tr("열지 못한 파일이 있어요.\n\n") + "\n".join(cc.tr(e) for e in errors[:8]), parent=self.root)
         if design:
             self.show_design_hint()
+
+    def load_file(self, f, errors=None, parent=None):
+        """파일 하나를 쪽 목록으로 (암호는 물어본다). 실패하면 None, errors가 없으면 바로 알린다."""
+        pw, err = None, None
+        while True:
+            try:
+                return E.load(self.lib, f, pw)
+            except E.NeedPassword:
+                pw = simpledialog.askstring(APP, f"'{os.path.basename(f)}'에 암호가 걸려 있어요.\n암호를 입력하세요.",
+                                            show="•", parent=parent or self.root)
+                if not pw:
+                    err = f"{os.path.basename(f)}: 암호를 입력하지 않았어요"
+                    break
+            except E.LoadError as ex:
+                err = f"{os.path.basename(f)}: {ex}"
+                break
+            except Exception as ex:  # noqa: BLE001
+                err = f"{os.path.basename(f)}: 열 수 없어요 ({str(ex)[:40]})"
+                break
+        if errors is not None:
+            errors.append(err)
+        else:
+            messagebox.showwarning(APP, cc.tr(err), parent=parent or self.root)
+        return None
+
+    # --- 보기 (PDF 뷰어) ---
+    def open_viewer(self, path):
+        """PDF를 더블클릭해 열었을 때: 편집 화면 위에 보기 화면을 덮어 연다."""
+        pages = self.load_file(path)
+        if not pages:
+            if not self.pages:
+                self.root.after(10, self.close)
+            return
+        if self.viewer is not None:
+            self.viewer.load(path)
+            return
+        self.viewer = Viewer(self.root, self, pages, 0, standalone=True, on_close=self._viewer_closed)
+        self.viewer.place(x=0, y=0, relwidth=1, relheight=1)
+        self.viewer.bind_keys(self.root)
+        cc.ping(APP, VERSION, self.settings.get("telemetry", True), event="pdf_view")
+
+    def _viewer_closed(self):
+        v, self.viewer = self.viewer, None
+        if v is not None:
+            v.destroy()
+        self.root.title(f"{APP}  ·  {ui.BRAND}")
+        for seq in ("<Prior>", "<Next>", "<Home>", "<End>", "<Control-f>", "<F3>", "<Control-p>", "<Control-plus>",
+                    "<Control-equal>", "<Control-minus>", "<Control-0>", "<Down>", "<Up>"):
+            self.root.unbind(seq)
+        self.root.bind("<Control-o>", lambda e: None if isinstance(e.widget, tk.Entry) else self.pick_files())
+
+    def show_editor(self, pages):
+        if self.viewer is not None:
+            self._viewer_closed()
+        self.snapshot()
+        self.pages += pages
+        self.sel = set()
+        self.layout()
+
+    def view_pages(self):
+        if not self.pages:
+            self.flash("먼저 PDF를 넣어 주세요.")
+            return
+        sel = [i for i, p in enumerate(self.pages) if p.uid in self.sel]
+        ViewerWindow(self, self.pages, sel[0] if sel else 0)
+
+    def on_inbox(self, paths):
+        if paths and paths[0] == "--view":
+            if len(paths) > 1:
+                self.open_viewer(paths[1])
+            return
+        if self.viewer is not None:
+            self._viewer_closed()
+        self.add_paths(paths)
 
     def show_design_hint(self):
         """AI·PSD 도안을 넣었을 때: 칼렛스토어 맞춤 제작 안내 (한 번만)"""
@@ -897,6 +966,8 @@ class App:
                     self.summary.config(text=val, fg=C["danger"])
                 elif kind == "remote":
                     self.render_topbar()
+                elif kind == "call":
+                    val()
         except queue.Empty:
             pass
         if dirty and not self.drag:
@@ -913,6 +984,505 @@ class App:
 
     def run(self):
         self.root.mainloop()
+
+
+class Viewer(tk.Frame):
+    """PDF 보기: 이어서 스크롤 · 확대 · 쪽 이동 · 글자 찾기 · 글자 복사 · 인쇄.
+    standalone=True면 PDF를 더블클릭해 열었을 때의 첫 화면(편집으로 넘어가기·다른 파일 열기·배너)."""
+    GAP = 14
+
+    def __init__(self, master, app, pages, start=0, standalone=False, on_close=None):
+        super().__init__(master, bg=C["bg"])
+        self.app, self.P, self.standalone, self.on_close = app, app.P, standalone, on_close
+        self.pages = list(pages)
+        self.zoom = None          # 쪽 1pt당 화면 픽셀 (None이면 폭 맞춤)
+        self.fit = app.settings.get("view_fit", "width")
+        self.boxes = []           # 쪽마다 (x, y, w, h)
+        self.cache, self.photo = {}, {}
+        self.want = None
+        self.rq = queue.Queue()
+        self.hits = {}            # 쪽 번호 → 찾은 결과
+        self.hit_list, self.hit_pos, self.query = [], -1, ""
+        self.alive = True
+        threading.Thread(target=self._worker, daemon=True).start()
+        self.build()
+        self.after(60, lambda: (self.layout(), self.goto(start)))
+
+    # --- 화면 ---
+    def build(self):
+        P = self.P
+        bar = tk.Frame(self, bg=C["bg"])
+        bar.pack(fill="x", padx=P(14), pady=(P(10), P(8)))
+        if self.standalone:
+            self._mark = ImageTk.PhotoImage(ui.app_mark(ICON, P(26)))
+            tk.Label(bar, image=self._mark, bg=C["bg"]).pack(side="left", padx=(0, P(8)))
+        self.title_lbl = tk.Label(bar, text="", bg=C["bg"], fg=C["text"], font=(FONT, 10, "bold"))
+        self.title_lbl.pack(side="left")
+
+        def B(parent, text, cmd, tip=None, **kw):
+            b = FlatButton(parent, text=text, command=cmd, font=(FONT, 9), **kw)
+            b.pack(side="left", padx=(P(5), 0))
+            if tip:
+                ui.tooltip(b, tip)
+            return b
+        right = tk.Frame(bar, bg=C["bg"])
+        right.pack(side="right")
+        if self.standalone:
+            B(right, "열기", self.open_other, "다른 PDF 열기 (Ctrl+O)")
+            B(right, "편집 (합치기·나누기)", self.to_editor, "이 PDF를 쪽 편집 화면으로 (합치기·나누기·줄이기·도장)",
+              bg=C["acc"], hover=C["acc_h"], fg="white")
+        else:
+            B(right, "닫기", self.close, "보기 닫기 (Esc)")
+        B(right, "인쇄", self.print_dialog, "인쇄 (Ctrl+P)")
+        B(right, "글자 복사", self.copy_text, "지금 보는 쪽의 글자를 모두 복사")
+
+        tools = tk.Frame(self, bg=C["bg"])
+        tools.pack(fill="x", padx=P(14), pady=(0, P(8)))
+        B(tools, "◀", lambda: self.step(-1), "이전 쪽 (PgUp)")
+        self.page_var = tk.StringVar()
+        en = tk.Entry(tools, textvariable=self.page_var, width=5, justify="center", bg=C["surf"], fg=C["text"],
+                      insertbackground=C["text"], relief="flat", font=(FONT, 10))
+        en.pack(side="left", padx=(P(6), 0), ipady=P(3))
+        en.bind("<Return>", lambda e: self.goto_entry())
+        self._page_en = en
+        self.total_lbl = tk.Label(tools, text="", bg=C["bg"], fg=C["sub"], font=(FONT, 9))
+        self.total_lbl.pack(side="left", padx=(P(4), 0))
+        B(tools, "▶", lambda: self.step(1), "다음 쪽 (PgDn)")
+        tk.Frame(tools, bg=C["line"], width=1, height=P(20)).pack(side="left", padx=P(10))
+        B(tools, "－", lambda: self.zoom_by(1 / 1.2), "작게 (Ctrl+휠)")
+        self.zoom_lbl = tk.Label(tools, text="", bg=C["bg"], fg=C["sub"], font=(FONT, 9), width=6)
+        self.zoom_lbl.pack(side="left")
+        B(tools, "＋", lambda: self.zoom_by(1.2), "크게 (Ctrl+휠)")
+        B(tools, "폭 맞춤", lambda: self.set_fit("width"))
+        B(tools, "쪽 맞춤", lambda: self.set_fit("page"))
+        # 찾기
+        find = tk.Frame(tools, bg=C["bg"])
+        find.pack(side="right")
+        self.find_var = tk.StringVar()
+        self.find_en = tk.Entry(find, textvariable=self.find_var, width=18, bg=C["surf"], fg=C["text"],
+                                insertbackground=C["text"], relief="flat", font=(FONT, 10))
+        self.find_en.pack(side="left", ipady=P(3))
+        ui.tooltip(self.find_en, "글자 찾기 (Ctrl+F) · Enter 다음, Shift+Enter 이전")
+        self.find_en.bind("<Return>", lambda e: self.find_next(1))
+        self.find_en.bind("<Shift-Return>", lambda e: self.find_next(-1))
+        B(find, "▼", lambda: self.find_next(1), "다음 찾기 (Enter)")
+        B(find, "▲", lambda: self.find_next(-1), "이전 찾기 (Shift+Enter)")
+        self.find_lbl = tk.Label(find, text="", bg=C["bg"], fg=C["sub"], font=(FONT, 9))
+        self.find_lbl.pack(side="left", padx=(P(6), 0))
+
+        box = tk.Frame(self, bg=C["panel"], highlightthickness=1, highlightbackground=C["line"])
+        box.pack(fill="both", expand=True, padx=P(14))
+        box.grid_columnconfigure(0, weight=1)
+        box.grid_rowconfigure(0, weight=1)
+        self.cv = tk.Canvas(box, bg="#2a2d33", highlightthickness=0)
+        self.cv.grid(row=0, column=0, sticky="nsew")
+        sy = ttk.Scrollbar(box, orient="vertical", command=self._yview, style="CP.Vertical.TScrollbar")
+        sy.grid(row=0, column=1, sticky="ns")
+        sx = ttk.Scrollbar(box, orient="horizontal", command=self._xview, style="CP.Horizontal.TScrollbar")
+        sx.grid(row=1, column=0, sticky="ew")
+        self.sx = sx
+        self.cv.configure(yscrollcommand=sy.set, xscrollcommand=sx.set)
+        self.cv.bind("<Configure>", lambda e: self.layout(keep=True))
+        for w in (self.cv,):
+            w.bind("<MouseWheel>", self.on_wheel)
+            w.bind("<Button-4>", lambda e: self.on_wheel(e, -120))
+            w.bind("<Button-5>", lambda e: self.on_wheel(e, 120))
+        self.msg = tk.Label(self, text="", bg=C["bg"], fg=C["mute"], font=(FONT, 8), anchor="w")
+        self.msg.pack(fill="x", padx=P(14), pady=(P(4), P(4)))
+        if self.standalone:
+            foot = tk.Frame(self, bg=C["bg"])
+            foot.pack(fill="x", pady=(0, P(10)))
+            ui.BannerRow(foot, self.app.remote, height=P(52), gap=P(10)).pack(anchor="center")
+        self.update_title()
+
+    def bind_keys(self, w):
+        for seq, fn in (("<Prior>", lambda e: self.step(-1)), ("<Next>", lambda e: self.step(1)),
+                        ("<Home>", lambda e: self.goto(0)), ("<End>", lambda e: self.goto(len(self.pages) - 1)),
+                        ("<Control-f>", lambda e: (self.find_en.focus_set(), self.find_en.select_range(0, "end"))),
+                        ("<F3>", lambda e: self.find_next(1)), ("<Control-p>", lambda e: self.print_dialog()),
+                        ("<Control-plus>", lambda e: self.zoom_by(1.2)), ("<Control-equal>", lambda e: self.zoom_by(1.2)),
+                        ("<Control-minus>", lambda e: self.zoom_by(1 / 1.2)), ("<Control-0>", lambda e: self.set_fit("width")),
+                        ("<Down>", lambda e: self.scroll_px(60)), ("<Up>", lambda e: self.scroll_px(-60))):
+            w.bind(seq, lambda e, f=fn: None if isinstance(e.widget, tk.Entry) and e.keysym in ("Home", "End", "Up", "Down") else f(e))
+        if self.standalone:
+            w.bind("<Control-o>", lambda e: self.open_other())
+        else:
+            w.bind("<Escape>", lambda e: self.close())
+
+    def update_title(self):
+        srcs = []
+        for p in self.pages:
+            n = os.path.basename(p.src.path)
+            if n not in srcs:
+                srcs.append(n)
+        name = srcs[0] if len(srcs) == 1 else cc.tr(f"{srcs[0]} 외 {len(srcs) - 1}개") if srcs else ""
+        self.title_lbl.config(text=name)
+        self.total_lbl.config(text=f"/ {len(self.pages)}")
+        top = self.winfo_toplevel()
+        try:
+            top.title(f"{name}  ·  {APP}")
+        except Exception:
+            pass
+
+    # --- 배치 ---
+    def view_w(self):
+        return max(100, self.cv.winfo_width() - self.P(24))
+
+    def view_h(self):
+        return max(100, self.cv.winfo_height() - self.P(24))
+
+    def eff_zoom(self):
+        if self.zoom:
+            return self.zoom
+        if not self.pages:
+            return 1.0
+        w = max(E.page_size(p)[0] for p in self.pages[:50])
+        if self.fit == "page":
+            cur = self.pages[min(self.cur_index(), len(self.pages) - 1)] if self.boxes else self.pages[0]
+            pw, ph = E.page_size(cur)
+            return max(0.1, min(self.view_w() / pw, self.view_h() / ph))
+        return max(0.1, min(self.view_w() / w, 4.0))
+
+    def layout(self, keep=False):
+        if not self.alive:
+            return
+        frac = None
+        if keep and self.boxes:
+            i = self.cur_index()
+            x, y, w, h = self.boxes[i]
+            frac = (i, (self.cv.canvasy(0) - y) / max(1, h))
+        z = self.eff_zoom()
+        self.z = z
+        self.boxes = []
+        y, maxw = self.P(12), 0
+        for p in self.pages:
+            pw, ph = E.page_size(p)
+            w, h = max(1, int(pw * z)), max(1, int(ph * z))
+            self.boxes.append([0, y, w, h])
+            maxw = max(maxw, w)
+            y += h + self.P(self.GAP)
+        cw = max(self.cv.winfo_width(), maxw + self.P(24))
+        for b in self.boxes:
+            b[0] = (cw - b[2]) // 2
+        self.cv.configure(scrollregion=(0, 0, cw, y))
+        if maxw + self.P(24) > self.cv.winfo_width():
+            self.sx.grid()
+        else:
+            self.sx.grid_remove()
+        self.zoom_lbl.config(text=f"{round(z * 100 / (96 / 72))}%")
+        self.cv.delete("all")
+        self.photo.clear()
+        for i, (x, yy, w, h) in enumerate(self.boxes):
+            self.cv.create_rectangle(x, yy, x + w, yy + h, fill="white", outline="", tags=("pg", f"p{i}"))
+        if frac:
+            i, f = frac
+            self.cv.yview_moveto((self.boxes[i][1] + f * self.boxes[i][3]) / max(1, y))
+        self.refresh()
+
+    def visible(self):
+        top, bot = self.cv.canvasy(0), self.cv.canvasy(self.cv.winfo_height())
+        return [i for i, (x, y, w, h) in enumerate(self.boxes) if y + h >= top - 200 and y <= bot + 200]
+
+    def cur_index(self):
+        if not self.boxes:
+            return 0
+        mid = self.cv.canvasy(self.cv.winfo_height() * 0.35)
+        for i, (x, y, w, h) in enumerate(self.boxes):
+            if mid <= y + h + self.P(self.GAP):
+                return i
+        return len(self.boxes) - 1
+
+    def refresh(self):
+        if not self.alive or not self.boxes:
+            return
+        vis = self.visible()
+        zq = round(self.z, 3)
+        for i in vis:
+            key = (self.pages[i].uid, self.pages[i].rot, zq)
+            if key in self.cache:
+                self.draw_page(i, key)
+            else:
+                self.cache[key] = None
+                self.rq.put((key, i, self.pages[i], self.boxes[i][2]))
+        # 멀리 벗어난 쪽 그림은 버린다
+        keep = {(self.pages[i].uid, self.pages[i].rot, zq) for i in vis}
+        if len(self.cache) > 24:
+            for k in [k for k in self.cache if k not in keep][: len(self.cache) - 24]:
+                self.cache.pop(k, None)
+        i = self.cur_index()
+        if self.focus_get() is not getattr(self, "_page_en", None):
+            self.page_var.set(str(i + 1))
+
+    def _worker(self):
+        while self.alive:
+            key, i, pg, w = self.rq.get()
+            if key is None:
+                return
+            if self.cache.get(key, 0) is not None or not self.alive:
+                continue
+            try:
+                im = E.render(pg, dpi=72 * key[2])
+                if abs(im.width - w) > 2:
+                    im = im.resize((w, max(1, round(im.height * w / im.width))), Image.LANCZOS)
+            except Exception:  # noqa: BLE001
+                im = Image.new("RGB", (w, max(1, int(w * 1.414))), "#f1f1f1")
+            self.app.q.put(("call", lambda key=key, i=i, im=im: self._got(key, i, im)))
+
+    def _got(self, key, i, im):
+        if not self.alive:
+            return
+        self.cache[key] = im
+        zq = round(self.z, 3)
+        if i < len(self.pages) and key == (self.pages[i].uid, self.pages[i].rot, zq):
+            self.draw_page(i, key)
+
+    def draw_page(self, i, key):
+        im = self.cache.get(key)
+        if im is None:
+            return
+        x, y, w, h = self.boxes[i]
+        self.cv.delete(f"img{i}")
+        self.photo[i] = ImageTk.PhotoImage(im)
+        self.cv.create_image(x, y, image=self.photo[i], anchor="nw", tags=(f"img{i}",))
+        self.draw_hits(i)
+
+    def draw_hits(self, i):
+        self.cv.delete(f"hl{i}")
+        if i not in self.hits:
+            return
+        x, y, w, h = self.boxes[i]
+        cur = self.hit_list[self.hit_pos] if 0 <= self.hit_pos < len(self.hit_list) else None
+        for n, rects in enumerate(self.hits[i]):
+            on = cur == (i, n)
+            for (a, b, c, d) in rects:
+                self.cv.create_rectangle(x + a * w - 1, y + b * h - 1, x + c * w + 1, y + d * h + 1,
+                                         outline="#ff6a00" if on else "#e0b400", width=3 if on else 2,
+                                         tags=(f"hl{i}",))
+
+    # --- 이동 · 확대 ---
+    def _yview(self, *a):
+        self.cv.yview(*a)
+        self.refresh()
+
+    def _xview(self, *a):
+        self.cv.xview(*a)
+
+    def scroll_px(self, n):
+        total = max(1, self.cv.bbox("all")[3] if self.cv.bbox("all") else 1)
+        self.cv.yview_moveto(max(0, (self.cv.canvasy(0) + n) / total))
+        self.refresh()
+
+    def on_wheel(self, e, delta=None):
+        d = delta if delta is not None else -e.delta
+        if e.state & 0x4:  # Ctrl+휠: 확대
+            self.zoom_by(1.1 if d < 0 else 1 / 1.1)
+            return "break"
+        self.scroll_px(int(d / 120 * self.P(90)))
+        return "break"
+
+    def goto(self, i):
+        if not self.boxes:
+            return
+        i = max(0, min(i, len(self.boxes) - 1))
+        total = self.cv.bbox("all")[3] if self.cv.bbox("all") else 1
+        self.cv.yview_moveto(max(0, self.boxes[i][1] - self.P(8)) / max(1, total))
+        self.refresh()
+        self.page_var.set(str(i + 1))
+
+    def goto_entry(self):
+        try:
+            self.goto(int(self.page_var.get()) - 1)
+        except ValueError:
+            self.page_var.set(str(self.cur_index() + 1))
+        self.cv.focus_set()
+
+    def step(self, d):
+        self.goto(self.cur_index() + d)
+
+    def zoom_by(self, f):
+        z = self.zoom or self.eff_zoom()
+        self.zoom = max(0.15, min(z * f, 8.0))
+        self.layout(keep=True)
+
+    def set_fit(self, mode):
+        self.zoom, self.fit = None, mode
+        self.app.settings["view_fit"] = mode
+        i = self.cur_index()
+        self.layout()
+        self.goto(i)
+
+    # --- 글자 ---
+    def find_next(self, d):
+        q = self.find_var.get().strip()
+        if not q:
+            return
+        if q != self.query:
+            self.query = q
+            self.hits, self.hit_list = {}, []
+            for i, p in enumerate(self.pages):
+                try:
+                    hs = E.search_page(p, q)
+                except Exception:  # noqa: BLE001
+                    hs = []
+                if hs:
+                    self.hits[i] = hs
+                    self.hit_list += [(i, n) for n in range(len(hs))]
+            cur = self.cur_index()
+            self.hit_pos = next((k for k, (i, n) in enumerate(self.hit_list) if i >= cur), 0) - (1 if d > 0 else 0)
+            for i in range(len(self.pages)):
+                self.cv.delete(f"hl{i}")
+            if not self.hit_list:
+                scanned = not any(E.has_text_layer(p) for p in self.pages) or not any(E.page_text(p).strip() for p in self.pages[:3])
+                self.find_lbl.config(text="글자 정보가 없는 문서예요 (스캔본)" if scanned else "찾지 못했어요", fg=C["warn"])
+                return
+        if not self.hit_list:
+            return
+        self.hit_pos = (self.hit_pos + d) % len(self.hit_list)
+        i, n = self.hit_list[self.hit_pos]
+        self.find_lbl.config(text=f"{self.hit_pos + 1} / {len(self.hit_list)}", fg=C["sub"])
+        x, y, w, h = self.boxes[i]
+        a, b, c, dd = self.hits[i][n][0]
+        total = self.cv.bbox("all")[3] if self.cv.bbox("all") else 1
+        self.cv.yview_moveto(max(0, y + b * h - self.cv.winfo_height() * 0.35) / max(1, total))
+        self.refresh()
+        for k in self.hits:
+            if k in self.visible():
+                self.draw_hits(k)
+
+    def copy_text(self):
+        i = self.cur_index()
+        if not self.pages:
+            return
+        try:
+            txt = E.page_text(self.pages[i]).strip()
+        except Exception:  # noqa: BLE001
+            txt = ""
+        if not txt:
+            self.note("이 쪽에는 글자 정보가 없어요 (스캔한 문서이거나 그림이에요)")
+            return
+        self.clipboard_clear()
+        self.clipboard_append(txt)
+        self.note(cc.tr(f"{i + 1}쪽 글자를 복사했어요 ({len(txt)}자)"))
+
+    def note(self, text):
+        self.msg.config(text=text, fg=C["warn"])
+        self.after(4000, lambda: self.alive and self.msg.config(text="", fg=C["mute"]))
+
+    # --- 인쇄 ---
+    def print_dialog(self):
+        if not self.pages:
+            return
+        top = self.winfo_toplevel()
+        win = tk.Toplevel(top)
+        win.title(cc.tr("인쇄"))
+        win.configure(bg=C["bg"])
+        win.transient(top)
+        win.resizable(False, False)
+        f = tk.Frame(win, bg=C["bg"], padx=self.P(18), pady=self.P(14))
+        f.pack()
+        label(f, "인쇄할 쪽", fg=C["text"], bold=True).pack(anchor="w")
+        mode = tk.StringVar(value="all")
+        rng = tk.StringVar(value=f"1-{len(self.pages)}")
+        cur = self.cur_index()
+        for text, v in ((cc.tr(f"전체 ({len(self.pages)}쪽)"), "all"), (cc.tr(f"지금 보는 쪽 ({cur + 1}쪽)"), "cur"), ("쪽 지정", "range")):
+            tk.Radiobutton(f, text=text, variable=mode, value=v, bg=C["bg"], fg=C["text"], selectcolor=C["surf"],
+                           activebackground=C["bg"], activeforeground=C["text"], font=(FONT, 9)).pack(anchor="w")
+        row = tk.Frame(f, bg=C["bg"])
+        row.pack(anchor="w", padx=(self.P(22), 0))
+        e = entry(row, rng, 18)
+        e.pack(side="left")
+        e.bind("<FocusIn>", lambda ev: mode.set("range"))
+        label(row, "  예: 1-3, 5", fg=C["mute"], size=8).pack(side="left")
+        label(f, "다음 창에서 프린터와 매수를 고르세요.", fg=C["mute"], size=8).pack(anchor="w", pady=(self.P(8), 0))
+
+        def go():
+            if mode.get() == "all":
+                pages = self.pages
+            elif mode.get() == "cur":
+                pages = [self.pages[cur]]
+            else:
+                try:
+                    idx = sorted({i for grp in E.parse_ranges(rng.get(), len(self.pages)) for i in grp})
+                except Exception as ex:  # noqa: BLE001
+                    messagebox.showwarning(APP, str(ex), parent=win)
+                    return
+                pages = [self.pages[i] for i in idx]
+            win.destroy()
+            self.do_print(pages)
+        FlatButton(f, text="인쇄…", command=go, bg=C["acc"], hover=C["acc_h"], fg="white",
+                   font=(FONT, 10, "bold"), padx=18).pack(anchor="e", pady=(self.P(12), 0))
+        win.bind("<Return>", lambda ev: go())
+        win.bind("<Escape>", lambda ev: win.destroy())
+
+    def do_print(self, pages):
+        if sys.platform != "win32":
+            messagebox.showinfo(APP, "인쇄는 Windows에서만 돼요.", parent=self.winfo_toplevel())
+            return
+        hwnd = 0
+        try:
+            hwnd = int(self.winfo_toplevel().wm_frame(), 16)
+        except Exception:  # noqa: BLE001
+            pass
+        title = os.path.basename(pages[0].src.path)
+
+        def work():
+            try:
+                ok = E.print_document(pages, hwnd, title,
+                                      progress=lambda a, b: self.app.q.put(("call", lambda: self.note(cc.tr(f"인쇄 보내는 중  {a} / {b}")))))
+                if ok:
+                    self.app.q.put(("call", lambda: self.note(cc.tr(f"{len(pages)}쪽을 프린터로 보냈어요"))))
+                    cc.ping(APP, VERSION, self.app.settings.get("telemetry", True), event="pdf_print")
+            except Exception as ex:  # noqa: BLE001
+                self.app.q.put(("call", lambda ex=ex: messagebox.showerror(APP, str(ex), parent=self.winfo_toplevel())))
+        threading.Thread(target=work, daemon=True).start()
+
+    # --- 열기 · 편집 · 닫기 ---
+    def open_other(self):
+        f = filedialog.askopenfilename(title="PDF 열기", filetypes=[("PDF", "*.pdf"), ("PDF · 사진 · AI · PSD", " ".join(f"*{e}" for e in sorted(E.ALL_EXT)))],
+                                       parent=self.winfo_toplevel())
+        if f:
+            self.load(f)
+
+    def load(self, path):
+        pages = self.app.load_file(path, parent=self.winfo_toplevel())
+        if not pages:
+            return
+        self.pages = pages
+        self.hits, self.hit_list, self.hit_pos, self.query = {}, [], -1, ""
+        self.find_lbl.config(text="")
+        self.zoom = None
+        self.cache.clear()
+        self.update_title()
+        self.layout()
+        self.goto(0)
+
+    def to_editor(self):
+        pages = [p.copy() for p in self.pages]
+        self.close()
+        self.app.show_editor(pages)
+
+    def close(self):
+        self.alive = False
+        self.rq.put((None, 0, None, 0))
+        if self.on_close:
+            self.on_close()
+
+
+class ViewerWindow(tk.Toplevel):
+    """편집 화면에서 쪽을 두 번 눌렀을 때 여는 보기 창"""
+    def __init__(self, app, pages, start=0):
+        super().__init__(app.root)
+        self.configure(bg=C["bg"])
+        try:
+            self.iconphoto(True, ImageTk.PhotoImage(ui.app_mark(ICON, 64)))
+        except Exception:
+            pass
+        self.v = Viewer(self, app, pages, start, standalone=False, on_close=self.destroy)
+        self.v.pack(fill="both", expand=True)
+        self.v.bind_keys(self)
+        self.protocol("WM_DELETE_WINDOW", self.v.close)
+        ui.fit_window(self, app.P(980), app.P(820), app.P(760), app.P(560))
+        self.focus_set()
 
 
 class StampWindow(tk.Toplevel):
@@ -1079,6 +1649,10 @@ def main():
             E.save_pdf(pages, dst)
             again = E.load(lib, dst)
             assert E.render(again[0], max_px=120).size[1] > 0
+            E.page_text(again[0])  # 보기: 글자 꺼내기 · 찾기 · 인쇄 부품
+            E.search_page(again[0], "caretsoft")
+            import viewengine as _V
+            assert _V.print_dialog_size_ok()
             lib.close()
             assert ui.app_mark(ICON, 32).size == (32, 32)
             r = tk.Tk(); r.withdraw(); r.update(); r.destroy()
@@ -1099,10 +1673,11 @@ def main():
     if need:
         ui.InstallerWindow(SPEC).run()
         return
+    view = os.path.abspath(args[0]) if "--view" in sys.argv and args else None
     if not ui.single_instance(APP):
-        ui.send_to_running(APP, [os.path.abspath(a) for a in args])
+        ui.send_to_running(APP, (["--view", view] if view else [os.path.abspath(a) for a in args]))
         return
-    App(files=args, demo="--demo" in sys.argv).run()
+    App(files=args, demo="--demo" in sys.argv, view=view).run()
 
 
 if __name__ == "__main__":

@@ -72,6 +72,12 @@ _INST_TR = {
     "압축 파일": ("Archive", "圧縮ファイル"),
     "무료 압축 프로그램 (한글 깨짐 자동 해결)": ("Free archive tool (fixes garbled file names)", "無料の圧縮ソフト（文字化けを自動で修正）"),
     "칼렛뷰로 보기": ("View with CaretView", "CaretView で表示"),
+    "칼렛PDF로 보기": ("View with CaretPDF", "CaretPDF で表示"),
+    "칼렛PDF로 편집 (합치기·나누기)": ("Edit with CaretPDF (merge, split)", "CaretPDF で編集（結合・分割）"),
+    "PDF 문서": ("PDF document", "PDF 文書"),
+    "무료 PDF 뷰어 (보기·글자 찾기·인쇄, 합치기·나누기·줄이기)": ("Free PDF viewer (view, search, print; merge, split, compress)", "無料PDFビューア（表示・検索・印刷、結合・分割・圧縮）"),
+    "PDF 오른쪽 클릭 메뉴에 '칼렛PDF로 보기·편집' 넣기": ("Add 'View · Edit with CaretPDF' to the PDF right-click menu", "PDFの右クリックメニューに「CaretPDFで表示・編集」を追加"),
+    "칼렛PDF를 기본 PDF 앱으로 설정하기": ("Set CaretPDF as the default PDF app", "CaretPDF を既定のPDFアプリにする"),
     "칼렛뷰로 고치기": ("Edit with CaretView", "CaretView で編集"),
     "칼렛뷰로 인쇄": ("Print with CaretView", "CaretView で印刷"),
     "칼렛뷰로 사진 보기": ("View photos with CaretView", "CaretView で写真を表示"),
@@ -141,14 +147,15 @@ def context_menu(app):
     # 등록만 하고 설치 끝에 '기본 앱' 설정 화면을 열어 사용자가 고르게 한다.
     # 단, 아무 프로그램도 연결되지 않은 확장자는 바로 이 프로그램으로 연다(NoHandler 검사).
     pid = f"{n}.{asc.get('progid_key', 'Archive')}"
+    oa = (asc["open_args"] + " ") if asc.get("open_args") else ""  # 더블클릭으로 열 때 붙일 인자 (CaretPDF: --view)
     cap = f"Software\\caretsoft\\{n}\\Capabilities"
     a = "Flags: uninsdeletekey"
     lines.append(f'Root: HKCU; Subkey: "Software\\Classes\\{pid}"; ValueType: string; ValueName: ""; ValueData: "{cm(asc.get("progid", "압축 파일"))} ({ko})"; {a}')
     lines.append(f'Root: HKCU; Subkey: "Software\\Classes\\{pid}\\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{exe},0"; {a}')
-    lines.append(f'Root: HKCU; Subkey: "Software\\Classes\\{pid}\\shell\\open\\command"; ValueType: string; ValueName: ""; ValueData: """{exe}"" ""%1"""; {a}')
+    lines.append(f'Root: HKCU; Subkey: "Software\\Classes\\{pid}\\shell\\open\\command"; ValueType: string; ValueName: ""; ValueData: """{exe}"" {oa}""%1"""; {a}')
     app_key = f"Software\\Classes\\Applications\\{n}.exe"
     lines.append(f'Root: HKCU; Subkey: "{app_key}"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "{ko}"; {a}')
-    lines.append(f'Root: HKCU; Subkey: "{app_key}\\shell\\open\\command"; ValueType: string; ValueName: ""; ValueData: """{exe}"" ""%1"""; {a}')
+    lines.append(f'Root: HKCU; Subkey: "{app_key}\\shell\\open\\command"; ValueType: string; ValueName: ""; ValueData: """{exe}"" {oa}""%1"""; {a}')
     lines.append(f'Root: HKCU; Subkey: "{cap}"; ValueType: string; ValueName: "ApplicationName"; ValueData: "{ko} ({n})"; {a}')
     lines.append(f'Root: HKCU; Subkey: "{cap}"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "{cm(asc.get("app_desc", "무료 압축 프로그램 (한글 깨짐 자동 해결)"))}"; {a}')
     lines.append(f'Root: HKCU; Subkey: "Software\\caretsoft\\{n}"; Flags: uninsdeletekeyifempty')

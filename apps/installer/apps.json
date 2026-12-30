@@ -35,6 +35,7 @@
     },
     {
       "name": "CaretPDF",
+      "name_ko": "칼렛PDF",
       "script": "caretpdf.py",
       "icon": "caretpdf.ico",
       "desc": "PDF 합치기·나누기·줄이기",
@@ -50,7 +51,31 @@
         "pillow_heif",
         "--exclude-module",
         "pikepdf"
-      ]
+      ],
+      "contextmenu": true,
+      "assoc": {
+        "exts": [
+          ".pdf"
+        ],
+        "progid_key": "Document",
+        "progid": "PDF 문서",
+        "open_args": "--view",
+        "app_desc": "무료 PDF 뷰어 (보기·글자 찾기·인쇄, 합치기·나누기·줄이기)",
+        "verbs": [
+          [
+            "view",
+            "칼렛PDF로 보기",
+            "--view"
+          ],
+          [
+            "edit",
+            "칼렛PDF로 편집 (합치기·나누기)",
+            ""
+          ]
+        ],
+        "ctx_desc": "PDF 오른쪽 클릭 메뉴에 '칼렛PDF로 보기·편집' 넣기",
+        "default_text": "칼렛PDF를 기본 PDF 앱으로 설정하기"
+      }
     },
     {
       "name": "CaretZip",

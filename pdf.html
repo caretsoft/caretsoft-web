@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PDF 합치기·나누기·용량 줄이기 무료 프로그램 CaretPDF(칼렛PDF) — 업로드 없이 내 PC에서 | 칼렛소프트</title>
-<meta name="description" content="PDF 합치기, PDF 나누기, PDF 용량 줄이기를 사이트에 올리지 않고 내 PC에서 하는 무료 프로그램 CaretPDF(칼렛PDF). 쪽 순서 바꾸기, 이미지↔PDF 변환, 도장·서명 넣기까지 그림으로 알려드려요. 회원가입 없음.">
+<title>PDF 합치기·나누기·용량 줄이기 무료 프로그램 CaretPDF(칼렛PDF) — PDF 뷰어·업로드 없이 내 PC에서 | 칼렛소프트</title>
+<meta name="description" content="PDF 합치기, PDF 나누기, PDF 용량 줄이기를 사이트에 올리지 않고 내 PC에서 하는 무료 프로그램 CaretPDF(칼렛PDF). 무료 PDF 뷰어(확대·글자 찾기·인쇄)로도 쓰고, 쪽 순서 바꾸기, 이미지↔PDF 변환, 도장·서명 넣기까지 그림으로 알려드려요.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="caretsoft 칼렛소프트">
 <meta property="og:title" content="계약서는 내 PC에서 — CaretPDF 사용법">
@@ -24,6 +24,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "CaretPDF", "alternateName": "칼렛PDF", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "publisher": {"@type": "Organization", "name": "caretsoft (㈜칼렛바이오)", "url": "https://caretsoft.co.kr"}}, {"@type": "FAQPage", "mainEntity": [
+{"@type":"Question","name":"칼렛PDF를 PDF 뷰어로도 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. 1.2.0부터 PDF를 보면서 확대·쪽 이동·글자 찾기·글자 복사·인쇄를 할 수 있어요. 설치할 때 기본 PDF 앱으로 정하면 PDF를 더블클릭할 때 바로 열리고, 나중에는 Windows 설정 → 기본 앱에서 바꿀 수 있어요."}},
 {"@type":"Question","name":"PDF 합치기 사이트와 뭐가 다른가요?","acceptedAnswer":{"@type":"Answer","text":"사이트는 파일을 서버에 올려야 하지만 CaretPDF는 합치기·나누기·용량 줄이기를 모두 내 PC 안에서 해요. 계약서·신분증 사본처럼 올리기 꺼려지는 문서도 안심하고 쓰세요. 회원가입도 필요 없어요."}},
 {"@type":"Question","name":"PDF 용량은 얼마나 줄어드나요?","acceptedAnswer":{"@type":"Answer","text":"스캔본이나 사진이 많은 PDF일수록 많이 줄어요. 3쪽짜리 스캔본이 4.9MB에서 418KB(보통 단계)로 줄었어요. 이미 작게 만든 PDF는 거의 그대로일 수 있고, 그럴 땐 \"더 줄이지 못했어요\"라고 알려 줘요."}},{"@type": "Question", "name": "회사에서 써도 정말 무료인가요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 개인, 회사, 공공기관 모두 무료이고 쪽수나 파일 수 제한도 없어요."}}, {"@type": "Question", "name": "계약서가 인터넷에 올라가나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 모든 처리는 내 PC 안에서만 해요. PDF 사이트처럼 파일을 서버에 올리지 않아요."}}, {"@type": "Question", "name": "원본 PDF가 바뀌나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 결과는 항상 새 파일로 저장되고, 원본과 같은 이름에는 저장할 수 없게 막혀 있어요."}}, {"@type": "Question", "name": "일러스트레이터(AI) 파일이 안 열려요.", "acceptedAnswer": {"@type": "Answer", "text": "일러스트레이터에서 저장할 때 'PDF 호환 파일 만들기'를 켜고 다시 저장한 뒤 넣어 주세요. 이 옵션이 꺼진 파일은 일러스트레이터 없이는 열 수 없어요."}}]}]}
 </script>
@@ -98,13 +99,14 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 <a href="#download">0. 다운로드</a>
 <a href="#install">1. 설치하기</a>
 <a href="#add">2. 파일 넣기</a>
-<a href="#arrange">3. 순서·회전·삭제</a>
-<a href="#save">4. 합치기 (PDF로 저장)</a>
-<a href="#split">5. 나누기</a>
-<a href="#compress">6. 용량 줄이기</a>
-<a href="#images">7. 이미지로 바꾸기</a>
-<a href="#stamp">8. 도장·서명 넣기</a>
-<a href="#faq">9. 자주 묻는 질문</a>
+<a href="#view">3. PDF 보기 (뷰어)</a>
+<a href="#arrange">4. 순서·회전·삭제</a>
+<a href="#save">5. 합치기 (PDF로 저장)</a>
+<a href="#split">6. 나누기</a>
+<a href="#compress">7. 용량 줄이기</a>
+<a href="#images">8. 이미지로 바꾸기</a>
+<a href="#stamp">9. 도장·서명 넣기</a>
+<a href="#faq">10. 자주 묻는 질문</a>
 </aside>
 
 <main>
@@ -152,7 +154,22 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 <tr><td><b>PSD (포토샵)</b></td><td>합쳐진 이미지로 한 쪽이 돼요. 포토샵에서 '호환성 최대화'(기본값)로 저장한 파일이어야 해요.</td></tr>
 </table>
 
-<h2 id="arrange"><span class="no">3</span>순서 바꾸기 · 돌리기 · 빼기</h2>
+<h2 id="view"><span class="no">3</span>PDF 보기 (뷰어) · 글자 찾기 · 인쇄</h2>
+<p class="sum">PDF를 더블클릭하면 바로 열리는 무료 PDF 뷰어로도 쓸 수 있어요.</p>
+<figure><img src="img/cp_view.webp" alt="칼렛PDF 뷰어 화면: 쪽 이동, 확대, 폭 맞춤, 글자 찾기 결과 표시, 편집·인쇄·글자 복사 버튼" loading="lazy"><figcaption>보기 화면. 찾은 글자는 노란 테두리로, 지금 결과는 주황색으로 보여요.</figcaption></figure>
+<table>
+<tr><th style="width:30%">하는 일</th><th>이렇게 해요</th></tr>
+<tr><td><b>PDF 열기</b></td><td>설치할 때 <b>'칼렛PDF를 기본 PDF 앱으로 설정하기'</b>를 고르면 PDF를 더블클릭할 때 바로 열려요. 오른쪽 클릭 <b>[칼렛PDF로 보기]</b>도 돼요. 편집 화면에서는 쪽을 두 번 누르거나 <b>[보기]</b>.</td></tr>
+<tr><td><b>넘기기 · 이동</b></td><td>마우스 휠로 이어서 내려 보고, <kbd>PgUp</kbd>·<kbd>PgDn</kbd>로 한 쪽씩, 쪽 번호를 넣고 <kbd>Enter</kbd>로 바로 가요.</td></tr>
+<tr><td><b>확대 · 축소</b></td><td><kbd>Ctrl</kbd>+휠 또는 <b>[＋]·[－]</b>. <b>[폭 맞춤]</b>은 화면 폭에, <b>[쪽 맞춤]</b>은 한 쪽이 다 보이게.</td></tr>
+<tr><td><b>글자 찾기</b></td><td><kbd>Ctrl</kbd>+<kbd>F</kbd>로 찾을 말을 넣고 <kbd>Enter</kbd>(다음)·<kbd>Shift</kbd>+<kbd>Enter</kbd>(이전). 몇 번째 결과인지 옆에 나와요.</td></tr>
+<tr><td><b>글자 복사</b></td><td><b>[글자 복사]</b>를 누르면 지금 보는 쪽의 글자를 모두 복사해요. 스캔한 PDF처럼 글자 정보가 없는 문서는 알려 줘요.</td></tr>
+<tr><td><b>인쇄</b></td><td><kbd>Ctrl</kbd>+<kbd>P</kbd> → 전체 · 지금 보는 쪽 · 쪽 지정(예: 1-3, 5)을 고르고 Windows 인쇄 창에서 프린터와 매수를 골라요.</td></tr>
+<tr><td><b>바로 편집</b></td><td><b>[편집 (합치기·나누기)]</b>을 누르면 이 PDF가 쪽 편집 화면으로 넘어가요.</td></tr>
+</table>
+<div class="tip"><b>파일은 그대로예요</b>보기만 해서는 PDF가 바뀌지 않고, 인터넷에 올리지도 않아요.</div>
+
+<h2 id="arrange"><span class="no">4</span>순서 바꾸기 · 돌리기 · 빼기</h2>
 <p class="sum">마우스로 끌어서 놓으면 끝이에요.</p>
 <ol class="steps">
 <li>쪽을 눌러 골라요. <kbd>Ctrl</kbd>을 누른 채 누르면 여러 개, <kbd>Shift</kbd>는 이어진 범위를 골라요.</li>
@@ -162,7 +179,7 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 <figure><img src="img/cp_list.webp" alt="쪽 목록 화면" loading="lazy"><figcaption>여러 파일을 넣으면 이어서 펼쳐져요. 쪽 아래에 어느 파일의 몇 쪽인지 적혀 있어요.</figcaption></figure>
 <div class="tip"><b>실수해도 괜찮아요</b><b>[되돌리기]</b>나 <kbd>Ctrl</kbd>+<kbd>Z</kbd>로 방금 한 일을 취소해요. 쪽을 두 번 누르면 크게 볼 수 있어요.</div>
 
-<h2 id="save"><span class="no">4</span>합치기 (PDF로 저장)</h2>
+<h2 id="save"><span class="no">5</span>합치기 (PDF로 저장)</h2>
 <p class="sum">지금 보이는 순서 그대로 한 파일이 돼요.</p>
 <ol class="steps">
 <li>오른쪽에서 <b>[PDF로 저장]</b>을 고르고 아래 초록 버튼을 눌러요.</li>
@@ -171,7 +188,7 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 <div class="tip"><b>사진은 A4에 맞춰요</b>사진을 넣으면 기본으로 A4 크기에 맞춰 들어가서 출력해도 깔끔해요. 사진이 많으면 '저장하면서 용량도 줄이기'를 함께 켜세요.</div>
 <div class="warn"><b>원본과 같은 이름에는 저장되지 않아요</b>원본을 실수로 덮어쓰지 않도록 막아 두었어요.</div>
 
-<h2 id="split"><span class="no">5</span>나누기</h2>
+<h2 id="split"><span class="no">6</span>나누기</h2>
 <p class="sum">한 파일을 여러 파일로. 결과는 원본 옆 '○○_나눔' 폴더에 저장돼요.</p>
 <table>
 <tr><th style="width:24%">방법</th><th>예시</th></tr>
@@ -181,7 +198,7 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 </table>
 <figure><img src="img/cp_split.webp" alt="범위로 나누기" loading="lazy"><figcaption>범위를 적으면 몇 개 파일로 나뉘는지 바로 알려줘요. 잘못 적으면 노란 글씨로 알려줘요.</figcaption></figure>
 
-<h2 id="compress"><span class="no">6</span>용량 줄이기</h2>
+<h2 id="compress"><span class="no">7</span>용량 줄이기</h2>
 <p class="sum">스캔본·사진이 많은 PDF를 메일·카톡으로 보낼 수 있게. 글자는 그대로 선명해요.</p>
 <table>
 <tr><th style="width:24%">단계</th><th>이럴 때</th></tr>
@@ -192,7 +209,7 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 <figure><img src="img/cp_compress.webp" alt="용량 줄이기 결과" loading="lazy"><figcaption>3쪽짜리 스캔본 4.9MB → 418KB (보통). 여러 PDF를 넣으면 파일마다 따로 줄일 수 있어요.</figcaption></figure>
 <div class="tip"><b>더 줄일 게 없으면 알려드려요</b>이미 작게 만들어진 PDF는 크기가 거의 그대로일 수 있어요. 이럴 땐 "더 줄이지 못했어요"라고 알려드려요.</div>
 
-<h2 id="images"><span class="no">7</span>이미지로 바꾸기</h2>
+<h2 id="images"><span class="no">8</span>이미지로 바꾸기</h2>
 <p class="sum">PDF를 블로그·카톡에 올릴 때는 사진 파일이 편해요.</p>
 <ol class="steps">
 <li>오른쪽에서 <b>[이미지로]</b>를 고르고 JPG · PNG를 골라요.</li>
@@ -200,7 +217,7 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 <li>쪽을 골라 두면 <b>고른 쪽만</b>, 아무것도 안 고르면 모든 쪽을 바꿔요. 결과는 '○○_이미지' 폴더에 저장돼요.</li>
 </ol>
 
-<h2 id="stamp"><span class="no">8</span>도장 · 서명 넣기</h2>
+<h2 id="stamp"><span class="no">9</span>도장 · 서명 넣기</h2>
 <p class="sum">출력하고, 도장 찍고, 다시 스캔하지 마세요.</p>
 <ol class="steps">
 <li>도장을 넣을 쪽을 고르고 위쪽 <b>[도장·서명]</b>을 눌러요.</li>
@@ -212,7 +229,8 @@ footer{border-top:1px solid var(--line);padding:36px 24px;text-align:center;font
 <div class="tip"><b>도장 이미지 만들기</b>흰 종이에 도장을 찍고 휴대폰으로 찍은 뒤, 배경 지우기 앱이나 사이트로 배경을 투명하게 만들어 PNG로 저장하면 돼요.</div>
 
 <div class="aff" data-slot="pdf"></div>
-<h2 id="faq"><span class="no">9</span>자주 묻는 질문</h2>
+<h2 id="faq"><span class="no">10</span>자주 묻는 질문</h2>
+<details><summary>칼렛PDF를 PDF 뷰어로도 쓸 수 있나요?</summary><p>네. 1.2.0부터 PDF를 보면서 확대·쪽 이동·글자 찾기·글자 복사·인쇄를 할 수 있어요. 설치할 때 기본 PDF 앱으로 정하면 PDF를 더블클릭할 때 바로 열리고, 나중에는 Windows 설정 → 기본 앱에서 바꿀 수 있어요.</p></details>
 <details><summary>PDF 합치기 사이트와 뭐가 다른가요?</summary><p>사이트는 파일을 서버에 올려야 하지만 CaretPDF는 합치기·나누기·용량 줄이기를 모두 내 PC 안에서 해요. 계약서·신분증 사본처럼 올리기 꺼려지는 문서도 안심하고 쓰세요. 회원가입도 필요 없어요.</p></details>
 <details><summary>PDF 용량은 얼마나 줄어드나요?</summary><p>스캔본이나 사진이 많은 PDF일수록 많이 줄어요. 3쪽짜리 스캔본이 4.9MB에서 418KB(보통 단계)로 줄었어요. 이미 작게 만든 PDF는 거의 그대로일 수 있고, 그럴 땐 &quot;더 줄이지 못했어요&quot;라고 알려 줘요.</p></details>
 <details><summary>회사에서 써도 정말 무료인가요?</summary><p>네. 개인, 회사, 공공기관 모두 무료이고 쪽수나 파일 수 제한도 없어요.</p></details>
