@@ -272,6 +272,96 @@ def render(page, max_px=None, dpi=None):
 
 
 # ---------------------------------------------------------------------------
+# 보기 (뷰어): 글자 찾기 · 글자 꺼내기 · 인쇄
+# ---------------------------------------------------------------------------
+def has_text_layer(page):
+    return page.src.doc is not None
+
+
+def page_text(page):
+    """쪽의 글자 (스캔본처럼 글자 정보가 없으면 빈 문자열)"""
+    s = page.src
+    if s.doc is None:
+        return ""
+    with RENDER_LOCK:
+        pg = s.doc[page.index]
+        tp = pg.get_textpage()
+        try:
+            return tp.get_text_range() or ""
+        finally:
+            tp.close()
+            pg.close()
+
+
+def search_page(page, query, match_case=False):
+    """쪽에서 query를 찾아, 보이는 그림(회전 반영) 기준 0~1 비율 사각형 목록을 돌려준다.
+    한 번 찾은 결과는 여러 줄에 걸칠 수 있어 [[(x0,y0,x1,y1), ...], ...] 꼴."""
+    s = page.src
+    if s.doc is None or not query:
+        return []
+    import ctypes
+    import pypdfium2.raw as R
+    hits = []
+    with RENDER_LOCK:
+        pg = s.doc[page.index]
+        tp = pg.get_textpage()
+        try:
+            w, h = pg.get_size()
+            rot = (page.rot // 90) % 4
+            W, H = (int(h * 4), int(w * 4)) if rot % 2 else (int(w * 4), int(h * 4))
+            dx, dy = ctypes.c_int(), ctypes.c_int()
+
+            def dev(x, y):
+                R.FPDF_PageToDevice(pg.raw, 0, 0, W, H, rot, x, y, ctypes.byref(dx), ctypes.byref(dy))
+                return dx.value / W, dy.value / H
+            sr = tp.search(query, match_case=match_case)
+            while len(hits) < 500:
+                r = sr.get_next()
+                if not r:
+                    break
+                rects = []
+                for k in range(tp.count_rects(r[0], r[1])):
+                    l, b, rr, tt = tp.get_rect(k)
+                    (ax, ay), (bx, by) = dev(l, tt), dev(rr, b)
+                    rects.append((min(ax, bx), min(ay, by), max(ax, bx), max(ay, by)))
+                if rects:
+                    hits.append(rects)
+            try:
+                sr.close()
+            except Exception:
+                pass
+        finally:
+            tp.close()
+            pg.close()
+    return hits
+
+
+class _LazyPages:
+    """인쇄할 때 쪽 그림을 하나씩 그려 넘긴다 (메모리 아끼기)."""
+    def __init__(self, pages, dpi):
+        self.pages, self.dpi = pages, dpi
+
+    def __len__(self):
+        return len(self.pages)
+
+    def __getitem__(self, i):
+        return render(self.pages[i], dpi=self.dpi)
+
+
+def print_document(pages, owner_hwnd=0, title="CaretPDF", progress=None):
+    """Windows 인쇄 창을 띄우고 쪽마다 한 장씩 인쇄한다. 취소하면 False."""
+    import viewengine as V
+    prn = V.choose_printer(owner_hwnd)
+    if not prn:
+        return False
+    dpi = max(100, min(int(prn.get("dpi") or 300), 240))
+    box = (0, 0, prn["w"], prn["h"])
+    layout = [[(i, box, False)] for i in range(len(pages))]
+    V.print_pages(prn, _LazyPages(pages, dpi), layout, title=title, auto_rotate=True, progress=progress)
+    return True
+
+
+# ---------------------------------------------------------------------------
 # 저장
 # ---------------------------------------------------------------------------
 def _image_pdf_bytes(path, fit_a4):

@@ -1589,11 +1589,12 @@ def check(pages):
             errs.append("관련 링크 부족: " + rel)
         # FAQ·본문 외에 중복 h1 없음 확인은 위에서 함
 
-    # 3) sitemap 에 모든 랜딩이 2026-12-27 로 들어 있는지
+    # 3) sitemap 에 모든 랜딩이 2026-12-27 이후 날짜로 들어 있는지
     sm = open(out_path("sitemap.xml"), encoding="utf-8").read()
     for pg in pages:
         loc = SITE + pg["url"]
-        if ('<loc>%s</loc><lastmod>%s</lastmod>' % (loc, TODAY)) not in sm:
+        m_lm = re.search(r'<loc>%s</loc><lastmod>(\d{4}-\d{2}-\d{2})</lastmod>' % re.escape(loc), sm)
+        if not m_lm or m_lm.group(1) < TODAY:  # 처음 낸 날 이후로 고친 날짜는 괜찮다
             errs.append("sitemap 누락/날짜: " + loc)
 
     # 4) 허브 페이지가 랜딩을 링크하는지

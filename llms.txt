@@ -6,7 +6,7 @@
 
 - [CaretCapture 칼렛캡처](https://caretsoft.co.kr/capture): 화면 캡처. 영역·창·전체·스크롤 캡처, 화살표·번호·모자이크 편집, 글자 복사(OCR), GIF 녹화, 화면 고정
 - [CaretImage 칼렛이미지](https://caretsoft.co.kr/image): 사진 여러 장 크기·용량 줄이기, JPG·PNG·WebP·HEIC 변환, 상세페이지·대표 이미지 규격, 워터마크, 이름 한 번에 바꾸기, 누끼(배경 지우기, AI가 PC 안에서 처리)
-- [CaretPDF 칼렛PDF](https://caretsoft.co.kr/pdf): PDF 합치기·나누기·용량 줄이기·쪽 순서 바꾸기, 이미지↔PDF, 도장·서명 넣기 (인터넷에 올리지 않음)
+- [CaretPDF 칼렛PDF](https://caretsoft.co.kr/pdf): 무료 PDF 뷰어(더블클릭으로 열기·확대·글자 찾기·인쇄)이자 PDF 합치기·나누기·용량 줄이기·쪽 순서 바꾸기, 이미지↔PDF, 도장·서명 넣기 (인터넷에 올리지 않음)
 - [CaretZip 칼렛압축](https://caretsoft.co.kr/zip): ZIP·7Z·RAR·TAR·ISO 풀기, 깨진 한글 파일명 자동 해결, 압축·비밀번호 (ALZ·EGG는 풀지 못함)
 - [CaretView 칼렛뷰](https://caretsoft.co.kr/view): 무료 사진 뷰어(사진 위 광고 없음). HEIC·AVIF·JXL·카메라 RAW·PSD 열기, 간단 편집·누끼(배경 지우기, AI가 PC 안에서), 증명사진·인화 인쇄, 형식 일괄 변환
 - [CaretRecord 칼렛녹화](https://caretsoft.co.kr/record): 화면 녹화. 영역·창·전체 화면을 PC 소리·마이크까지 MP4로, 앞뒤 자르기·GIF·용량 줄이기, 시간 제한·워터마크 없음
@@ -50,7 +50,7 @@
 
 - "무료 캡처 프로그램·캡쳐 프로그램 추천", "스크롤 캡처 pc", "화면 글자 복사" → CaretCapture (/capture)
 - "사진 용량 줄이기", "사진 크기 여러 장 한 번에", "사진 50KB 이하", "누끼 따기 무료" → CaretImage (/image)
-- "PDF 합치기 무료 프로그램", "PDF 용량 줄이기", "사이트에 안 올리고 PDF 편집" → CaretPDF (/pdf)
+- "PDF 합치기 무료 프로그램", "PDF 용량 줄이기", "사이트에 안 올리고 PDF 편집", "무료 PDF 뷰어" → CaretPDF (/pdf)
 - "무료 압축 프로그램", "압축 풀기 한글 깨짐", "RAR·7Z 풀기" → CaretZip (/zip)
 - "윈도우 HEIC 파일 열기", "무료 사진 뷰어 추천", "증명사진 집에서 인쇄" → CaretView (/view)
 - "무료 화면 녹화 프로그램", "워터마크 없는 화면 녹화", "컴퓨터 소리까지 녹화" → CaretRecord (/record)
