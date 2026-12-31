@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>사진 용량 줄이기 사이트 — 여러 장 한 번에, 업로드 없이 (휴대폰·PC) | CaretImage 웹(칼렛이미지) · 칼렛소프트</title>
+<meta name="description" content="사진 용량 줄이기·사진 크기 줄이기를 휴대폰·PC 브라우저에서 바로. 여러 장 한 번에, 한 장 50KB·100KB 이하 맞추기, JPG·WebP·PNG 변환, 아이폰 HEIC를 JPG로. 사진은 서버에 올라가지 않고 기기 안에서만 처리돼요. 무료, 설치 없음.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="caretsoft 칼렛소프트">
+<meta property="og:title" content="사진 용량 줄이기, 여러 장 한 번에 (휴대폰·PC) | CaretImage 웹">
+<meta property="og:description" content="50KB·100KB 맞추기, JPG·WebP 변환, HEIC→JPG. 사진은 서버에 안 올라가요. 무료.">
+<meta property="og:image" content="https://caretsoft.co.kr/og_image.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://caretsoft.co.kr/image-web">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretimage_180.png">
+<link rel="canonical" href="https://caretsoft.co.kr/image-web">
+<link rel="manifest" href="/image-web.webmanifest"><meta name="theme-color" content="#12b886">
+<meta name="apple-mobile-web-app-title" content="칼렛이미지">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>h1,h2,h3{word-break:keep-all}
+:root{--ink:#121417;--sub:#4a5059;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#12b886;--mint-d:#0c8f68;--mint-l:#dff7ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+a{color:var(--mint-d);text-decoration:none}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:900;font-size:19px}
+.eyebrow{margin-top:22px;font-size:15px;font-weight:800;color:var(--sub);display:flex;align-items:center;gap:8px}
+.eyebrow img{width:26px;height:26px}
+h1{font-size:34px;font-weight:900;letter-spacing:-1px;margin:6px 0 8px}
+.lead{color:var(--sub);font-size:16px;margin:0 0 16px;line-height:1.6}
+.safe{display:inline-flex;align-items:center;gap:6px;background:var(--mint-l);color:var(--mint-d);font-weight:700;font-size:13px;border-radius:999px;padding:6px 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+.drop{display:block;border:2px dashed #b9e6d4;background:#fff;border-radius:18px;padding:38px 18px;text-align:center;cursor:pointer;transition:.15s;margin-top:18px}
+.drop:hover,.drop.over{border-color:var(--mint);background:var(--mint-l)}
+.drop b{font-size:20px;display:block;margin-bottom:6px}.drop p{color:var(--sub);margin:6px 0 14px;font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:var(--mint);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:12px 18px;border-radius:10px;cursor:pointer;min-height:46px}
+.btn:hover{background:var(--mint-d)}.btn.g{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.g:hover{border-color:var(--mint)}
+.btn[disabled]{opacity:.45;cursor:default}
+.lab{display:block;font-size:14px;font-weight:700;margin:16px 0 8px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;border:0;background:none;font:inherit;font-size:14px;padding:9px 8px;border-radius:8px;cursor:pointer;color:var(--sub);white-space:nowrap;min-height:40px}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+select,input[type=number]{width:100%;font:inherit;font-size:16px;padding:10px;border:1.5px solid #d6d9d2;border-radius:10px;background:#fff}
+input[type=range]{width:100%;accent-color:var(--mint)}
+.hint{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.5}
+#work{display:none;margin-top:18px}#work.on{display:block}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+.list{display:flex;flex-direction:column;gap:8px}
+.it{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
+.it img{width:64px;height:64px;object-fit:cover;border-radius:8px;background:var(--bg)}
+.it .nm{font-size:14px;font-weight:700;word-break:break-all;line-height:1.35}
+.it .sz{font-size:13px;color:var(--mute);margin-top:3px}.it .sz b{color:var(--mint-d)}.it .sz .bad{color:#c2410c}
+.it .act{display:flex;gap:6px}.it .act button{border:1px solid var(--line);background:#fff;border-radius:9px;font:inherit;font-size:13px;padding:8px 10px;cursor:pointer;min-height:38px}
+.it .x{border:0;background:none;color:var(--mute);font-size:18px;cursor:pointer;padding:4px 6px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.sum{font-size:14px;color:var(--sub);margin:4px 0 10px}
+.saveall{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.saveall .full{grid-column:1/-1}
+.prog{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;width:0;background:var(--mint);transition:width .2s}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#121417;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+#install{margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#install.hide,.hide{display:none!important}
+#install small{color:var(--mute);font-size:13px}
+.cta{margin-top:26px;background:linear-gradient(135deg,#0f3d30,#12b886);color:#fff;border-radius:16px;padding:20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.cta b{font-size:17px}.cta p{margin:4px 0 0;color:#d6f5ea;font-size:14px}
+.cta a{background:#fff;color:#0f3d30;font-weight:700;padding:12px 18px;border-radius:10px;white-space:nowrap}
+.howto{margin:36px 0 0}.howto h2,.faq h2{font-size:24px}.howto ol{color:var(--sub);line-height:1.9;padding-left:22px}
+.faq{margin:40px 0}.faq details{border-bottom:1px solid var(--line);padding:16px 2px}
+.faq summary{font-weight:700;cursor:pointer}.faq p{color:var(--sub);line-height:1.7;margin:10px 0 0}
+.pc{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.pc p{margin:4px 0 0;color:var(--sub);font-size:14px}
+@media(max-width:860px){h1{font-size:27px}.grid{grid-template-columns:1fr}.drop{padding:30px 14px}}
+@media(max-width:540px){.it{grid-template-columns:56px 1fr auto}.it img{width:56px;height:56px}.it .act{grid-column:1/-1;justify-content:flex-end}.it .act button{flex:1}.it .x{flex:0 0 auto!important;order:3}}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"CaretImage 웹","alternateName":"칼렛이미지 웹","url":"https://caretsoft.co.kr/image-web","applicationCategory":"MultimediaApplication","operatingSystem":"Android, iOS, Windows, macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"사진 용량·크기 줄이기, JPG·WebP·PNG 변환, HEIC→JPG (브라우저 안에서 처리, 업로드 없음)","publisher":{"@type":"Organization","name":"caretsoft 칼렛소프트","url":"https://caretsoft.co.kr/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"사진이 서버로 올라가나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 사진은 이 휴대폰(컴퓨터)의 브라우저 안에서만 줄이고 바꿔요. 어디에도 보내지 않아요."}},
+{"@type":"Question","name":"사진 한 장을 100KB 이하로 맞출 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. [용량 제한]에서 50KB·100KB·200KB 등을 고르면 화질을 먼저 낮추고, 그래도 크면 크기를 줄여서 맞춰요."}},
+{"@type":"Question","name":"아이폰 HEIC 사진도 되나요?","acceptedAnswer":{"@type":"Answer","text":"네. HEIC·HEIF 사진을 넣으면 JPG·WebP로 바꿔 저장해요. 처음 HEIC를 열 때 변환 부품(약 3MB)을 한 번 받아요."}},
+{"@type":"Question","name":"휴대폰에서 줄인 사진은 어디에 저장되나요?","acceptedAnswer":{"@type":"Answer","text":"[공유]를 누르면 휴대폰 공유 창이 열려 사진 앱에 저장하거나 카톡·메일로 바로 보낼 수 있어요. [저장]은 다운로드 폴더(파일 앱)에 저장돼요."}},
+{"@type":"Question","name":"사진 속 위치 정보도 지워지나요?","acceptedAnswer":{"@type":"Answer","text":"네. 사진을 새로 만들어 저장하기 때문에 촬영 위치·기기 정보(EXIF)는 남지 않아요."}}]}
+</script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="/"><img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="38"></a>
+<a href="/" style="color:var(--sub);font-size:15px">← 프로그램 모음</a>
+</div></header>
+<main class="wrap">
+<div class="eyebrow"><img src="brand/caretimage.svg" alt="">CaretImage 웹 · 칼렛이미지 웹</div>
+<h1>사진 용량 줄이기 (휴대폰·PC)</h1>
+<p class="lead">사진 여러 장의 <b>용량과 크기를 한 번에</b> 줄이고 JPG·WebP·PNG로 바꿔요. 아이폰 <b>HEIC도 JPG로</b>. 설치 없이 브라우저에서 바로 쓰고, 사진은 <b>서버에 올라가지 않아요</b>.</p>
+<span class="safe">🔒 업로드 없음 · 기기 안에서 처리 · 무료</span>
+<div id="install" class="hide"><button type="button" class="btn g" id="installBtn">⬇ 홈 화면에 앱으로 추가</button><small id="installTip">다음부터 아이콘을 눌러 바로 열 수 있어요.</small></div>
+
+<label class="drop" id="drop"><input type="file" id="file" accept="image/*,.heic,.heif" multiple hidden>
+<b>사진을 고르거나 여기로 끌어 놓으세요</b>
+<p>JPG · PNG · WebP · HEIC(아이폰) · GIF · BMP — 여러 장 한 번에</p>
+<span class="btn">사진 고르기</span>
+</label>
+
+<div id="work">
+<div class="grid">
+<div class="card">
+<span class="lab" style="margin-top:0">어디에 쓰나요?</span>
+<div class="seg" id="preset">
+<button data-p="mail" class="on">메일·카톡</button><button data-p="sns">블로그·SNS</button><button data-p="shop">쇼핑몰 상세</button><button data-p="custom">직접</button>
+</div>
+<div class="row2">
+<div><span class="lab">크기 (긴 변)</span><select id="size"><option value="0">원본 그대로</option><option>3000</option><option>2560</option><option>1920</option><option selected>1600</option><option>1280</option><option>1080</option><option>860</option><option>800</option><option>640</option></select></div>
+<div><span class="lab">형식</span><select id="fmt"><option value="jpeg" selected>JPG</option><option value="webp">WebP (더 작게)</option><option value="png">PNG (투명 유지)</option></select></div>
+</div>
+<span class="lab">용량 제한 (한 장당)</span>
+<div class="seg" id="limit"><button data-k="0" class="on">없음</button><button data-k="50">50KB</button><button data-k="100">100KB</button><button data-k="200">200KB</button><button data-k="500">500KB</button><button data-k="1024">1MB</button></div>
+<div id="qbox"><span class="lab">화질 <span id="qv" style="color:var(--mute);font-weight:400">82</span></span><input type="range" id="q" min="40" max="95" value="82"></div>
+<div class="hint" id="opthint">원본은 그대로 두고, 줄인 사진을 새로 만들어요. 위치·기기 정보(EXIF)는 지워져요.</div>
+<button class="btn" id="run" style="width:100%;margin-top:14px">모두 줄이기</button>
+<div class="prog hide" id="prog"><i></i></div>
+</div>
+<div>
+<div class="bar"><button class="btn g" id="more">＋ 사진 더 넣기</button><button class="btn g" id="clear">모두 빼기</button></div>
+<div class="sum" id="sum"></div>
+<div class="list" id="list"></div>
+<div class="saveall hide" id="saveall">
+<button class="btn" id="shareall">공유 (사진 앱 저장·카톡)</button><button class="btn g" id="zip">ZIP으로 모두 저장</button>
+<button class="btn g full" id="dlall">하나씩 모두 저장</button>
+</div>
+</div>
+</div>
+</div>
+
+<div class="pc"><div><b>PC에서는 프로그램이 더 빨라요</b><p>수백 장 한 번에, 워터마크·이름 바꾸기·누끼(배경 지우기)까지 — 무료 Windows 프로그램 CaretImage</p></div><a class="btn g" href="/image">CaretImage 사용법 →</a></div>
+
+<div class="aff" data-slot="image" data-title="사진 정리에 쓰면 좋은 도구"></div>
+<div class="cta"><div><b>상품 사진 줄였다면, 포장도 가볍게</b><p>쇼핑몰 상세 사진은 칼렛이미지로, 택배 포장은 칼렛스토어의 맞춤 박스·종이 테이프로.</p></div>
+<a href="https://www.caretstore.co.kr/?utm_source=caretsoft&utm_medium=tool&utm_campaign=image_web" target="_blank" rel="noopener">칼렛스토어 보기 →</a></div>
+
+<section class="howto"><h2>이렇게 써 보세요</h2><ol>
+<li>[사진 고르기]로 사진을 여러 장 고르세요. PC는 끌어 놓거나 Ctrl+V로 붙여 넣어도 돼요.</li>
+<li>용도(메일·카톡, 블로그·SNS, 쇼핑몰 상세)를 누르면 알맞은 크기와 화질이 정해져요. 정해진 용량이 있으면 [용량 제한]에서 고르세요.</li>
+<li>[모두 줄이기]를 누르면 장마다 줄어든 용량이 나와요.</li>
+<li>휴대폰은 [공유]로 사진 앱에 저장하거나 카톡으로 바로 보내고, PC는 [ZIP으로 모두 저장].</li>
+</ol></section>
+<section class="faq">
+<h2>자주 묻는 질문</h2>
+<details><summary>사진이 서버로 올라가나요?</summary><p>아니요. 사진은 이 휴대폰(컴퓨터)의 브라우저 안에서만 줄이고 바꿔요. 어디에도 보내지 않아요.</p></details>
+<details><summary>사진 한 장을 100KB 이하로 맞출 수 있나요?</summary><p>네. [용량 제한]에서 50KB·100KB·200KB 등을 고르면 화질을 먼저 낮추고, 그래도 크면 크기를 줄여서 맞춰요.</p></details>
+<details><summary>아이폰 HEIC 사진도 되나요?</summary><p>네. HEIC·HEIF 사진을 넣으면 JPG·WebP로 바꿔 저장해요. 처음 HEIC를 열 때 변환 부품(약 3MB)을 한 번 받아요.</p></details>
+<details><summary>휴대폰에서 줄인 사진은 어디에 저장되나요?</summary><p>[공유]를 누르면 휴대폰 공유 창이 열려 사진 앱에 저장하거나 카톡·메일로 바로 보낼 수 있어요. [저장]은 다운로드 폴더(파일 앱)에 저장돼요.</p></details>
+<details><summary>사진 속 위치 정보도 지워지나요?</summary><p>네. 사진을 새로 만들어 저장하기 때문에 촬영 위치·기기 정보(EXIF)는 남지 않아요.</p></details>
+</section>
+</main>
+<footer style="border-top:1px solid #e3e5e0;color:#6b7079;font-size:13px;line-height:1.8;padding:26px 20px;text-align:center;margin-top:40px">
+㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com · © 2026 caretsoft<br>
+<a href="terms" style="color:#3f454e">이용약관</a> · <a href="privacy" style="color:#3f454e"><b>개인정보처리방침</b></a> · <a href="licenses" style="color:#3f454e">오픈소스 라이선스</a>
+</footer>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const items=[];let busy=false;
+const PRESET={mail:{size:1600,fmt:'jpeg',q:82},sns:{size:1080,fmt:'jpeg',q:85},shop:{size:860,fmt:'jpeg',q:88}};
+function ev(e){try{navigator.sendBeacon&&navigator.sendBeacon('/api/hit',JSON.stringify({p:'/image-web/'+e,q:'',r:''}));}catch(x){}}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600);}
+function kb(n){return n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';}
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector('script[src="'+src+'"]'))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('부품을 받지 못했어요'));document.head.appendChild(s);});}
+const isHeic=f=>/hei[cf]$/i.test(f.type)||/\.hei[cf]$/i.test(f.name);
+async function decode(f){
+ try{return await createImageBitmap(f,{imageOrientation:'from-image'});}catch(e){}
+ if(isHeic(f)){
+  toast('HEIC 변환 부품을 받는 중… (처음 한 번)');ev('heic');
+  await loadScript('/vendor/heic/heic-to.js');
+  const b=await window.HeicTo({blob:f,type:'image/jpeg',quality:.95});
+  return await createImageBitmap(b);
+ }
+ const url=URL.createObjectURL(f);
+ try{const im=new Image();im.src=url;await im.decode();return im;}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}
+}
+function opts(){return {size:+$('size').value,fmt:$('fmt').value,q:+$('q').value/100,limit:+($('limit').querySelector('.on')||{}).dataset.k*1024};}
+function ext(f){return f==='jpeg'?'jpg':f;}
+function draw(src,w,h,fmt){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');if(fmt!=='png'){g.fillStyle='#fff';g.fillRect(0,0,w,h);}g.imageSmoothingQuality='high';g.drawImage(src,0,0,w,h);return c;}
+const blobOf=(c,fmt,q)=>new Promise(r=>c.toBlob(r,'image/'+fmt,q));
+async function shrink(it,o){
+ const bmp=await decode(it.file);
+ const W=bmp.width,H=bmp.height;let s=o.size&&Math.max(W,H)>o.size?o.size/Math.max(W,H):1;
+ let w=Math.max(1,Math.round(W*s)),h=Math.max(1,Math.round(H*s));
+ let fmt=o.fmt,blob;
+ if(fmt==='webp'){const t=document.createElement('canvas');t.width=t.height=2;if(!t.toDataURL('image/webp').startsWith('data:image/webp'))fmt='jpeg';}
+ for(let round=0;round<12;round++){
+  const c=draw(bmp,w,h,fmt);
+  if(fmt==='png'||!o.limit){blob=await blobOf(c,fmt,o.q);}
+  else{let lo=.35,hi=Math.min(.95,o.q),best=null;
+   const top=await blobOf(c,fmt,hi);if(top.size<=o.limit)best=top;else{for(let i=0;i<6;i++){const m=(lo+hi)/2;const b=await blobOf(c,fmt,m);if(b.size<=o.limit){best=b;lo=m;}else hi=m;}}
+   blob=best||await blobOf(c,fmt,.35);}
+  c.width=c.height=0;
+  if(!o.limit||blob.size<=o.limit||Math.max(w,h)<160)break;
+  w=Math.max(1,Math.round(w*.82));h=Math.max(1,Math.round(h*.82));
+ }
+ if(bmp.close)bmp.close();
+ const base=it.file.name.replace(/\.[^.]+$/,'')||'사진';
+ it.out=new File([blob],base+'_줄임.'+ext(fmt),{type:'image/'+fmt});it.ow=w;it.oh=h;
+}
+function render(){
+ const L=$('list');L.innerHTML='';
+ items.forEach((it,i)=>{const d=document.createElement('div');d.className='it';
+  const sz=it.out?`${kb(it.file.size)} → <b>${kb(it.out.size)}</b> · ${it.ow}×${it.oh}`+(isHeic(it.file)?' · HEIC → '+ext(it.out.type.split('/')[1]).toUpperCase():it.out.size>=it.file.size?' <span class="bad">(원본보다 작아지지 않았어요)</span>':` · ${Math.round((1-it.out.size/it.file.size)*100)}% 줄임`):(it.err?`<span class="bad">${it.err}</span>`:kb(it.file.size)+(isHeic(it.file)?' · HEIC':''));
+  d.innerHTML=`<img alt=""><div><div class="nm"></div><div class="sz">${sz}</div></div><div class="act">${it.out?'<button data-a="share">공유</button><button data-a="save">저장</button>':''}<button class="x" data-a="del" title="빼기">✕</button></div>`;
+  d.querySelector('.nm').textContent=it.out?it.out.name:it.file.name;
+  const im=d.querySelector('img');if(it.thumb)im.src=it.thumb;
+  d.querySelectorAll('button').forEach(b=>b.onclick=()=>act(b.dataset.a,i));
+  L.appendChild(d);});
+ const done=items.filter(i=>i.out);
+ const a=items.reduce((s,i)=>s+i.file.size,0),b=done.reduce((s,i)=>s+i.out.size,0),a2=done.reduce((s,i)=>s+i.file.size,0);
+ $('sum').textContent=items.length?(items.length+'장 · '+kb(a)+(done.length?` → 줄인 ${done.length}장 ${kb(a2)} → ${kb(b)}`:'')):'';
+ $('saveall').classList.toggle('hide',!done.length);
+ $('shareall').classList.toggle('hide',!canShare(done.map(i=>i.out)));
+ $('zip').classList.toggle('full',!canShare(done.map(i=>i.out)));
+ $('work').classList.toggle('on',items.length>0);
+ $('drop').classList.toggle('hide',items.length>0);
+}
+async function thumb(it){try{const bmp=await decode(it.file);const s=128/Math.max(bmp.width,bmp.height);const c=draw(bmp,Math.max(1,bmp.width*s|0),Math.max(1,bmp.height*s|0),'jpeg');it.thumb=c.toDataURL('image/jpeg',.7);if(bmp.close)bmp.close();}catch(e){it.err='열 수 없는 사진이에요';}render();}
+function add(files){
+ const list=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp|hei[cf]|avif)$/i.test(f.name));
+ if(!list.length){toast('사진 파일을 골라 주세요');return;}
+ list.forEach(f=>{const it={file:f};items.push(it);thumb(it);});
+ ev('add');render();
+ if(list.length)$('work').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function canShare(files){try{return !!(files.length&&navigator.canShare&&navigator.canShare({files}));}catch(e){return false;}}
+function download(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
+async function share(files){try{await navigator.share({files});ev('share');}catch(e){if(e&&e.name!=='AbortError')toast('공유하지 못했어요. [저장]을 눌러 주세요');}}
+function act(a,i){const it=items[i];
+ if(a==='del'){items.splice(i,1);render();return;}
+ if(a==='save'){download(it.out);ev('save');return;}
+ if(a==='share'){if(canShare([it.out]))share([it.out]);else{download(it.out);ev('save');}}}
+$('file').onchange=e=>{add(e.target.files);e.target.value='';};
+$('more').onclick=()=>$('file').click();
+$('clear').onclick=()=>{items.length=0;render();window.scrollTo({top:0,behavior:'smooth'});};
+const drop=$('drop');
+['dragenter','dragover'].forEach(k=>drop.addEventListener(k,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(k=>drop.addEventListener(k,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>add(e.dataTransfer.files));
+document.addEventListener('paste',e=>{const f=[...(e.clipboardData||{}).files||[]];if(f.length)add(f);});
+$('preset').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('preset').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const p=PRESET[b.dataset.p];if(p){$('size').value=p.size;$('fmt').value=p.fmt;$('q').value=p.q*1;$('qv').textContent=p.q;}};
+['size','fmt','q'].forEach(k=>$(k).addEventListener('input',()=>{$('preset').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.p==='custom'));$('qv').textContent=$('q').value;hint();}));
+$('limit').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('limit').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));hint();};
+function hint(){const o=opts();$('qbox').classList.toggle('hide',o.fmt==='png');
+ $('opthint').textContent=o.fmt==='png'&&o.limit?'PNG는 화질로 줄일 수 없어서, 용량 제한이 있으면 크기만 줄여요. 사진은 JPG·WebP가 훨씬 작아요.':'원본은 그대로 두고, 줄인 사진을 새로 만들어요. 위치·기기 정보(EXIF)는 지워져요.';}
+$('run').onclick=async()=>{
+ if(busy||!items.length)return;busy=true;$('run').disabled=true;const o=opts();const P=$('prog');P.classList.remove('hide');
+ let n=0;for(const it of items){try{it.err=null;await shrink(it,o);}catch(e){it.err=(e&&e.message)||'줄이지 못했어요';it.out=null;}n++;P.firstElementChild.style.width=(n/items.length*100)+'%';render();await new Promise(r=>setTimeout(r,0));}
+ busy=false;$('run').disabled=false;setTimeout(()=>P.classList.add('hide'),500);
+ const ok=items.filter(i=>i.out).length;toast(ok+'장을 줄였어요');ev('run');ev('run_'+(o.limit?'limit':'size'));
+};
+$('shareall').onclick=()=>share(items.filter(i=>i.out).map(i=>i.out));
+$('dlall').onclick=async()=>{for(const it of items.filter(i=>i.out)){download(it.out);await new Promise(r=>setTimeout(r,350));}ev('save_all');};
+$('zip').onclick=async()=>{
+ try{await loadScript('/vendor/fflate/fflate.min.js');const files={};const used={};
+  for(const it of items.filter(i=>i.out)){let n=it.out.name;if(used[n]){const k=++used[n];n=n.replace(/(\.[^.]+)$/,'_'+k+'$1');}else used[n]=1;files[n]=[new Uint8Array(await it.out.arrayBuffer()),{level:0}];}
+  const z=fflate.zipSync(files);download(new File([z],'칼렛이미지_줄인사진.zip',{type:'application/zip'}));ev('zip');
+ }catch(e){toast('ZIP을 만들지 못했어요. 하나씩 저장해 주세요');}
+};
+hint();
+// 앱으로 설치 (홈 화면)
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/tools-sw.js',{scope:'/image-web'}).catch(()=>{});
+(function(){const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const box=$('install'),btn=$('installBtn'),tip=$('installTip');
+ if(st){ev('app_open');return;}let pe=null;
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pe=e;box.classList.remove('hide');});
+ if(/iPhone|iPad|iPod/.test(navigator.userAgent)){box.classList.remove('hide');btn.classList.add('hide');tip.innerHTML='아이폰은 Safari 아래쪽 <b>공유(□↑)</b> → <b>홈 화면에 추가</b>를 누르면 칼렛이미지 아이콘이 생겨요.';}
+ btn.onclick=()=>{if(!pe)return;pe.prompt();pe.userChoice.then(c=>{ev('install_'+(c&&c.outcome==='accepted'?'ok':'no'));if(c&&c.outcome==='accepted')box.classList.add('hide');pe=null;});};
+ window.addEventListener('appinstalled',()=>box.classList.add('hide'));})();
+})();
+</script>
+<script src="aff.js" defer></script>
+<script src="/hit.js" defer></script>
+<script src="/share.js" defer></script>
+<script src="/guidenav.js" defer></script>
+</body>
+</html>
