@@ -1,0 +1,42 @@
+{
+ "name": "CaretPDF 웹 칼렛PDF — PDF 합치기·나누기",
+ "short_name": "칼렛PDF",
+ "description": "PDF 합치기·나누기·순서 바꾸기·사진을 PDF로. 업로드 없이 기기 안에서",
+ "lang": "ko",
+ "dir": "ltr",
+ "start_url": "/pdf-web?source=app",
+ "scope": "/pdf-web",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#f6f7f5",
+ "theme_color": "#12b886",
+ "icons": [
+  {
+   "src": "/brand/caretpdf_192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/brand/caretpdf_512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/brand/caretpdf_mask_192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/brand/caretpdf_mask_512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "categories": [
+  "productivity",
+  "utilities",
+  "business"
+ ]
+}

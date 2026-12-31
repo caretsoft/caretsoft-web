@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PDF 합치기 사이트 — 업로드 없이 휴대폰·PC에서 합치기·나누기 | CaretPDF 웹(칼렛PDF) · 칼렛소프트</title>
+<meta name="description" content="PDF 합치기·PDF 나누기를 휴대폰·PC 브라우저에서 바로. 쪽 순서 바꾸기·돌리기·빼기, 사진을 PDF로, 스캔본 용량 줄이기까지. 파일은 서버에 올라가지 않고 기기 안에서만 처리돼요. 무료, 설치·회원가입 없음.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="caretsoft 칼렛소프트">
+<meta property="og:title" content="PDF 합치기·나누기, 업로드 없이 (휴대폰·PC) | CaretPDF 웹">
+<meta property="og:description" content="계약서·신분증 사본도 안심. 파일은 서버에 안 올라가요. 순서 바꾸기·사진→PDF·용량 줄이기. 무료.">
+<meta property="og:image" content="https://caretsoft.co.kr/og_pdf.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://caretsoft.co.kr/pdf-web">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretpdf_180.png">
+<link rel="canonical" href="https://caretsoft.co.kr/pdf-web">
+<link rel="manifest" href="/pdf-web.webmanifest"><meta name="theme-color" content="#12b886">
+<meta name="apple-mobile-web-app-title" content="칼렛PDF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>h1,h2,h3{word-break:keep-all}
+:root{--ink:#121417;--sub:#4a5059;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#12b886;--mint-d:#0c8f68;--mint-l:#dff7ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+a{color:var(--mint-d);text-decoration:none}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:900;font-size:19px}
+.eyebrow{margin-top:22px;font-size:15px;font-weight:800;color:var(--sub);display:flex;align-items:center;gap:8px}
+.eyebrow img{width:26px;height:26px}
+h1{font-size:34px;font-weight:900;letter-spacing:-1px;margin:6px 0 8px}
+.lead{color:var(--sub);font-size:16px;margin:0 0 16px;line-height:1.6}
+.safe{display:inline-flex;align-items:center;gap:6px;background:var(--mint-l);color:var(--mint-d);font-weight:700;font-size:13px;border-radius:999px;padding:6px 12px}
+.drop{display:block;border:2px dashed #b9e6d4;background:#fff;border-radius:18px;padding:38px 18px;text-align:center;cursor:pointer;transition:.15s;margin-top:18px}
+.drop:hover,.drop.over{border-color:var(--mint);background:var(--mint-l)}
+.drop b{font-size:20px;display:block;margin-bottom:6px}.drop p{color:var(--sub);margin:6px 0 14px;font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:var(--mint);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:12px 16px;border-radius:10px;cursor:pointer;min-height:46px}
+.btn:hover{background:var(--mint-d)}.btn.g{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.g:hover{border-color:var(--mint)}
+.btn[disabled]{opacity:.45;cursor:default}
+#work{display:none;margin-top:18px}#work.on{display:block}
+.tb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;position:sticky;top:calc(var(--gnav-top,0px) + 8px);z-index:3}
+.tb button{border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;padding:8px 11px;border-radius:9px;cursor:pointer;color:var(--ink);min-height:40px}
+.tb button:disabled{opacity:.4;cursor:default}.tb .sp{flex:1}.tb .info{font-size:13px;color:var(--mute);padding:0 4px}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;margin-top:12px}
+.pg{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none;position:relative}
+.pg.on{border-color:var(--mint);background:var(--mint-l)}
+.pg.dragging{opacity:.35}.pg.over{border-style:dashed;border-color:var(--mint)}
+.pg .th{height:150px;display:flex;align-items:center;justify-content:center}
+.pg canvas,.pg img{max-width:100%;max-height:150px;box-shadow:0 1px 4px rgba(0,0,0,.18);background:#fff}
+.pg small{display:block;font-size:12px;color:var(--mute);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg .no{position:absolute;left:8px;top:8px;background:#121417;color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px}
+.pg .ck{position:absolute;right:8px;top:8px;width:22px;height:22px;border-radius:50%;border:2px solid #c9cec6;background:#fff}
+.pg.on .ck{background:var(--mint);border-color:var(--mint)}.pg.on .ck::after{content:'✓';color:#fff;font-size:13px;font-weight:900;line-height:18px;display:block}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.acts .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.acts h3{margin:0 0 6px;font-size:16px}.acts p{margin:0 0 10px;color:var(--sub);font-size:13px;line-height:1.5}
+.acts .btn{width:100%}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:4px;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.seg button{flex:1;border:0;background:none;font:inherit;font-size:13px;padding:8px 6px;border-radius:8px;cursor:pointer;color:var(--sub);min-height:38px;white-space:nowrap}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px;border:1.5px solid #d6d9d2;border-radius:10px;margin-bottom:10px}
+.out{margin-top:14px;display:none}.out.on{display:block}
+.out .card{background:#fff;border:1px solid var(--mint);border-radius:16px;padding:16px}
+.out .f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.out .f:last-of-type{border:0}.out .f b{word-break:break-all}
+.out .f span{display:flex;gap:6px;flex:none}.out .f button{border:1px solid var(--line);background:#fff;border-radius:9px;font:inherit;font-size:13px;padding:8px 10px;cursor:pointer;min-height:38px}
+.out .all{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.prog{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;width:0;background:var(--mint);transition:width .2s}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#121417;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+#install{margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.hide{display:none!important}
+#install small{color:var(--mute);font-size:13px}
+.warn{font-size:12px;color:#b35c00;background:#fff4e6;border-radius:10px;padding:8px 10px;margin-top:8px;line-height:1.5}
+.cta{margin-top:26px;background:linear-gradient(135deg,#0f3d30,#12b886);color:#fff;border-radius:16px;padding:20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.cta b{font-size:17px}.cta p{margin:4px 0 0;color:#d6f5ea;font-size:14px}
+.cta a{background:#fff;color:#0f3d30;font-weight:700;padding:12px 18px;border-radius:10px;white-space:nowrap}
+.pc{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.pc p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.howto{margin:36px 0 0}.howto h2,.faq h2{font-size:24px}.howto ol{color:var(--sub);line-height:1.9;padding-left:22px}
+.faq{margin:40px 0}.faq details{border-bottom:1px solid var(--line);padding:16px 2px}
+.faq summary{font-weight:700;cursor:pointer}.faq p{color:var(--sub);line-height:1.7;margin:10px 0 0}
+@media(max-width:860px){h1{font-size:27px}.acts{grid-template-columns:1fr}.pages{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.pg .th{height:120px}.pg canvas,.pg img{max-height:120px}.drop{padding:30px 14px}}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"CaretPDF 웹","alternateName":"칼렛PDF 웹","url":"https://caretsoft.co.kr/pdf-web","applicationCategory":"BusinessApplication","operatingSystem":"Android, iOS, Windows, macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"PDF 합치기·나누기·쪽 순서 바꾸기·사진을 PDF로·용량 줄이기 (브라우저 안에서 처리, 업로드 없음)","publisher":{"@type":"Organization","name":"caretsoft 칼렛소프트","url":"https://caretsoft.co.kr/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"PDF 파일이 서버로 올라가나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 합치기·나누기·용량 줄이기 모두 이 휴대폰(컴퓨터)의 브라우저 안에서 해요. 계약서·신분증 사본도 어디에도 보내지 않아요."}},
+{"@type":"Question","name":"휴대폰에서 PDF 합치기는 어떻게 하나요?","acceptedAnswer":{"@type":"Answer","text":"[PDF 고르기]로 파일 앱에서 PDF나 사진을 여러 개 고르고, 쪽 순서를 확인한 뒤 [PDF로 합치기]를 누르세요. [공유]로 카톡·메일에 바로 보내거나 파일 앱에 저장할 수 있어요."}},
+{"@type":"Question","name":"사진을 PDF로 만들 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. JPG·PNG·WebP 사진을 넣으면 한 장이 A4 한 쪽이 돼요. PDF와 섞어서 합칠 수도 있어요."}},
+{"@type":"Question","name":"용량 줄이기를 하면 글자를 복사할 수 없나요?","acceptedAnswer":{"@type":"Answer","text":"네. 쪽을 사진으로 다시 만들어 용량을 줄이기 때문에 글자 선택·복사는 안 돼요. 스캔본처럼 원래 사진인 PDF에 알맞아요. 글자를 살리면서 줄이려면 PC 프로그램 CaretPDF를 쓰세요."}},
+{"@type":"Question","name":"암호가 걸린 PDF도 되나요?","acceptedAnswer":{"@type":"Answer","text":"웹에서는 암호 PDF를 다룰 수 없어요. PC 프로그램 CaretPDF에서는 암호를 넣고 열 수 있어요."}}]}
+</script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="/"><img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="38"></a>
+<a href="/" style="color:var(--sub);font-size:15px">← 프로그램 모음</a>
+</div></header>
+<main class="wrap">
+<div class="eyebrow"><img src="brand/caretpdf.svg" alt="">CaretPDF 웹 · 칼렛PDF 웹</div>
+<h1>PDF 합치기·나누기 (휴대폰·PC)</h1>
+<p class="lead">PDF와 사진을 넣고 <b>순서를 바꿔 하나로 합치거나</b>, 쪽마다·범위대로 <b>나눠요</b>. 설치 없이 브라우저에서 바로 쓰고, 파일은 <b>서버에 올라가지 않아요</b>.</p>
+<span class="safe">🔒 업로드 없음 · 기기 안에서 처리 · 무료</span>
+<div id="install" class="hide"><button type="button" class="btn g" id="installBtn">⬇ 홈 화면에 앱으로 추가</button><small id="installTip">다음부터 아이콘을 눌러 바로 열 수 있어요.</small></div>
+
+<label class="drop" id="drop"><input type="file" id="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp" multiple hidden>
+<b>PDF·사진을 고르거나 여기로 끌어 놓으세요</b>
+<p>PDF 여러 개 · JPG · PNG · WebP — 넣은 순서대로 쪽이 펼쳐져요</p>
+<span class="btn">PDF 고르기</span>
+</label>
+
+<div id="work">
+<div class="tb">
+<button id="more">＋ 더 넣기</button>
+<button id="selall">모두 고르기</button>
+<button id="left" disabled title="앞으로">◀</button><button id="right" disabled title="뒤로">▶</button>
+<button id="rot" disabled>⟳ 돌리기</button><button id="del" disabled>✕ 빼기</button>
+<span class="sp"></span><span class="info" id="info"></span>
+</div>
+<div class="pages" id="pages"></div>
+<div class="acts">
+<div class="card"><h3>하나로 합치기</h3><p>보이는 순서대로 한 PDF로 만들어요. 고른 쪽이 있으면 그 쪽만 모아요.</p><button class="btn" id="merge">PDF로 합치기</button></div>
+<div class="card"><h3>나누기</h3>
+<div class="seg" id="smode"><button data-m="each" class="on">쪽마다</button><button data-m="range">범위로</button></div>
+<input type="text" id="ranges" class="hide" placeholder="예: 1-3, 4-6, 7" inputmode="numeric">
+<button class="btn g" id="split">나누기</button></div>
+<div class="card"><h3>용량 줄이기 (스캔본)</h3>
+<div class="seg" id="clevel"><button data-l="mid" class="on">보통</button><button data-l="high">많이</button></div>
+<button class="btn g" id="compress">줄이기</button>
+<div class="warn">쪽을 사진으로 다시 만들어요. 글자 복사는 안 되니 스캔본에 쓰세요.</div></div>
+</div>
+<div class="prog hide" id="prog"><i></i></div>
+<div class="out" id="out"><div class="card"><div id="outlist"></div><div class="all" id="outall"></div></div></div>
+</div>
+
+<div class="pc"><div><b>PC에서는 프로그램이 더 많은 걸 해요</b><p>목표 용량에 맞춰 줄이기(글자 유지), 도장·서명 넣기, 암호 PDF 열기, PDF 뷰어 — 무료 Windows 프로그램 CaretPDF</p></div><a class="btn g" href="/pdf">CaretPDF 사용법 →</a></div>
+
+<div class="aff" data-slot="pdf" data-title="서류 정리에 쓰면 좋은 도구"></div>
+<div class="cta"><div><b>견적서·계약서는 PDF로, 상품은 친환경 포장으로</b><p>칼렛스토어에서 소량 맞춤 박스·종이 테이프를 만들어 보세요.</p></div>
+<a href="https://www.caretstore.co.kr/?utm_source=caretsoft&utm_medium=tool&utm_campaign=pdf_web" target="_blank" rel="noopener">칼렛스토어 보기 →</a></div>
+
+<section class="howto"><h2>이렇게 써 보세요</h2><ol>
+<li>[PDF 고르기]로 PDF나 사진을 여러 개 고르세요. 휴대폰은 파일 앱·사진에서, PC는 끌어 놓아도 돼요.</li>
+<li>쪽을 눌러 고른 뒤 ◀ ▶로 순서를 바꾸고, ⟳로 돌리고, ✕로 빼요. PC에서는 쪽을 끌어서 옮겨도 돼요.</li>
+<li>[PDF로 합치기] 또는 [나누기]를 누르세요.</li>
+<li>휴대폰은 [공유]로 카톡·메일에 바로 보내거나 파일 앱에 저장하고, PC는 [저장]을 누르면 끝.</li>
+</ol></section>
+<section class="faq">
+<h2>자주 묻는 질문</h2>
+<details><summary>PDF 파일이 서버로 올라가나요?</summary><p>아니요. 합치기·나누기·용량 줄이기 모두 이 휴대폰(컴퓨터)의 브라우저 안에서 해요. 계약서·신분증 사본도 어디에도 보내지 않아요.</p></details>
+<details><summary>휴대폰에서 PDF 합치기는 어떻게 하나요?</summary><p>[PDF 고르기]로 파일 앱에서 PDF나 사진을 여러 개 고르고, 쪽 순서를 확인한 뒤 [PDF로 합치기]를 누르세요. [공유]로 카톡·메일에 바로 보내거나 파일 앱에 저장할 수 있어요.</p></details>
+<details><summary>사진을 PDF로 만들 수 있나요?</summary><p>네. JPG·PNG·WebP 사진을 넣으면 한 장이 A4 한 쪽이 돼요. PDF와 섞어서 합칠 수도 있어요.</p></details>
+<details><summary>용량 줄이기를 하면 글자를 복사할 수 없나요?</summary><p>네. 쪽을 사진으로 다시 만들어 용량을 줄이기 때문에 글자 선택·복사는 안 돼요. 스캔본처럼 원래 사진인 PDF에 알맞아요. 글자를 살리면서 줄이려면 PC 프로그램 CaretPDF를 쓰세요.</p></details>
+<details><summary>암호가 걸린 PDF도 되나요?</summary><p>웹에서는 암호 PDF를 다룰 수 없어요. PC 프로그램 CaretPDF에서는 암호를 넣고 열 수 있어요.</p></details>
+</section>
+</main>
+<footer style="border-top:1px solid #e3e5e0;color:#6b7079;font-size:13px;line-height:1.8;padding:26px 20px;text-align:center;margin-top:40px">
+㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com · © 2026 caretsoft<br>
+<a href="terms" style="color:#3f454e">이용약관</a> · <a href="privacy" style="color:#3f454e"><b>개인정보처리방침</b></a> · <a href="licenses" style="color:#3f454e">오픈소스 라이선스</a>
+</footer>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const srcs=[];let pages=[],sel=new Set(),uid=0,busy=false,outs=[];
+function ev(e){try{navigator.sendBeacon&&navigator.sendBeacon('/api/hit',JSON.stringify({p:'/pdf-web/'+e,q:'',r:''}));}catch(x){}}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600);}
+function kb(n){return n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';}
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector('script[src="'+src+'"]'))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('부품을 받지 못했어요'));document.head.appendChild(s);});}
+async function libs(){await loadScript('/vendor/pdflib/pdf-lib.min.js');await loadScript('/vendor/pdfjs/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='/vendor/pdfjs/pdf.worker.min.js';}
+const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+async function imgToJpeg(f){const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});const s=Math.min(1,2400/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0,c.width,c.height);if(bmp.close)bmp.close();const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));return {bytes:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height,canvas:c};}
+async function add(files){
+ const list=[...files].filter(f=>isPdf(f)||/^image\/(jpeg|png|webp)/.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name));
+ if(!list.length){toast('PDF나 사진(JPG·PNG·WebP)을 골라 주세요');return;}
+ try{await libs();}catch(e){toast(e.message);return;}
+ $('work').classList.add('on');
+ for(const f of list){
+  try{
+   if(isPdf(f)){
+    const bytes=new Uint8Array(await f.arrayBuffer());
+    let js;try{js=await pdfjsLib.getDocument({data:bytes.slice()}).promise;}catch(e){toast((e&&e.name==='PasswordException')?'암호가 걸린 PDF는 웹에서 열 수 없어요 · '+f.name:'열 수 없는 PDF예요 · '+f.name);continue;}
+    const s={id:srcs.length,name:f.name,kind:'pdf',bytes,js,lib:null};srcs.push(s);
+    for(let i=0;i<js.numPages;i++)pages.push({uid:++uid,src:s.id,index:i,rot:0});
+   }else{
+    const im=await imgToJpeg(f);const s={id:srcs.length,name:f.name,kind:'img',bytes:im.bytes,w:im.w,h:im.h,thumb:im.canvas};srcs.push(s);
+    pages.push({uid:++uid,src:s.id,index:0,rot:0});
+   }
+  }catch(e){toast('열 수 없는 파일이에요 · '+f.name);}
+ }
+ ev('add');render();
+}
+const thumbs={};
+async function thumbOf(p){
+ const k=p.src+':'+p.index;if(thumbs[k])return thumbs[k];
+ const s=srcs[p.src];let c;
+ if(s.kind==='img'){c=document.createElement('canvas');const r=150/Math.max(s.w,s.h);c.width=Math.round(s.w*r);c.height=Math.round(s.h*r);c.getContext('2d').drawImage(s.thumb,0,0,c.width,c.height);}
+ else{const pg=await s.js.getPage(p.index+1);const v0=pg.getViewport({scale:1});const v=pg.getViewport({scale:Math.min(1,220/Math.max(v0.width,v0.height))});c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;}
+ return thumbs[k]=c;
+}
+let dragFrom=null;
+function render(){
+ const box=$('pages');box.innerHTML='';
+ pages.forEach((p,i)=>{
+  const d=document.createElement('div');d.className='pg'+(sel.has(p.uid)?' on':'');d.draggable=true;
+  d.innerHTML='<span class="no">'+(i+1)+'</span><span class="ck"></span><div class="th"></div><small></small>';
+  const s=srcs[p.src];d.querySelector('small').textContent=(s.kind==='pdf'?s.name.replace(/\.pdf$/i,'')+' · '+(p.index+1)+'쪽':s.name);
+  const th=d.querySelector('.th');
+  thumbOf(p).then(c=>{const im=document.createElement('img');im.src=c.toDataURL('image/jpeg',.8);im.style.transform='rotate('+p.rot+'deg)';th.appendChild(im);}).catch(()=>{});
+  d.onclick=e=>{if(e.shiftKey&&sel.size){const idx=pages.findIndex(q=>sel.has(q.uid));const [a,b]=[Math.min(idx,i),Math.max(idx,i)];for(let k=a;k<=b;k++)sel.add(pages[k].uid);}else if(sel.has(p.uid))sel.delete(p.uid);else sel.add(p.uid);render();};
+  d.ondragstart=()=>{dragFrom=i;d.classList.add('dragging');};
+  d.ondragend=()=>{dragFrom=null;render();};
+  d.ondragover=e=>{e.preventDefault();d.classList.add('over');};
+  d.ondragleave=()=>d.classList.remove('over');
+  d.ondrop=e=>{e.preventDefault();if(dragFrom===null||dragFrom===i)return;const [m]=pages.splice(dragFrom,1);pages.splice(i,0,m);dragFrom=null;render();};
+  box.appendChild(d);});
+ const n=sel.size;['left','right','rot','del'].forEach(k=>$(k).disabled=!n);
+ $('selall').textContent=n&&n===pages.length?'고르기 풀기':'모두 고르기';
+ $('info').textContent=pages.length+'쪽'+(n?' · '+n+'쪽 고름':'');
+ $('work').classList.toggle('on',pages.length>0);
+ $('drop').classList.toggle('hide',pages.length>0);
+}
+function move(d){const idx=pages.map((p,i)=>sel.has(p.uid)?i:-1).filter(i=>i>=0);if(!idx.length)return;
+ if(d<0){if(idx[0]===0)return;idx.forEach(i=>{[pages[i-1],pages[i]]=[pages[i],pages[i-1]];});}
+ else{if(idx[idx.length-1]===pages.length-1)return;idx.reverse().forEach(i=>{[pages[i+1],pages[i]]=[pages[i],pages[i+1]];});}
+ render();}
+$('left').onclick=()=>move(-1);$('right').onclick=()=>move(1);
+$('rot').onclick=()=>{pages.forEach(p=>{if(sel.has(p.uid))p.rot=(p.rot+90)%360;});render();ev('rotate');};
+$('del').onclick=()=>{pages=pages.filter(p=>!sel.has(p.uid));sel.clear();render();if(!pages.length)reset();};
+$('selall').onclick=()=>{if(sel.size===pages.length)sel.clear();else pages.forEach(p=>sel.add(p.uid));render();};
+function reset(){$('drop').classList.remove('hide');srcs.length=0;pages=[];sel.clear();outs=[];$('out').classList.remove('on');$('work').classList.remove('on');window.scrollTo({top:0,behavior:'smooth'});}
+// ── 만들기
+async function libDoc(s){if(!s.lib)s.lib=await PDFLib.PDFDocument.load(s.bytes,{ignoreEncryption:true,updateMetadata:false});return s.lib;}
+const A4=[595.28,841.89];
+async function build(list){
+ const {PDFDocument,degrees}=PDFLib;const doc=await PDFDocument.create();
+ for(const p of list){const s=srcs[p.src];
+  if(s.kind==='pdf'){const src=await libDoc(s);const [cp]=await doc.copyPages(src,[p.index]);cp.setRotation(degrees(((cp.getRotation().angle||0)+p.rot)%360));doc.addPage(cp);}
+  else{const img=await doc.embedJpg(s.bytes);const land=s.w>s.h;const [W,H]=land?[A4[1],A4[0]]:A4;const r=Math.min(W/s.w,H/s.h);const pg=doc.addPage([W,H]);pg.drawImage(img,{x:(W-s.w*r)/2,y:(H-s.h*r)/2,width:s.w*r,height:s.h*r});if(p.rot)pg.setRotation(degrees(p.rot));}}
+ doc.setProducer('caretsoft CaretPDF web');doc.setCreator('caretsoft.co.kr');
+ return new Uint8Array(await doc.save());
+}
+function baseName(){const s=srcs[pages[0]?pages[0].src:0];return (s?s.name:'문서').replace(/\.[^.]+$/,'');}
+function prog(v){const P=$('prog');if(v===null){setTimeout(()=>P.classList.add('hide'),400);return;}P.classList.remove('hide');P.firstElementChild.style.width=(v*100)+'%';}
+function canShare(files){try{return !!(files.length&&navigator.canShare&&navigator.canShare({files}));}catch(e){return false;}}
+function download(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
+async function share(files){try{await navigator.share({files});ev('share');}catch(e){if(e&&e.name!=='AbortError')toast('공유하지 못했어요. [저장]을 눌러 주세요');}}
+function show(files,note){
+ outs=files;const L=$('outlist');L.innerHTML=note?'<div style="font-size:13px;color:var(--sub);margin-bottom:6px">'+note+'</div>':'';
+ files.forEach((f,i)=>{const d=document.createElement('div');d.className='f';d.innerHTML='<div><b></b><div style="font-size:12px;color:var(--mute)">'+kb(f.size)+'</div></div><span>'+(canShare([f])?'<button data-a="s">공유</button>':'')+'<button data-a="d">저장</button></span>';d.querySelector('b').textContent=f.name;
+  d.querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.a==='s'?share([f]):(download(f),ev('save')));L.appendChild(d);});
+ const A=$('outall');A.innerHTML='';
+ if(files.length>1){if(canShare(files)){const b=document.createElement('button');b.className='btn';b.textContent='모두 공유';b.onclick=()=>share(files);A.appendChild(b);}
+  const z=document.createElement('button');z.className='btn g';z.textContent='ZIP으로 모두 저장';z.onclick=()=>zipAll(files);A.appendChild(z);}
+ $('out').classList.add('on');$('out').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function zipAll(files){try{await loadScript('/vendor/fflate/fflate.min.js');const o={};for(const f of files)o[f.name]=[new Uint8Array(await f.arrayBuffer()),{level:0}];download(new File([fflate.zipSync(o)],baseName()+'_나눔.zip',{type:'application/zip'}));ev('zip');}catch(e){toast('ZIP을 만들지 못했어요');}}
+async function guard(fn){if(busy||!pages.length)return;busy=true;document.querySelectorAll('.acts .btn').forEach(b=>b.disabled=true);try{await fn();}catch(e){console.error(e);toast('만들지 못했어요: '+((e&&e.message)||e));}busy=false;document.querySelectorAll('.acts .btn').forEach(b=>b.disabled=false);prog(null);}
+$('merge').onclick=()=>guard(async()=>{const list=sel.size?pages.filter(p=>sel.has(p.uid)):pages;prog(.3);const out=await build(list);prog(1);
+ show([new File([out],baseName()+(srcs.length>1?'_합침':'_정리')+'.pdf',{type:'application/pdf'})],list.length+'쪽 PDF를 만들었어요.');ev('merge');});
+$('smode').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('smode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('ranges').classList.toggle('hide',b.dataset.m!=='range');if(b.dataset.m==='range')$('ranges').focus();};
+function parseRanges(t,n){const g=[];for(const part of t.split(/[,，\s]+/).filter(Boolean)){const m=part.match(/^(\d+)(?:[-~](\d+))?$/);if(!m)throw new Error('범위를 이해하지 못했어요: '+part);let a=+m[1],b=m[2]?+m[2]:a;if(a<1||b>n||a>b)throw new Error('쪽 번호는 1~'+n+' 사이로 적어 주세요');g.push(pages.slice(a-1,b));}if(!g.length)throw new Error('예: 1-3, 4-6처럼 적어 주세요');return g;}
+$('split').onclick=()=>guard(async()=>{const mode=$('smode').querySelector('.on').dataset.m;const groups=mode==='each'?pages.map(p=>[p]):parseRanges($('ranges').value,pages.length);
+ if(groups.length>200)throw new Error('한 번에 200개까지 나눌 수 있어요');const files=[];const b=baseName();
+ for(let i=0;i<groups.length;i++){const g=groups[i];const out=await build(g);const s=pages.indexOf(g[0])+1,e=pages.indexOf(g[g.length-1])+1;files.push(new File([out],b+'_'+(s===e?s:s+'-'+e)+'.pdf',{type:'application/pdf'}));prog((i+1)/groups.length);}
+ show(files,files.length+'개 파일로 나눴어요.');ev('split_'+mode);});
+$('clevel').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('clevel').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));};
+$('compress').onclick=()=>guard(async()=>{const hi=$('clevel').querySelector('.on').dataset.l==='high';const dpi=hi?110:150,q=hi?.55:.7;
+ const before=await build(pages);const {PDFDocument}=PDFLib;const doc=await PDFDocument.create();const js=await pdfjsLib.getDocument({data:before.slice()}).promise;
+ for(let i=1;i<=js.numPages;i++){const pg=await js.getPage(i);const v1=pg.getViewport({scale:1});const v=pg.getViewport({scale:dpi/72});const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:g,viewport:v}).promise;
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));const img=await doc.embedJpg(new Uint8Array(await b.arrayBuffer()));const P=doc.addPage([v1.width,v1.height]);P.drawImage(img,{x:0,y:0,width:v1.width,height:v1.height});c.width=c.height=0;prog(i/js.numPages);}
+ const out=new Uint8Array(await doc.save());
+ if(out.length>=before.length){show([new File([before],baseName()+'_정리.pdf',{type:'application/pdf'})],'이 PDF는 더 줄지 않아요 ('+kb(before.length)+'). 이미 작게 만들어진 문서예요.');ev('compress_none');return;}
+ show([new File([out],baseName()+'_줄임.pdf',{type:'application/pdf'})],kb(before.length)+' → <b>'+kb(out.length)+'</b> ('+Math.round((1-out.length/before.length)*100)+'% 줄임)');ev('compress');});
+$('file').onchange=e=>{add(e.target.files);e.target.value='';};
+$('more').onclick=()=>$('file').click();
+const drop=$('drop');
+['dragenter','dragover'].forEach(k=>drop.addEventListener(k,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(k=>drop.addEventListener(k,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>add(e.dataTransfer.files));
+document.addEventListener('paste',e=>{const f=[...(e.clipboardData||{}).files||[]];if(f.length)add(f);});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/tools-sw.js',{scope:'/pdf-web'}).catch(()=>{});
+(function(){const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const box=$('install'),btn=$('installBtn'),tip=$('installTip');
+ if(st){ev('app_open');return;}let pe=null;
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pe=e;box.classList.remove('hide');});
+ if(/iPhone|iPad|iPod/.test(navigator.userAgent)){box.classList.remove('hide');btn.classList.add('hide');tip.innerHTML='아이폰은 Safari 아래쪽 <b>공유(□↑)</b> → <b>홈 화면에 추가</b>를 누르면 칼렛PDF 아이콘이 생겨요.';}
+ btn.onclick=()=>{if(!pe)return;pe.prompt();pe.userChoice.then(c=>{ev('install_'+(c&&c.outcome==='accepted'?'ok':'no'));if(c&&c.outcome==='accepted')box.classList.add('hide');pe=null;});};
+ window.addEventListener('appinstalled',()=>box.classList.add('hide'));})();
+})();
+</script>
+<script src="aff.js" defer></script>
+<script src="/hit.js" defer></script>
+<script src="/share.js" defer></script>
+<script src="/guidenav.js" defer></script>
+</body>
+</html>

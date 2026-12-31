@@ -5,6 +5,7 @@
     pdf: "CaretPDF", caretpdf: "CaretPDF", zip: "CaretZip", caretzip: "CaretZip", care: "CaretCare", caretcare: "CaretCare",
     view: "CaretView", caretview: "CaretView", record: "CaretRecord", caretrecord: "CaretRecord",
     sheet: "CaretSheet", caretsheet: "CaretSheet", dup: "CaretDup", caretdup: "CaretDup" };
+  var WEBALT = { CaretImage: ["/image-web", "사진 용량 줄이기 웹"], CaretView: ["/image-web", "HEIC → JPG 바꾸기 웹"], CaretPDF: ["/pdf-web", "PDF 합치기·나누기 웹"] };
   var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
   var css = "#dln{position:fixed;inset:0;z-index:9999;background:rgba(10,12,16,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'Noto Sans KR',system-ui,sans-serif}" +
     "#dln .bx{background:#fff;color:#121417;border-radius:18px;max-width:520px;width:100%;padding:26px 26px 20px;box-shadow:0 30px 80px rgba(0,0,0,.35);line-height:1.6;max-height:92vh;overflow:auto}" +
@@ -36,6 +37,7 @@
     if (mobile) {
       html = '<div id="dln"><div class="bx"><h3>' + name + ' · Windows PC 전용 프로그램이에요</h3>' +
         '<p class="sub">휴대폰에는 설치할 수 없어요. PC에서 caretsoft.co.kr 에 들어가 받거나, 아래 버튼으로 이 주소를 PC로 보내 두세요.</p>' +
+        (WEBALT[name] ? '<a href="' + WEBALT[name][0] + '?from=mobile_dl" style="display:block;text-align:center;background:#12b886;color:#fff;border-radius:10px;padding:12px;font-weight:700;margin:4px 0 6px">휴대폰에서 바로 쓰기: ' + WEBALT[name][1] + ' →</a>' : '') +
         '<div class="row"><a href="#" id="dln-share">PC로 링크 보내기</a><button type="button" id="dln-x">확인</button></div></div></div>';
     } else {
       html = '<div id="dln"><div class="bx" role="dialog" aria-modal="true" aria-labelledby="dln-t">' +

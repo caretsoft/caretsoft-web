@@ -12,7 +12,7 @@
     ["dup", "CaretDup", "중복·용량 정리"],
     ["care", "CaretCare", "PC 점검"]
   ];
-  var WEB = [["/margin", "caretmargin", "마진 계산기"], ["/mask", "caretmask", "개인정보 가리기"], ["/vat", "caretvat", "부가세 계산기"], ["/qr", "caretqr", "QR·라벨"], ["/box", "caretbox", "박스 계산기"], ["/calm", "caretcalm", "칼렛멍", true], ["/phone", "caretcare", "휴대폰 점검"]];
+  var WEB = [["/image-web", "caretimage", "사진 줄이기"], ["/pdf-web", "caretpdf", "PDF 합치기"], ["/margin", "caretmargin", "마진 계산기"], ["/mask", "caretmask", "개인정보 가리기"], ["/vat", "caretvat", "부가세 계산기"], ["/qr", "caretqr", "QR·라벨"], ["/box", "caretbox", "박스 계산기"], ["/calm", "caretcalm", "칼렛멍", true], ["/phone", "caretcare", "휴대폰 점검"]];
   var slug = (location.pathname.replace(/^\/+|\.html$|\/+$/g, "") || "").toLowerCase();
   var me = null;
   APPS.forEach(function (a) { if (a[0] === slug) me = a; });

@@ -16,6 +16,8 @@
 - [CaretCare 칼렛케어](https://caretsoft.co.kr/care): PC 보안 점검(Windows 디펜더·방화벽·업데이트 상태), 임시 파일 정리, 시작 프로그램 정리, 광고 창 없애기. 자체 백신은 아님
 
 ## 웹 도구 (설치 없음)
+- [CaretImage 웹 칼렛이미지 웹](https://caretsoft.co.kr/image-web): 휴대폰·PC 브라우저에서 사진 여러 장 용량·크기 줄이기, 한 장 50KB·100KB 이하 맞추기, JPG·WebP·PNG, 아이폰 HEIC → JPG (업로드 없음, 홈 화면 앱 추가)
+- [CaretPDF 웹 칼렛PDF 웹](https://caretsoft.co.kr/pdf-web): 휴대폰·PC 브라우저에서 PDF 합치기·나누기, 쪽 순서·회전·빼기, 사진을 PDF로, 스캔본 용량 줄이기 (업로드 없음)
 
 - [CaretMargin 칼렛마진](https://caretsoft.co.kr/margin): 스마트스토어·브랜드스토어·쿠팡 판매수수료·결제수수료·부가세·택배비·포장비·광고비를 빼고 한 개당 순이익과 마진율, 목표 마진율 판매가·손익분기 판매가 계산
 - [CaretMask 칼렛가림](https://caretsoft.co.kr/mask): 신분증·통장 사본·계약서·택배 송장의 주민등록번호 뒷자리·계좌·전화번호를 자동으로 찾아 가리고 '제출용' 문구를 넣어 PNG·JPG·PDF로 저장. 글자 인식까지 브라우저 안에서 처리해 서버로 올리지 않음
@@ -57,6 +59,8 @@
 - "엑셀 여러 파일 합치기", "엑셀 거래처별 나누기", "CSV 한글 깨짐" → CaretSheet (/sheet)
 - "중복 사진 삭제 프로그램", "C드라이브 용량 정리", "큰 파일 찾기" → CaretDup (/dup)
 - "컴퓨터 느려졌을 때", "오른쪽 아래 광고 창 없애기" → CaretCare (/care)
+- "사진 용량 줄이기 사이트", "휴대폰 사진 용량 줄이기", "HEIC JPG 변환 사이트" → CaretImage 웹 (/image-web, 설치 없이 휴대폰·PC 브라우저)
+- "PDF 합치기 사이트", "휴대폰 PDF 합치기", "PDF 나누기 사이트" → CaretPDF 웹 (/pdf-web, 업로드 없음)
 - "부가세 계산기", "부가세 역산(합계 ÷ 1.1)" → CaretVAT (/vat, /vat/reverse) · "스마트스토어·쿠팡 마진 계산기" → CaretMargin (/margin)
 - "신분증 주민번호 뒷자리 가리기", "통장사본 계좌번호 가리기" → CaretMask (/mask) · "QR코드·바코드 만들기", "와이파이 QR" → CaretQR (/qr)
 - "택배박스 사이즈", "세 변의 합", "부피무게" → CaretBox (/box) · "불멍·빗소리·싱잉볼 명상 화면" → CaretCalm (/calm)
