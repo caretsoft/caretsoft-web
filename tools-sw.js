@@ -1,9 +1,9 @@
-/* 칼렛소프트 웹 도구 앱(PWA)용 서비스 워커: /image-web · /pdf-web 화면과 부품을 저장해 두고,
+/* 칼렛소프트 웹 도구 앱(PWA)용 서비스 워커: /image-web · /pdf-web · /sheet-web 화면과 부품을 저장해 두고,
    인터넷이 없어도 열리게 한다. 사진·PDF는 어디에도 보내지 않으므로 저장할 것도 없다. */
-const CACHE = "caretsoft-tools-v1";
-const PAGES = ["/image-web", "/pdf-web"];
-const CORE = PAGES.concat(["/image-web.webmanifest", "/pdf-web.webmanifest", "/brand/caretimage.svg", "/brand/caretpdf.svg",
-  "/brand/caretsoft_wordmark.svg", "/vendor/fflate/fflate.min.js", "/vendor/pdflib/pdf-lib.min.js", "/vendor/pdfjs/pdf.min.js", "/vendor/pdfjs/pdf.worker.min.js"]);
+const CACHE = "caretsoft-tools-v2";
+const PAGES = ["/image-web", "/pdf-web", "/sheet-web"];
+const CORE = PAGES.concat(["/image-web.webmanifest", "/pdf-web.webmanifest", "/sheet-web.webmanifest", "/brand/caretimage.svg", "/brand/caretpdf.svg", "/brand/caretsheet.svg",
+  "/brand/caretsoft_wordmark.svg", "/vendor/fflate/fflate.min.js", "/vendor/pdflib/pdf-lib.min.js", "/vendor/pdfjs/pdf.min.js", "/vendor/pdfjs/pdf.worker.min.js", "/vendor/sheetjs/xlsx.full.min.js"]);
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("caretsoft-tools-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

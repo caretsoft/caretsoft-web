@@ -1,0 +1,42 @@
+{
+ "name": "CaretSheet 웹 칼렛시트 — 엑셀 합치기·나누기",
+ "short_name": "칼렛시트",
+ "description": "엑셀·CSV 합치기·나누기, CSV 한글 깨짐. 업로드 없이 기기 안에서",
+ "lang": "ko",
+ "dir": "ltr",
+ "start_url": "/sheet-web?source=app",
+ "scope": "/sheet-web",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#f6f7f5",
+ "theme_color": "#12b886",
+ "icons": [
+  {
+   "src": "/brand/caretsheet_192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/brand/caretsheet_512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/brand/caretsheet_mask_192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/brand/caretsheet_mask_512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "categories": [
+  "productivity",
+  "business",
+  "utilities"
+ ]
+}

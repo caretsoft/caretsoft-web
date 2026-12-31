@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>엑셀 합치기 사이트 — 여러 파일 한 번에, 업로드 없이 (휴대폰·PC) | CaretSheet 웹(칼렛시트) · 칼렛소프트</title>
+<meta name="description" content="엑셀 합치기·엑셀 나누기를 휴대폰·PC 브라우저에서 바로. 여러 엑셀·CSV를 제목끼리 맞춰 한 시트로, 거래처·지역별 또는 N줄씩 나누기, CSV 한글 깨짐 해결. 파일은 서버에 올라가지 않고 기기 안에서만 처리돼요. 무료, 설치 없음.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="caretsoft 칼렛소프트">
+<meta property="og:title" content="엑셀 합치기·나누기, 업로드 없이 (휴대폰·PC) | CaretSheet 웹">
+<meta property="og:description" content="열 순서가 달라도 제목끼리 맞춰 합치기, 거래처별 나누기, CSV 한글 깨짐. 파일은 서버에 안 올라가요. 무료.">
+<meta property="og:image" content="https://caretsoft.co.kr/og_sheet.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://caretsoft.co.kr/sheet-web">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand/caretsheet_180.png">
+<link rel="canonical" href="https://caretsoft.co.kr/sheet-web">
+<link rel="manifest" href="/sheet-web.webmanifest"><meta name="theme-color" content="#2b8a3e">
+<meta name="apple-mobile-web-app-title" content="칼렛시트">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>h1,h2,h3{word-break:keep-all}
+:root{--ink:#121417;--sub:#4a5059;--mute:#6b7079;--bg:#f6f7f5;--line:#e3e5e0;--mint:#2b8a3e;--mint-d:#237032;--mint-l:#e3f6e8}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+a{color:var(--mint-d);text-decoration:none}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:900;font-size:19px}
+.eyebrow{margin-top:22px;font-size:15px;font-weight:800;color:var(--sub);display:flex;align-items:center;gap:8px}
+.eyebrow img{width:26px;height:26px}
+h1{font-size:34px;font-weight:900;letter-spacing:-1px;margin:6px 0 8px}
+.lead{color:var(--sub);font-size:16px;margin:0 0 16px;line-height:1.6}
+.safe{display:inline-flex;align-items:center;gap:6px;background:var(--mint-l);color:var(--mint-d);font-weight:700;font-size:13px;border-radius:999px;padding:6px 12px}
+.drop{display:block;border:2px dashed #bfe3c8;background:#fff;border-radius:18px;padding:38px 18px;text-align:center;cursor:pointer;transition:.15s;margin-top:18px}
+.drop:hover,.drop.over{border-color:var(--mint);background:var(--mint-l)}
+.drop b{font-size:20px;display:block;margin-bottom:6px}.drop p{color:var(--sub);margin:6px 0 14px;font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:var(--mint);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:12px 16px;border-radius:10px;cursor:pointer;min-height:46px}
+.btn:hover{background:var(--mint-d)}.btn.g{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.g:hover{border-color:var(--mint)}
+.btn[disabled]{opacity:.45;cursor:default}
+#work{display:none;margin-top:18px}#work.on{display:block}
+.tb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;position:sticky;top:calc(var(--gnav-top,0px) + 8px);z-index:3}
+.tb button{border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;padding:8px 11px;border-radius:9px;cursor:pointer;color:var(--ink);min-height:40px}
+.tb button:disabled{opacity:.4;cursor:default}.tb .sp{flex:1}.tb .info{font-size:13px;color:var(--mute);padding:0 4px}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;margin-top:12px}
+.pg{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none;position:relative}
+.pg.on{border-color:var(--mint);background:var(--mint-l)}
+.pg.dragging{opacity:.35}.pg.over{border-style:dashed;border-color:var(--mint)}
+.pg .th{height:150px;display:flex;align-items:center;justify-content:center}
+.pg canvas,.pg img{max-width:100%;max-height:150px;box-shadow:0 1px 4px rgba(0,0,0,.18);background:#fff}
+.pg small{display:block;font-size:12px;color:var(--mute);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg .no{position:absolute;left:8px;top:8px;background:#121417;color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px}
+.pg .ck{position:absolute;right:8px;top:8px;width:22px;height:22px;border-radius:50%;border:2px solid #c9cec6;background:#fff}
+.pg.on .ck{background:var(--mint);border-color:var(--mint)}.pg.on .ck::after{content:'✓';color:#fff;font-size:13px;font-weight:900;line-height:18px;display:block}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.acts .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.acts h3{margin:0 0 6px;font-size:16px}.acts p{margin:0 0 10px;color:var(--sub);font-size:13px;line-height:1.5}
+.acts .btn{width:100%}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:4px;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.seg button{flex:1;border:0;background:none;font:inherit;font-size:13px;padding:8px 6px;border-radius:8px;cursor:pointer;color:var(--sub);min-height:38px;white-space:nowrap}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px;border:1.5px solid #d6d9d2;border-radius:10px;margin-bottom:10px}
+.out{margin-top:14px;display:none}.out.on{display:block}
+.out .card{background:#fff;border:1px solid var(--mint);border-radius:16px;padding:16px}
+.out .f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.out .f:last-of-type{border:0}.out .f b{word-break:break-all}
+.out .f span{display:flex;gap:6px;flex:none}.out .f button{border:1px solid var(--line);background:#fff;border-radius:9px;font:inherit;font-size:13px;padding:8px 10px;cursor:pointer;min-height:38px}
+.out .all{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.prog{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;width:0;background:var(--mint);transition:width .2s}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#121417;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+#install{margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.hide{display:none!important}
+#install small{color:var(--mute);font-size:13px}
+.warn{font-size:12px;color:#b35c00;background:#fff4e6;border-radius:10px;padding:8px 10px;margin-top:8px;line-height:1.5}
+.cta{margin-top:26px;background:linear-gradient(135deg,#0f3d30,#12b886);color:#fff;border-radius:16px;padding:20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.cta b{font-size:17px}.cta p{margin:4px 0 0;color:#d6f5ea;font-size:14px}
+.cta a{background:#fff;color:#0f3d30;font-weight:700;padding:12px 18px;border-radius:10px;white-space:nowrap}
+.pc{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.pc p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.howto{margin:36px 0 0}.howto h2,.faq h2{font-size:24px}.howto ol{color:var(--sub);line-height:1.9;padding-left:22px}
+.faq{margin:40px 0}.faq details{border-bottom:1px solid var(--line);padding:16px 2px}
+.faq summary{font-weight:700;cursor:pointer}.faq p{color:var(--sub);line-height:1.7;margin:10px 0 0}
+@media(max-width:860px){h1{font-size:27px}.acts{grid-template-columns:1fr}.pages{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.pg .th{height:120px}.pg canvas,.pg img{max-height:120px}.drop{padding:30px 14px}}
+.opts{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+.opts .lab{display:block;font-size:14px;font-weight:700;margin:12px 0 8px}.opts .lab:first-child{margin-top:0}
+.opts select,.opts input[type=number]{width:100%;font:inherit;font-size:16px;padding:10px;border:1.5px solid #d6d9d2;border-radius:10px;background:#fff}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin:8px 0;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--mint)}
+.files{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.fi{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.fi b{word-break:break-all}.fi small{color:var(--mute);display:block;font-size:12px}.fi button{border:0;background:none;color:var(--mute);font-size:18px;cursor:pointer}
+.pv{overflow:auto;max-height:340px;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.pv table{border-collapse:collapse;font-size:12px;white-space:nowrap}.pv th,.pv td{border:1px solid #eceee9;padding:5px 8px;text-align:left}
+.pv tr:first-child td{background:#f3f7f4;font-weight:700}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"CaretSheet 웹","alternateName":"칼렛시트 웹","url":"https://caretsoft.co.kr/sheet-web","applicationCategory":"BusinessApplication","operatingSystem":"Android, iOS, Windows, macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"엑셀·CSV 여러 파일 합치기, 거래처·지역별 나누기, CSV 한글 깨짐 (브라우저 안에서 처리, 업로드 없음)","publisher":{"@type":"Organization","name":"caretsoft 칼렛소프트","url":"https://caretsoft.co.kr/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"엑셀 파일이 서버로 올라가나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 합치기·나누기 모두 이 휴대폰(컴퓨터)의 브라우저 안에서 해요. 주문 목록·매출 파일을 어디에도 보내지 않아요."}},
+{"@type":"Question","name":"열 순서가 다른 엑셀도 합쳐지나요?","acceptedAnswer":{"@type":"Answer","text":"네. 첫 줄의 제목끼리 맞춰서 이어 붙여요. 한쪽에만 있는 열은 뒤에 붙고, 빈칸으로 남아요. 맨 앞 '원본' 열에 어느 파일·시트에서 왔는지 적어요."}},
+{"@type":"Question","name":"CSV 한글이 깨져요.","acceptedAnswer":{"@type":"Answer","text":"CSV를 넣으면 UTF-8인지 확인하고, 아니면 한국어 윈도우 방식(EUC-KR)으로 읽어서 한글을 바로잡아요. 저장은 엑셀(xlsx)로 해요."}},
+{"@type":"Question","name":"서식이나 수식도 옮겨지나요?","acceptedAnswer":{"@type":"Answer","text":"값만 옮겨요. 수식은 계산된 값으로, 색·테두리 같은 서식은 빠지고 열 너비와 제목 줄 필터만 넣어요."}},
+{"@type":"Question","name":"엑셀을 거래처별 파일로 나눌 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. [나누기]에서 기준 열(예: 거래처)을 고르면 값마다 따로 파일(ZIP)이나 한 파일 안의 시트로 나눠요. 1,000줄씩처럼 줄 수로도 나눌 수 있어요."}}]}
+</script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="/"><img src="brand/caretsoft_wordmark.svg" alt="caretsoft" height="38"></a>
+<a href="/" style="color:var(--sub);font-size:15px">← 프로그램 모음</a>
+</div></header>
+<main class="wrap">
+<div class="eyebrow"><img src="brand/caretsheet.svg" alt="">CaretSheet 웹 · 칼렛시트 웹</div>
+<h1>엑셀 합치기·나누기 (휴대폰·PC)</h1>
+<p class="lead">엑셀·CSV 여러 개를 <b>제목끼리 맞춰 하나로 합치고</b>, 거래처·지역별로 <b>나눠요</b>. CSV 한글 깨짐도 알아서. 설치 없이 브라우저에서 바로 쓰고, 파일은 <b>서버에 올라가지 않아요</b>.</p>
+<span class="safe">🔒 업로드 없음 · 기기 안에서 처리 · 무료</span>
+<div id="install" class="hide"><button type="button" class="btn g" id="installBtn">⬇ 홈 화면에 앱으로 추가</button><small id="installTip">다음부터 아이콘을 눌러 바로 열 수 있어요.</small></div>
+
+<label class="drop" id="drop"><input type="file" id="file" accept=".xlsx,.xls,.xlsm,.csv,.txt,.ods,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" multiple hidden>
+<b>엑셀·CSV를 고르거나 여기로 끌어 놓으세요</b>
+<p>XLSX · XLS · CSV · ODS — 여러 개 한 번에</p>
+<span class="btn">엑셀 고르기</span>
+</label>
+
+<div id="work">
+<div class="seg" id="mode" style="margin-top:4px"><button data-m="merge" class="on">합치기</button><button data-m="split">나누기</button></div>
+<div class="files" id="files"></div>
+<button class="btn g" id="more" style="margin-top:10px">＋ 파일 더 넣기</button>
+
+<div class="opts" id="o_merge">
+<span class="lab">합치는 방법</span>
+<div class="seg" id="mway" style="margin:0"><button data-w="one" class="on">한 시트로 이어 붙이기</button><button data-w="sheets">파일마다 시트로</button></div>
+<label class="chk"><input type="checkbox" id="m_head" checked>첫 줄이 제목이에요 (제목끼리 맞춰 합치기)</label>
+<label class="chk"><input type="checkbox" id="m_src" checked>맨 앞에 '원본' 열 넣기 (어느 파일·시트에서 왔는지)</label>
+<label class="chk"><input type="checkbox" id="m_all" checked>파일 안의 시트 모두 (끄면 첫 시트만)</label>
+<button class="btn" id="go_merge" style="width:100%;margin-top:10px">합치기</button>
+</div>
+
+<div class="opts hide" id="o_split">
+<span class="lab">나눌 시트</span><select id="s_sheet"></select>
+<span class="lab">나누는 기준</span>
+<div class="seg" id="sway" style="margin:0"><button data-w="col" class="on">열 값마다</button><button data-w="rows">줄 수마다</button></div>
+<div id="s_colbox"><span class="lab">기준 열</span><select id="s_col"></select></div>
+<div id="s_rowbox" class="hide"><span class="lab">몇 줄씩</span><input type="number" id="s_rows" value="1000" min="1" inputmode="numeric"></div>
+<span class="lab">만들기</span>
+<div class="seg" id="sout" style="margin:0"><button data-o="files" class="on">값마다 파일로 (ZIP)</button><button data-o="sheets">한 파일에 시트로</button></div>
+<label class="chk"><input type="checkbox" id="s_head" checked>첫 줄은 제목이라 나눈 파일마다 넣기</label>
+<button class="btn" id="go_split" style="width:100%;margin-top:10px">나누기</button>
+</div>
+
+<div class="out" id="out"><div class="card"><div id="outnote" style="font-size:14px;color:var(--sub)"></div><div id="outlist"></div><div class="all" id="outall"></div><div class="pv" id="pv"></div></div></div>
+</div>
+
+<div class="pc"><div><b>PC에서는 프로그램이 더 빨라요</b><p>수십 개 파일·수십만 줄도 한 번에, 폴더째 넣기, 제목 굵게·틀 고정 — 무료 Windows 프로그램 CaretSheet</p></div><a class="btn g" href="/sheet">CaretSheet 사용법 →</a></div>
+
+<div class="aff" data-slot="sheet" data-title="업무에 쓰면 좋은 도구"></div>
+<div class="cta"><div><b>주문 엑셀 정리했다면, 포장은 칼렛스토어로</b><p>스마트스토어·쿠팡 주문을 거래처별로 나눴다면, 박스·종이 테이프는 소량 맞춤으로.</p></div>
+<a href="https://www.caretstore.co.kr/?utm_source=caretsoft&utm_medium=tool&utm_campaign=sheet_web" target="_blank" rel="noopener">칼렛스토어 보기 →</a></div>
+
+<section class="howto"><h2>이렇게 써 보세요</h2><ol>
+<li>[엑셀 고르기]로 엑셀·CSV를 여러 개 고르세요. 휴대폰은 파일 앱·카톡으로 받은 파일에서, PC는 끌어 놓아도 돼요.</li>
+<li>[합치기]는 '한 시트로 이어 붙이기' 또는 '파일마다 시트로'를 고르고 누르면 끝. 열 순서가 달라도 제목끼리 맞춰요.</li>
+<li>[나누기]는 기준 열(예: 거래처·지역)이나 줄 수를 고르고 누르세요. 값마다 파일(ZIP)이나 시트로 나눠요.</li>
+<li>미리보기를 확인하고, 휴대폰은 [공유]로 카톡·메일에 보내거나 파일 앱에 저장해요.</li>
+</ol></section>
+<section class="faq">
+<h2>자주 묻는 질문</h2>
+<details><summary>엑셀 파일이 서버로 올라가나요?</summary><p>아니요. 합치기·나누기 모두 이 휴대폰(컴퓨터)의 브라우저 안에서 해요. 주문 목록·매출 파일을 어디에도 보내지 않아요.</p></details>
+<details><summary>열 순서가 다른 엑셀도 합쳐지나요?</summary><p>네. 첫 줄의 제목끼리 맞춰서 이어 붙여요. 한쪽에만 있는 열은 뒤에 붙고, 빈칸으로 남아요. 맨 앞 '원본' 열에 어느 파일·시트에서 왔는지 적어요.</p></details>
+<details><summary>CSV 한글이 깨져요.</summary><p>CSV를 넣으면 UTF-8인지 확인하고, 아니면 한국어 윈도우 방식(EUC-KR)으로 읽어서 한글을 바로잡아요. 저장은 엑셀(xlsx)로 해요.</p></details>
+<details><summary>서식이나 수식도 옮겨지나요?</summary><p>값만 옮겨요. 수식은 계산된 값으로, 색·테두리 같은 서식은 빠지고 열 너비와 제목 줄 필터만 넣어요.</p></details>
+<details><summary>엑셀을 거래처별 파일로 나눌 수 있나요?</summary><p>네. [나누기]에서 기준 열(예: 거래처)을 고르면 값마다 따로 파일(ZIP)이나 한 파일 안의 시트로 나눠요. 1,000줄씩처럼 줄 수로도 나눌 수 있어요.</p></details>
+</section>
+</main>
+<footer style="border-top:1px solid #e3e5e0;color:#6b7079;font-size:13px;line-height:1.8;padding:26px 20px;text-align:center;margin-top:40px">
+㈜칼렛바이오 · 대표 권영삼 · 사업자등록번호 543-81-01280 · 문의 cs@caretbio.com · © 2026 caretsoft<br>
+<a href="terms" style="color:#3f454e">이용약관</a> · <a href="privacy" style="color:#3f454e"><b>개인정보처리방침</b></a> · <a href="licenses" style="color:#3f454e">오픈소스 라이선스</a>
+</footer>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const files=[];let busy=false,mode='merge';
+function ev(e){try{navigator.sendBeacon&&navigator.sendBeacon('/api/hit',JSON.stringify({p:'/sheet-web/'+e,q:'',r:''}));}catch(x){}}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600);}
+function kb(n){return n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';}
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector('script[src="'+src+'"]'))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('부품을 받지 못했어요'));document.head.appendChild(s);});}
+const seg=(id,fn)=>{$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn&&fn(b);};};
+const val=id=>$(id).querySelector('.on');
+const trimRows=r=>{let n=r.length;while(n&&r[n-1].every(c=>c===''||c==null))n--;return r.slice(0,n);};
+async function readOne(f){
+ const bytes=new Uint8Array(await f.arrayBuffer());let wb,enc='';
+ if(/\.(csv|txt)$/i.test(f.name)||/csv/.test(f.type)){
+  let s;try{s=new TextDecoder('utf-8',{fatal:true}).decode(bytes);enc='UTF-8';}catch(e){s=new TextDecoder('euc-kr').decode(bytes);enc='EUC-KR → 한글 바로잡음';}
+  wb=XLSX.read(s.replace(/^\uFEFF/,''),{type:'string',cellDates:true,raw:false});
+ }else wb=XLSX.read(bytes,{type:'array',cellDates:true});
+ const sheets=wb.SheetNames.map(n=>({name:n,rows:trimRows(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}))})).filter(s=>s.rows.length);
+ return {name:f.name,size:f.size,enc,sheets};
+}
+async function add(list){
+ list=[...list].filter(f=>/\.(xlsx|xlsm|xls|csv|txt|ods)$/i.test(f.name));
+ if(!list.length){toast('엑셀(xlsx·xls)이나 CSV 파일을 골라 주세요');return;}
+ try{await loadScript('/vendor/sheetjs/xlsx.full.min.js');}catch(e){toast(e.message);return;}
+ for(const f of list){try{const r=await readOne(f);if(!r.sheets.length){toast('빈 파일이에요 · '+f.name);continue;}files.push(r);}catch(e){toast('열 수 없는 파일이에요 · '+f.name+(/password|encrypt/i.test(String(e))?' (암호)':''));}}
+ ev('add');render();
+}
+function render(){
+ const L=$('files');L.innerHTML='';
+ files.forEach((f,i)=>{const d=document.createElement('div');d.className='fi';const n=f.sheets.reduce((s,x)=>s+x.rows.length,0);
+  d.innerHTML='<div><b></b><small>'+f.sheets.length+'개 시트 · '+n.toLocaleString()+'줄 · '+kb(f.size)+(f.enc&&f.enc!=='UTF-8'?' · '+f.enc:'')+'</small></div><button title="빼기">✕</button>';
+  d.querySelector('b').textContent=f.name;d.querySelector('button').onclick=()=>{files.splice(i,1);render();};L.appendChild(d);});
+ const on=files.length>0;$('work').classList.toggle('on',on);$('drop').classList.toggle('hide',on);
+ const S=$('s_sheet');const prev=S.value;S.innerHTML='';
+ files.forEach((f,fi)=>f.sheets.forEach((s,si)=>{const o=document.createElement('option');o.value=fi+':'+si;o.textContent=(files.length>1?f.name+' · ':'')+s.name+' ('+s.rows.length.toLocaleString()+'줄)';S.appendChild(o);}));
+ if([...S.options].some(o=>o.value===prev))S.value=prev;
+ cols();
+}
+function cur(){const [a,b]=($('s_sheet').value||'0:0').split(':').map(Number);return files[a]&&files[a].sheets[b];}
+function cols(){const s=cur();const C=$('s_col');const prev=C.value;C.innerHTML='';if(!s)return;const head=s.rows[0]||[];const w=Math.max(...s.rows.slice(0,50).map(r=>r.length));
+ for(let i=0;i<w;i++){const o=document.createElement('option');o.value=i;o.textContent=String.fromCharCode(65+(i%26))+(i>=26?Math.floor(i/26):'')+'열'+($('s_head').checked&&head[i]!==''&&head[i]!=null?' · '+head[i]:'');C.appendChild(o);}
+ if(prev!==''&&+prev<w)C.value=prev;}
+$('s_sheet').onchange=cols;$('s_head').onchange=cols;
+seg('mode',b=>{mode=b.dataset.m;$('o_merge').classList.toggle('hide',mode!=='merge');$('o_split').classList.toggle('hide',mode!=='split');});
+seg('mway');seg('sout');
+seg('sway',b=>{$('s_colbox').classList.toggle('hide',b.dataset.w!=='col');$('s_rowbox').classList.toggle('hide',b.dataset.w!=='rows');$('sout').querySelector('[data-o=files]').textContent=b.dataset.w==='col'?'값마다 파일로 (ZIP)':'나눈 묶음마다 파일로 (ZIP)';});
+// ── 만들기
+function cleanName(s,used){s=String(s==null||s===''?'(빈칸)':s).replace(/[\[\]:*?\/\\]/g,' ').trim().slice(0,31)||'시트';let n=s,k=2;while(used.has(n.toLowerCase()))n=s.slice(0,28)+'_'+(k++);used.add(n.toLowerCase());return n;}
+function fileSafe(s){return String(s==null||s===''?'(빈칸)':s).replace(/[\\\/:*?"<>|]/g,' ').trim().slice(0,60)||'값';}
+function sheetOf(rows,head){const ws=XLSX.utils.aoa_to_sheet(rows,{cellDates:true});const w=[];rows.slice(0,300).forEach(r=>r.forEach((c,i)=>{const s=c instanceof Date?10:String(c==null?'':c).length;w[i]=Math.min(45,Math.max(w[i]||6,s+2));}));ws['!cols']=w.map(x=>({wch:x}));
+ if(head&&rows.length>1&&rows[0].length)ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length-1,c:rows[0].length-1}})};return ws;}
+function book(parts,head){const wb=XLSX.utils.book_new();const used=new Set();parts.forEach(p=>XLSX.utils.book_append_sheet(wb,sheetOf(p.rows,head),cleanName(p.name,used)));return new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array',compression:true}));}
+const XL='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+function base(){return (files[0]?files[0].name:'엑셀').replace(/\.[^.]+$/,'');}
+function preview(rows,total){const P=$('pv');P.innerHTML='';if(!rows.length)return;const t=document.createElement('table');rows.slice(0,15).forEach(r=>{const tr=document.createElement('tr');r.slice(0,20).forEach(c=>{const td=document.createElement('td');td.textContent=c instanceof Date?c.toISOString().slice(0,10):String(c==null?'':c).slice(0,40);tr.appendChild(td);});t.appendChild(tr);});P.appendChild(t);
+ if(total>15){const d=document.createElement('div');d.style.cssText='font-size:12px;color:var(--mute);padding:6px 8px';d.textContent='미리보기 15줄 · 전체 '+total.toLocaleString()+'줄';P.appendChild(d);}}
+function canShare(fs){try{return !!(fs.length&&navigator.canShare&&navigator.canShare({files:fs}));}catch(e){return false;}}
+function download(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
+async function share(fs){try{await navigator.share({files:fs});ev('share');}catch(e){if(e&&e.name!=='AbortError')toast('공유하지 못했어요. [저장]을 눌러 주세요');}}
+function show(outs,note,rows,total){
+ $('outnote').innerHTML=note;const L=$('outlist');L.innerHTML='';
+ outs.slice(0,30).forEach(f=>{const d=document.createElement('div');d.className='f';d.innerHTML='<div><b></b><div style="font-size:12px;color:var(--mute)">'+kb(f.size)+'</div></div><span>'+(canShare([f])?'<button data-a="s">공유</button>':'')+'<button data-a="d">저장</button></span>';d.querySelector('b').textContent=f.name;
+  d.querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.a==='s'?share([f]):(download(f),ev('save')));L.appendChild(d);});
+ if(outs.length>30){const d=document.createElement('div');d.style.cssText='font-size:13px;color:var(--mute);padding:6px 0';d.textContent='… 외 '+(outs.length-30)+'개 (ZIP으로 모두 받기)';L.appendChild(d);}
+ const A=$('outall');A.innerHTML='';
+ if(outs.length>1){if(canShare(outs)&&outs.length<=20){const b=document.createElement('button');b.className='btn';b.textContent='모두 공유';b.onclick=()=>share(outs);A.appendChild(b);}
+  const z=document.createElement('button');z.className='btn g';z.textContent='ZIP으로 모두 저장';z.onclick=()=>zipAll(outs);A.appendChild(z);}
+ preview(rows||[],total||0);$('out').classList.add('on');$('out').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function zipAll(outs){try{await loadScript('/vendor/fflate/fflate.min.js');const o={};for(const f of outs)o[f.name]=[new Uint8Array(await f.arrayBuffer()),{level:0}];download(new File([fflate.zipSync(o)],base()+'_나눔.zip',{type:'application/zip'}));ev('zip');}catch(e){toast('ZIP을 만들지 못했어요');}}
+async function guard(fn){if(busy||!files.length)return;busy=true;$('go_merge').disabled=$('go_split').disabled=true;await new Promise(r=>setTimeout(r,30));try{await fn();}catch(e){console.error(e);toast('만들지 못했어요: '+((e&&e.message)||e));}busy=false;$('go_merge').disabled=$('go_split').disabled=false;}
+$('go_merge').onclick=()=>guard(async()=>{
+ const way=val('mway').dataset.w,head=$('m_head').checked,src=$('m_src').checked,all=$('m_all').checked;
+ const parts=[];files.forEach(f=>(all?f.sheets:f.sheets.slice(0,1)).forEach(s=>parts.push({file:f.name,sheet:s.name,rows:s.rows,multi:f.sheets.length>1})));
+ if(way==='sheets'){
+  const out=book(parts.map(p=>({name:p.file.replace(/\.[^.]+$/,'')+(p.multi?'_'+p.sheet:''),rows:p.rows})),head);
+  show([new File([out],base()+'_합침.xlsx',{type:XL})],parts.length+'개 시트를 한 파일에 모았어요.',parts[0].rows,parts[0].rows.length);ev('merge_sheets');return;}
+ let cols=[],rows=[];const label=p=>p.file+(p.multi?' · '+p.sheet:'');
+ if(head){const idx=new Map();parts.forEach(p=>(p.rows[0]||[]).forEach(h=>{const k=String(h).trim();if(k&&!idx.has(k)){idx.set(k,cols.length);cols.push(k);}}));
+  parts.forEach(p=>{const hd=(p.rows[0]||[]).map(h=>String(h).trim());p.rows.slice(1).forEach(r=>{const o=new Array(cols.length).fill('');r.forEach((c,i)=>{const k=hd[i];if(k&&idx.has(k))o[idx.get(k)]=c;else if(!k&&c!==''){/* 제목 없는 열 */const kk='열'+(i+1);if(!idx.has(kk)){idx.set(kk,cols.length);cols.push(kk);o.push('');}o[idx.get(kk)]=c;}});rows.push(src?[label(p)].concat(o):o);});});
+  rows.forEach(r=>{while(r.length<cols.length+(src?1:0))r.push('');});
+  rows.unshift(src?['원본'].concat(cols):cols);
+ }else parts.forEach(p=>p.rows.forEach(r=>rows.push(src?[label(p)].concat(r):r)));
+ if(rows.length>1048576)throw new Error('엑셀 한 시트에 넣을 수 있는 줄 수(1,048,576)를 넘어요');
+ const out=book([{name:'합침',rows}],head);
+ show([new File([out],base()+'_합침.xlsx',{type:XL})],'<b>'+parts.length+'개 시트 · '+(rows.length-(head?1:0)).toLocaleString()+'줄</b>을 한 시트로 합쳤어요'+(head?' (제목 '+cols.length+'개 맞춤)':'')+'.',rows,rows.length);ev('merge_one');
+});
+$('go_split').onclick=()=>guard(async()=>{
+ const s=cur();if(!s)return;const by=val('sway').dataset.w,asFiles=val('sout').dataset.o==='files',head=$('s_head').checked;
+ const H=head?[s.rows[0]]:[],body=head?s.rows.slice(1):s.rows;const groups=new Map();
+ if(by==='col'){const c=+$('s_col').value;body.forEach(r=>{const k=r[c] instanceof Date?r[c].toISOString().slice(0,10):String(r[c]==null?'':r[c]).trim();if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);});}
+ else{const n=Math.max(1,Math.floor(+$('s_rows').value||1000));for(let i=0;i<body.length;i+=n)groups.set((i+1)+'-'+Math.min(i+n,body.length)+'줄',body.slice(i,i+n));}
+ if(groups.size>500)throw new Error('나눌 묶음이 '+groups.size+'개예요. 500개까지 돼요. 기준 열을 다시 골라 주세요');
+ const b=base(),outs=[];
+ if(asFiles){for(const [k,rs] of groups)outs.push(new File([book([{name:k,rows:H.concat(rs)}],head)],b+'_'+fileSafe(k)+'.xlsx',{type:XL}));}
+ else outs.push(new File([book([...groups].map(([k,rs])=>({name:k,rows:H.concat(rs)})),head)],b+'_나눔.xlsx',{type:XL}));
+ const first=[...groups.values()][0]||[];
+ show(outs,'<b>'+groups.size+'개</b>로 나눴어요'+(asFiles?' (파일 '+outs.length+'개)':' (한 파일에 시트 '+groups.size+'개)')+'. 첫 묶음 미리보기:',H.concat(first),first.length+H.length);ev('split_'+by);
+});
+$('file').onchange=e=>{add(e.target.files);e.target.value='';};
+$('more').onclick=()=>$('file').click();
+const drop=$('drop');
+['dragenter','dragover'].forEach(k=>drop.addEventListener(k,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(k=>drop.addEventListener(k,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>add(e.dataTransfer.files));
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/tools-sw.js',{scope:'/sheet-web'}).catch(()=>{});
+(function(){const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const box=$('install'),btn=$('installBtn'),tip=$('installTip');
+ if(st){ev('app_open');return;}let pe=null;
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pe=e;box.classList.remove('hide');});
+ if(/iPhone|iPad|iPod/.test(navigator.userAgent)){box.classList.remove('hide');btn.classList.add('hide');tip.innerHTML='아이폰은 Safari 아래쪽 <b>공유(□↑)</b> → <b>홈 화면에 추가</b>를 누르면 칼렛시트 아이콘이 생겨요.';}
+ btn.onclick=()=>{if(!pe)return;pe.prompt();pe.userChoice.then(c=>{ev('install_'+(c&&c.outcome==='accepted'?'ok':'no'));if(c&&c.outcome==='accepted')box.classList.add('hide');pe=null;});};
+ window.addEventListener('appinstalled',()=>box.classList.add('hide'));})();
+})();
+</script>
+<script src="aff.js" defer></script>
+<script src="/hit.js" defer></script>
+<script src="/share.js" defer></script>
+<script src="/guidenav.js" defer></script>
+</body>
+</html>
